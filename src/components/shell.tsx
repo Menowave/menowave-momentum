@@ -1,0 +1,69 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { Wordmark } from "./brand";
+import { env } from "@/lib/env";
+import { NavLink } from "./nav-link";
+
+export function BetaBanner() {
+  if (!env.syntheticOnly) return null;
+  return (
+    <div role="note" className="bg-mist px-4 py-2 text-center text-[0.85rem] text-plum">
+      <strong>Beta preview.</strong> Please use sample answers, not your own health information.
+    </div>
+  );
+}
+
+export function PublicShell({ children, signedIn = false }: { children: ReactNode; signedIn?: boolean }) {
+  return (
+    <>
+      <BetaBanner />
+      <header className="mx-auto flex w-full max-w-xl items-center justify-between px-5 py-4">
+        <Link href="/" aria-label="Menopause Momentum home">
+          <Wordmark />
+        </Link>
+        <Link href={signedIn ? "/today" : "/signin"} className="min-h-12 px-2 py-3 font-medium text-berry underline-offset-4 hover:underline">
+          {signedIn ? "My Momentum" : "Sign in"}
+        </Link>
+      </header>
+      <main id="main" className="mx-auto w-full max-w-xl flex-1 px-5 pb-12">
+        {children}
+      </main>
+      <Footer />
+    </>
+  );
+}
+
+export function AppShell({ children }: { children: ReactNode }) {
+  return (
+    <>
+      <BetaBanner />
+      <header className="mx-auto flex w-full max-w-xl items-center justify-between px-5 py-4">
+        <Link href="/today" aria-label="Today">
+          <Wordmark />
+        </Link>
+      </header>
+      <main id="main" className="mx-auto w-full max-w-xl flex-1 px-5 pb-32">
+        {children}
+      </main>
+      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 backdrop-blur pb-[env(safe-area-inset-bottom)]">
+        <ul className="mx-auto grid max-w-xl grid-cols-4">
+          <li><NavLink href="/today" label="Today" icon="today" /></li>
+          <li><NavLink href="/focus" label="My Focus" icon="focus" /></li>
+          <li><NavLink href="/journal" label="Journal" icon="journal" /></li>
+          <li><NavLink href="/account" label="Account" icon="account" /></li>
+        </ul>
+      </nav>
+    </>
+  );
+}
+
+function Footer() {
+  return (
+    <footer className="mx-auto w-full max-w-xl px-5 pb-8 text-[0.85rem] text-muted">
+      <p>
+        Menopause Momentum is education and support, not medical care or a diagnosis.{" "}
+        <Link href="/help" className="text-berry underline">Need help now?</Link>
+      </p>
+    </footer>
+  );
+}

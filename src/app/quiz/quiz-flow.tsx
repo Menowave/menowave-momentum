@@ -1,0 +1,149 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { CURRENT_QUIZ } from "@/content/quiz";
+import type { CategoryAnswer } from "@/lib/domain/scoring";
+import { loadDraft, saveDraft, type Draft } from "@/lib/draft";
+import { Button, Hint } from "@/components/ui";
+
+const EXCLUSIVE: { status: "none" | "not_applicable" | "prefer_not"; label: string }[] = [
+  { status: "none", label: "None of these" },
+  { status: "not_applicable", label: "Not applicable to me" },
+  { status: "prefer_not", label: "Prefer not to answer" },
+];
+
+export function QuizFlow({ showSample }: { showSample: boolean }) {
+  const router = useRouter();
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const total = CURRENT_QUIZ.categories.length;
+
+  useEffect(() => {
+    const d = loadDraft();
+    // Browser-only values (localStorage / local clock) must load after hydration.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setDraft({ ...d, step: Math.min(d.step, total - 1) });
+  }, [total]);
+
+  useEffect(() => {
+    headingRef.current?.focus();
+  }, [draft?.step]);
+
+  if (!draft) return <p className="py-10 text-center text-muted">Loading your quiz…</p>;
+
+  const category = CURRENT_QUIZ.categories[draft.step];
+  const answer: CategoryAnswer = draft.responses[category.key] ?? { status: "not_answered" };
+  const selected = answer.status === "answered" ? answer.selected : [];
+
+  const update = (next: Draft) => {
+    setDraft(next);
+    saveDraft(next);
+  };
+  const setAnswer = (a: CategoryAnswer) => update({ ...draft, responses: { ...draft.responses, [category.key]: a } });
+
+  const toggleItem = (id: string) => {
+    const next = selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id];
+    setAnswer(next.length ? { status: "answered", selected: next } : { status: "not_answered" });
+  };
+
+  const go = (delta: number) => {
+    const step = draft.step + delta;
+    if (step < 0) return router.push("/");
+    if (step >= total) {
+      update({ ...draft, finished: true });
+      return router.push("/results");
+    }
+    update({ ...draft, step });
+    window.scrollTo({ top: 0 });
+  };
+
+  const fillSample = () => {
+    const responses: Draft["responses"] = {};
+    CURRENT_QUIZ.categories.forEach((c, i) => {
+      const n = [3, 1, 4, 2, 0, 3, 1, 2, 0][i];
+      responses[c.key] = n ? { status: "answered", selected: c.items.slice(0, n).map((x) => x.id) } : { status: "none" };
+    });
+    update({ step: total - 1, responses, focus: null, finished: true });
+    router.push("/results");
+  };
+
+  const answered = answer.status !== "not_answered";
+
+  return (
+    <div className="pt-2">
+      <div className="mb-5">
+        <div className="mb-2 flex items-center justify-between text-[0.9rem] text-muted">
+          <span>
+            Question {draft.step + 1} of {total}
+          </span>
+          <span>Past month</span>
+        </div>
+        <div className="h-2 overflow-hidden rounded-full bg-mist" role="progressbar" aria-valuemin={1} aria-valuemax={total} aria-valuenow={draft.step + 1} aria-label="Quiz progress">
+          <div className="h-full rounded-full bg-teal transition-all" style={{ width: `${((draft.step + 1) / total) * 100}%` }} />
+        </div>
+      </div>
+
+      <fieldset>
+        <legend className="w-full">
+          <p className="text-[0.95rem] font-medium text-berry">In the past month, have you noticed…</p>
+          <h1 ref={headingRef} tabIndex={-1} className="mt-1 text-[1.6rem] outline-none">
+            {category.question}
+          </h1>
+          <div className="mt-2">
+            <Hint>Tap all that apply.</Hint>
+          </div>
+        </legend>
+
+        <ul className="mt-4 flex flex-col gap-2">
+          {category.items.map((item) => {
+            const on = selected.includes(item.id);
+            return (
+              <li key={item.id}>
+                <label className={`flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl border-2 px-4 py-3 transition-colors ${on ? "border-berry bg-blush" : "border-line bg-white hover:border-lavender"}`}>
+                  <input type="checkbox" className="h-6 w-6 shrink-0 accent-berry" checked={on} onChange={() => toggleItem(item.id)} />
+                  <span className="text-[1.02rem]">{item.label}</span>
+                </label>
+              </li>
+            );
+          })}
+        </ul>
+
+        <div className="mt-4 flex flex-col gap-2" role="group" aria-label="Or choose one">
+          <Hint>Or choose one:</Hint>
+          {EXCLUSIVE.map((opt) => {
+            const on = answer.status === opt.status;
+            return (
+              <label key={opt.status} className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl border-2 px-4 py-2 ${on ? "border-plum bg-mist" : "border-line"}`}>
+                <input
+                  type="checkbox"
+                  className="h-5 w-5 accent-plum"
+                  checked={on}
+                  onChange={() => setAnswer(on ? { status: "not_answered" } : { status: opt.status })}
+                />
+                <span>{opt.label}</span>
+              </label>
+            );
+          })}
+        </div>
+      </fieldset>
+
+      <div className="sticky bottom-0 -mx-5 mt-6 flex gap-3 bg-white/95 px-5 py-4 backdrop-blur">
+        <Button variant="secondary" onClick={() => go(-1)} className="flex-1">
+          Back
+        </Button>
+        <Button onClick={() => go(1)} className="flex-[2]">
+          {draft.step === total - 1 ? "See my results" : answered ? "Next" : "Skip for now"}
+        </Button>
+      </div>
+      <p className="mt-2 text-center text-[0.85rem] text-muted">Your answers save on this device as you go.</p>
+      {showSample && (
+        <div className="mt-6 rounded-2xl border border-dashed border-lavender p-4 text-center">
+          <p className="text-[0.9rem]">Testing the beta? Skip ahead with made-up answers.</p>
+          <Button variant="ghost" onClick={fillSample} className="mt-1">
+            Use sample answers
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}

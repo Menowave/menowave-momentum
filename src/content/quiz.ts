@@ -1,0 +1,78 @@
+/**
+ * Versioned quiz config. v1 = exact legacy wording (Appendix A), kept for regression only.
+ * v2 = shortened DRAFT (handoff section 5), used in staging until Jen and Suzi approve it.
+ * Item ids are stable: never renumber or reuse an id. Add new items with new ids.
+ */
+import type { FocusKey } from "./focuses";
+
+export type QuizItem = { id: string; label: string };
+export type QuizCategory = { key: FocusKey; question: string; items: QuizItem[] };
+export type QuizVersion = { version: string; status: "legacy" | "draft" | "approved"; categories: QuizCategory[] };
+
+const slug = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 40);
+
+const cat = (key: FocusKey, question: string, labels: string[]): QuizCategory => ({
+  key,
+  question,
+  items: labels.map((label) => ({ id: `${key}.${slug(label)}`, label })),
+});
+
+export const QUIZ_V2: QuizVersion = {
+  version: "v2-draft-2026-12-19",
+  status: "draft",
+  categories: [
+    cat("fitness", "How has your body been moving lately?", ["Feeling weaker", "Changes in body shape", "Stiffness or aches", "More tired with activity", "Slower recovery", "Balance concerns", "Pelvic floor concerns"]),
+    cat("nervous", "How calm or overwhelmed have you been feeling?", ["Feeling on edge", "Difficulty winding down", "Brain fog", "Irritability", "Feeling overwhelmed", "Feeling unlike yourself"]),
+    cat("sleep", "How well have you been sleeping?", ["Night sweats", "Waking during the night", "Trouble falling asleep", "Light or broken sleep", "Waking unrefreshed", "Needing the bathroom at night"]),
+    cat("mindset", "What's making it harder to stay consistent?", ["Starting strong then losing momentum", "Knowing what to do but struggling to follow through", "Decision fatigue", "Doubting myself", "Not enough time", "All-or-nothing thinking"]),
+    cat("nutrition", "How are food and energy affecting you?", ["Energy dips", "Cravings", "Feeling unsure what to eat", "Changes in body shape", "Food guilt", "Feeling uncomfortable in my body"]),
+    cat("hormones", "What physical changes have you noticed?", ["Hot flashes or night sweats", "Fatigue", "Brain fog", "Changes in periods", "Mood changes", "Unexpected body changes", "Feeling dismissed about health concerns"]),
+    cat("relationships", "How supported and connected do you feel?", ["Feeling alone", "Carrying too much mental load", "Difficulty asking for help", "Unspoken resentment", "Feeling disconnected", "Repeating difficult communication patterns"]),
+    cat("emotional", "How have you been feeling emotionally?", ["More irritable or angry", "Emotional exhaustion", "Anxiety", "Low or hopeless mood", "Critical self-talk", "Feeling unseen or misunderstood"]),
+    cat("finances", "How is money stress affecting you?", ["Avoiding looking at money", "Worry about retirement", "Unsure where to start", "Comparing myself to others", "Feeling stuck", "Feeling overwhelmed by decisions"]),
+  ],
+};
+
+/** Exact legacy wording, Appendix A. Regression reference only; not shown to users. */
+export const QUIZ_V1: QuizVersion = {
+  version: "v1-legacy",
+  status: "legacy",
+  categories: [
+    cat("fitness", "When it comes to your fitness, have you experienced:", ["Sudden or stubborn belly fat", 'Loss of muscle tone (feeling or looking "soft")', "A shift toward a midsection-heavy body shape", "Widespread joint stiffness and deep muscle aches", "Sudden loss of strength and muscle mass", "Fatigue and a drop in cardio stamina", "Injuries that never heal, slow recovery", "Exercise-triggered hot flashes", "Pelvic floor weakness or leakage", "Decreased balance and stability"]),
+    cat("nervous", "When it comes to stress and your nervous system, have you experienced:", ["Sleeplessness", "Anxiety", "Waking around 3 am", "Brain fog", "Irritability", "Low mood or depression", "Feeling lost or no longer needed", "Weight gain", "Loss of sexual feelings", 'Wanting to feel like your "old self" again']),
+    cat("sleep", "When it comes to your sleep, have you experienced:", ["Night sweats (waking up hot, damp, or soaked)", "Waking at 2 to 4 am and unable to drift back off", "Trouble falling asleep, with a racing mind even when tired", "Lighter, more broken sleep", "Waking up unrefreshed despite a full night in bed", "Anxiety or a racing mind at night", "Needing to pee at night (nocturia)"]),
+    cat("mindset", "When it comes to staying consistent, have you experienced:", ["Knowing what to do, but not doing it consistently", "Starting strong, then falling back into old patterns", "Constantly worrying about what you should or shouldn't eat", "Going back and forth on decisions all day", 'Telling yourself you "deserve a treat" after a good day', 'Telling yourself "this one thing won\'t matter"', "Doubting this time will be any different", "Being too busy for healthy intentions to stick", "Waking up motivated, wondering where the day went", "Making promises to yourself you don't keep"]),
+    cat("nutrition", "When it comes to your nutrition and body image, have you experienced:", ["The scale won't move even though you are eating the same as always", "Weight settling in your belly for the first time", "Clothes that fit for years suddenly don't", "Avoiding mirrors or full-length photos", "Feeling like a stranger in your own body", "Energy crashes by 2 pm no matter how much you sleep", "Cravings you can't seem to outrun", 'Comparing your body to "who you used to be"', 'Feeling guilty for eating, even when eating "healthy"', "Dressing to hide instead of dressing to feel good"]),
+    cat("hormones", "When it comes to the root cause of your symptoms, have you experienced:", ["Unexplained weight gain or trouble losing it", "Persistent fatigue and low energy", "Brain fog and poor concentration", "Hot flashes and night sweats", "Poor sleep or waking through the night", "Mood swings, anxiety, or irritability", "Feeling unlike yourself", "Low libido or vaginal dryness", "Irregular, heavy, or painful periods", 'Feeling dismissed because your labs are "normal"']),
+    cat("relationships", "When it comes to your relationship with your partner, have you experienced:", ["Feeling more like roommates than partners", "Carrying the mental load of the relationship alone", "Wanting to raise a topic of conversation but not knowing how", "Making changes quietly and resenting the silence", "Feeling like you have to justify every request for help", "Your partner seeming checked out or indifferent", 'Avoiding the conversation ("it\'s easier to just do it")', 'Feeling alone even though nothing is "technically" wrong', "Old communication patterns resurfacing", 'A quiet "is this it?" feeling about the relationship']),
+    cat("emotional", "When it comes to your emotions day to day, have you experienced:", ["Uncharacteristic rage", "Decision fatigue", "Increased anxiety", "Task overwhelm", "Frustration and resentment", "Critical self-judgment", "Mental and emotional exhaustion", "Feeling hopeless and unmotivated", "Feeling unseen or misunderstood", "Feeling like you're losing your mind"]),
+    cat("finances", "When it comes to your money and retirement, have you experienced:", ["Avoiding the numbers (putting off checking balances or statements)", "Frustration that nothing you try seems to change anything", 'Anxiety about retirement, wondering "am I going to be okay?"', "Comparing your progress to friends, siblings, or people online", "Not knowing what to do first, so ending up doing nothing", "Feeling stuck in research mode instead of taking action"]),
+  ],
+};
+
+export const CURRENT_QUIZ = QUIZ_V2;
+export const QUIZ_VERSIONS: Record<string, QuizVersion> = {
+  [QUIZ_V1.version]: QUIZ_V1,
+  [QUIZ_V2.version]: QUIZ_V2,
+};
+
+/** Item ids that should surface help resources right away, for every tier. DRAFT, needs clinical review. */
+export const SAFETY_ITEM_IDS = new Set<string>(["emotional.low-or-hopeless-mood", "emotional.feeling-hopeless-and-unmotivated"]);
+
+export const REFERRAL_SOURCES = [
+  "Facebook Group: Menopause Support",
+  "Facebook Group: Menopause Weight Loss",
+  "Facebook Post or Feed",
+  "Skool Community",
+  "Email",
+  "Instagram",
+  "TikTok",
+  "Podcast or YouTube",
+  "Friend / Word of Mouth",
+  "Other",
+] as const;

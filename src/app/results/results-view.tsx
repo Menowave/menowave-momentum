@@ -1,0 +1,132 @@
+"use client";
+import { useEffect, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { CURRENT_QUIZ } from "@/content/quiz";
+import { FOCUSES, FOCUS_ORDER, type FocusKey } from "@/content/focuses";
+import { expertBySlug } from "@/content/experts";
+import { needsSafetyResources, rankResponses, selectedLabels, type RankedResult } from "@/lib/domain/scoring";
+import { loadDraft, saveDraft, clearDraft, type Draft } from "@/lib/draft";
+import { saveAssessment } from "@/server/actions/onboarding";
+import { Button, Hint } from "@/components/ui";
+import { ExpertAvatar } from "@/components/brand";
+import { HelpNow } from "@/components/help-now";
+
+function concernSentence(labels: string[]) {
+  if (!labels.length) return null;
+  const pick = labels.slice(0, 2).map((l) => l.charAt(0).toLowerCase() + l.slice(1));
+  return `You mentioned ${pick.join(" and ")}${labels.length > 2 ? ", and more" : ""}.`;
+}
+
+export function ResultsView({ signedIn, serverRanked, hasProfileName }: { signedIn: boolean; serverRanked: FocusKey[]; hasProfileName: boolean }) {
+  const router = useRouter();
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const [choice, setChoice] = useState<FocusKey | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+
+  useEffect(() => {
+    const d = loadDraft();
+    // Browser-only values (localStorage / local clock) must load after hydration.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setDraft(d);
+    setChoice((d.focus as FocusKey) ?? null);
+  }, []);
+
+  if (!draft) return <p className="py-10 text-center text-muted">Loading your results…</p>;
+
+  const fromDraft = draft.finished;
+  if (!fromDraft && serverRanked.length === 0 && !signedIn) {
+    return (
+      <div className="py-10 text-center">
+        <h1 className="text-[1.6rem]">Let&apos;s find your focus first</h1>
+        <p className="mt-2 text-muted">Your results appear here after the quiz.</p>
+        <Link href="/quiz" className="mt-6 inline-flex min-h-12 items-center rounded-full bg-berry px-6 font-semibold text-white">Start the quiz</Link>
+      </div>
+    );
+  }
+
+  const ranked: RankedResult[] = fromDraft ? rankResponses(CURRENT_QUIZ, draft.responses) : serverRanked.map((focus) => ({ focus, score: 0, selected: [] }));
+  const options: FocusKey[] = ranked.length ? ranked.map((r) => r.focus) : FOCUS_ORDER;
+  const safety = fromDraft && needsSafetyResources(draft.responses);
+
+  const submit = () => {
+    if (!choice) return setError("Choose the area that matters most to you right now.");
+    setError(null);
+    if (!signedIn) {
+      saveDraft({ ...draft, focus: choice });
+      router.push("/signin?next=/onboarding/save");
+      return;
+    }
+    start(async () => {
+      const r = await saveAssessment({ responses: fromDraft ? draft.responses : null, focus: choice, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone });
+      if (!r.ok) return setError(r.error);
+      clearDraft();
+      router.push(hasProfileName ? "/focus?new=1" : "/onboarding/profile");
+    });
+  };
+
+  return (
+    <div className="flex flex-col gap-6 pt-2">
+      {safety && <HelpNow compact />}
+      <header>
+        <p className="text-[0.9rem] font-semibold uppercase tracking-wide text-berry">Your results</p>
+        {ranked.length ? (
+          <>
+            <h1 className="mt-1 text-[1.7rem]">Here&apos;s where to start.</h1>
+            <p className="mt-2 text-[1.05rem]">You don&apos;t have to tackle everything at once.</p>
+          </>
+        ) : (
+          <>
+            <h1 className="mt-1 text-[1.7rem]">Choose where you&apos;d like to start.</h1>
+            <p className="mt-2 text-[1.05rem]">Your answers didn&apos;t point to one area, and that&apos;s OK. Pick what you&apos;d most like to take back.</p>
+          </>
+        )}
+      </header>
+
+      <fieldset>
+        <legend className="mb-1 font-display text-[1.25rem] font-semibold">What are you taking back?</legend>
+        <Hint>Choose what matters most to you right now.</Hint>
+        <div className="mt-3 flex flex-col gap-3">
+          {options.map((key, i) => {
+            const f = FOCUSES[key];
+            const lead = expertBySlug(f.lead)!;
+            const result = ranked.find((r) => r.focus === key);
+            const sentence = result && fromDraft ? concernSentence(selectedLabels(CURRENT_QUIZ, result)) : null;
+            const on = choice === key;
+            return (
+              <label key={key} className={`block cursor-pointer rounded-3xl border-2 p-5 transition-colors ${on ? "border-berry bg-blush" : "border-line hover:border-lavender"}`}>
+                <div className="flex items-start gap-3">
+                  <input type="radio" name="focus" value={key} checked={on} onChange={() => setChoice(key)} className="mt-1.5 h-6 w-6 shrink-0 accent-berry" />
+                  <div>
+                    {ranked.length > 0 && <p className="text-[0.85rem] font-semibold text-muted">#{i + 1} for you</p>}
+                    <h2 className="text-[1.25rem]">{f.title}</h2>
+                    {sentence && <p className="mt-1">{sentence}</p>}
+                    <p className="mt-1 text-muted">{f.outcomeCta}.</p>
+                    <p className="mt-3 flex items-center gap-2 text-[0.9rem]">
+                      <ExpertAvatar expert={lead} size={32} />
+                      <span>Led by {lead.name}</span>
+                    </p>
+                  </div>
+                </div>
+              </label>
+            );
+          })}
+        </div>
+      </fieldset>
+
+      {error && <p role="alert" className="rounded-xl bg-blush p-3 font-medium text-berry-dark">{error}</p>}
+
+      <div className="flex flex-col gap-2">
+        <Button onClick={submit} disabled={pending}>
+          {pending ? "Saving…" : signedIn ? "Make this my focus" : "Save my results"}
+        </Button>
+        {!signedIn && <Hint>Next, enter your email so your results are saved. No card needed.</Hint>}
+        <p className="text-[0.85rem] text-muted">These results reflect what you shared. They aren&apos;t a diagnosis or a measure of severity.</p>
+        <Link href="/quiz" className="min-h-12 py-3 text-center font-medium text-berry underline" onClick={() => saveDraft({ ...draft, step: 0, finished: false })}>
+          Change my answers
+        </Link>
+      </div>
+    </div>
+  );
+}

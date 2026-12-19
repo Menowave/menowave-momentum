@@ -1,0 +1,28 @@
+"use client";
+import { CURRENT_QUIZ } from "@/content/quiz";
+import type { QuizResponses } from "@/lib/domain/scoring";
+
+/**
+ * Quiz answers live only in this browser until she creates an account and saves.
+ * Nothing about her answers is sent to the server before then.
+ */
+const KEY = `mm.quiz.${CURRENT_QUIZ.version}`;
+export type Draft = { step: number; responses: QuizResponses; focus: string | null; finished: boolean };
+
+export function loadDraft(): Draft {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) return { step: 0, responses: {}, focus: null, finished: false, ...JSON.parse(raw) };
+  } catch {}
+  return { step: 0, responses: {}, focus: null, finished: false };
+}
+export function saveDraft(d: Draft) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(d));
+  } catch {}
+}
+export function clearDraft() {
+  try {
+    localStorage.removeItem(KEY);
+  } catch {}
+}

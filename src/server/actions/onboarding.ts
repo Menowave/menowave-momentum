@@ -1,0 +1,113 @@
+"use server";
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { supabaseServer } from "@/lib/supabase/server";
+import { requireViewer } from "@/server/viewer";
+import { CURRENT_QUIZ, REFERRAL_SOURCES } from "@/content/quiz";
+import { isFocusKey } from "@/content/focuses";
+import { rankResponses, sanitizeResponses } from "@/lib/domain/scoring";
+import { isValidTimeZone, localDate } from "@/lib/domain/dates";
+import { hasPlusFeatures } from "@/lib/domain/entitlements";
+import { env } from "@/lib/env";
+
+export type SaveResult = { ok: true } | { ok: false; error: string };
+
+/**
+ * Saves a finished quiz and (optionally) her chosen focus. Ranking is recomputed here from the
+ * sanitized answers; the browser's ranking is never trusted.
+ */
+export async function saveAssessment(input: { responses: unknown; focus: string | null; timezone: string }): Promise<SaveResult> {
+  const viewer = await requireViewer();
+  const sb = await supabaseServer();
+  const responses = sanitizeResponses(CURRENT_QUIZ, input.responses);
+  const ranked = rankResponses(CURRENT_QUIZ, responses);
+
+  if (isValidTimeZone(input.timezone)) {
+    await sb.from("profiles").update({ timezone: input.timezone }).eq("id", viewer.userId);
+  }
+
+  const { data: assessment, error } = await sb
+    .from("assessments")
+    .insert({
+      user_id: viewer.userId,
+      quiz_version: CURRENT_QUIZ.version,
+      responses,
+      ranked: ranked.map(({ focus, score }) => ({ focus, score })),
+      is_synthetic: env.syntheticOnly,
+    })
+    .select("id")
+    .single();
+  if (error || !assessment) return { ok: false, error: "We couldn't save your results. Please try again." };
+
+  if (input.focus) {
+    const focusOk = isFocusKey(input.focus) && (ranked.length === 0 || ranked.some((r) => r.focus === input.focus));
+    if (!focusOk) return { ok: false, error: "Please choose one of your results." };
+    const r = await startFocus(input.focus, assessment.id);
+    if (!r.ok) return r;
+  }
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+/** Ends the current focus (keeping its history) and starts a new one. */
+async function startFocus(focus: string, assessmentId: string | null): Promise<SaveResult> {
+  const viewer = await requireViewer();
+  const sb = await supabaseServer();
+  if (!isFocusKey(focus)) return { ok: false, error: "Unknown focus." };
+  if (viewer.cycle?.focus === focus) return { ok: true };
+
+  // Free: can change her first choice until she has opened her free Fix. Plus: any time.
+  if (viewer.cycle && !hasPlusFeatures(viewer.tier) && viewer.unlockedFixes.length > 0) {
+    return { ok: false, error: "Changing your focus is part of Plus." };
+  }
+  if (viewer.cycle) {
+    await sb.from("focus_cycles").update({ ended_at: new Date().toISOString() }).eq("id", viewer.cycle.id);
+    // Archive (never delete) the previous expert recommendations. Her personal Action stays.
+    await sb
+      .from("actions")
+      .update({ status: "archived", archived_at: new Date().toISOString() })
+      .eq("user_id", viewer.userId)
+      .eq("kind", "expert")
+      .neq("status", "archived");
+  }
+  const { error } = await sb.from("focus_cycles").insert({
+    user_id: viewer.userId,
+    focus_key: focus,
+    assessment_id: assessmentId,
+    started_on: localDate(new Date(), viewer.timezone),
+  });
+  if (error) return { ok: false, error: "We couldn't save your focus. Please try again." };
+  return { ok: true };
+}
+
+export async function chooseFocus(formData: FormData) {
+  const focus = String(formData.get("focus") ?? "");
+  const viewer = await requireViewer();
+  if (!isFocusKey(focus)) redirect("/focus/change");
+  // Plus can pick any focus. Free picks from her results (or anything if she had no results).
+  const allowed = hasPlusFeatures(viewer.tier) || viewer.rankedFocuses.length === 0 || viewer.rankedFocuses.includes(focus);
+  if (!allowed) redirect(`/focus/change?error=${encodeURIComponent("Please choose one of your results.")}`);
+  const r = await startFocus(focus, null);
+  if (!r.ok) redirect(`/focus/change?error=${encodeURIComponent(r.error)}`);
+  revalidatePath("/", "layout");
+  redirect("/focus?new=1");
+}
+
+export async function saveProfileBasics(formData: FormData) {
+  const viewer = await requireViewer();
+  const sb = await supabaseServer();
+  const firstName = String(formData.get("first_name") ?? "").trim().slice(0, 60) || null;
+  const consent = formData.get("marketing_consent") === "on";
+  const source = String(formData.get("referral_source") ?? "");
+  await sb
+    .from("profiles")
+    .update({
+      first_name: firstName,
+      marketing_consent: consent,
+      marketing_consent_at: consent ? new Date().toISOString() : null,
+      referral_source: (REFERRAL_SOURCES as readonly string[]).includes(source) ? source : null,
+    })
+    .eq("id", viewer.userId);
+  revalidatePath("/", "layout");
+  redirect(viewer.cycle ? "/focus?new=1" : "/results");
+}

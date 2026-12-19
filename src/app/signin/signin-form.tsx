@@ -1,0 +1,93 @@
+"use client";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { supabaseBrowser } from "@/lib/supabase/browser";
+import { Button, Hint } from "@/components/ui";
+
+export function SignInForm({ next, linkError }: { next: string; linkError: boolean }) {
+  const router = useRouter();
+  const [email, setEmail] = useState("");
+  const [code, setCode] = useState("");
+  const [stage, setStage] = useState<"email" | "code">("email");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(linkError ? "That sign-in link expired or was already used. Enter your email for a new code." : null);
+  const saving = next.startsWith("/onboarding");
+
+  const sendCode = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) return setError("Please enter a valid email address.");
+    setBusy(true);
+    setError(null);
+    const { error } = await supabaseBrowser().auth.signInWithOtp({
+      email: email.trim(),
+      options: { shouldCreateUser: true, emailRedirectTo: `${window.location.origin}/auth/confirm?next=${encodeURIComponent(next)}` },
+    });
+    setBusy(false);
+    if (error) {
+      setError(error.status === 429 ? "Too many tries. Please wait a minute and try again." : "We couldn't send your code. Please check your email address and try again.");
+      return;
+    }
+    setStage("code");
+  };
+
+  const verify = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    const { error } = await supabaseBrowser().auth.verifyOtp({ email: email.trim(), token: code.trim(), type: "email" });
+    setBusy(false);
+    if (error) return setError("That code didn't work. Check it and try again, or send a new one.");
+    router.replace(next);
+    router.refresh();
+  };
+
+  return (
+    <div className="pt-4">
+      <h1 className="text-[1.7rem]">{saving ? "Save your results" : "Sign in"}</h1>
+      {stage === "email" ? (
+        <form onSubmit={sendCode} className="mt-4 flex flex-col gap-4" noValidate>
+          <p>{saving ? "Enter your email and we'll send you a 6-digit code. That's your account. No password to remember." : "Enter your email and we'll send you a 6-digit code."}</p>
+          <label className="flex flex-col gap-1">
+            <span className="font-medium">Email</span>
+            <input
+              type="email"
+              autoComplete="email"
+              inputMode="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="min-h-12 rounded-2xl border-2 border-line px-4 text-[1rem] focus:border-berry"
+            />
+          </label>
+          {error && <p role="alert" className="rounded-xl bg-blush p-3 font-medium text-berry-dark">{error}</p>}
+          <Button type="submit" disabled={busy}>{busy ? "Sending…" : "Send my code"}</Button>
+          <Hint>We&apos;ll only email you about your account unless you choose otherwise. Your quiz answers are never emailed.</Hint>
+        </form>
+      ) : (
+        <form onSubmit={verify} className="mt-4 flex flex-col gap-4">
+          <p>
+            We sent a code to <strong>{email}</strong>. It can take a minute. Check your spam folder too.
+          </p>
+          <label className="flex flex-col gap-1">
+            <span className="font-medium">6-digit code</span>
+            <input
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              pattern="[0-9]*"
+              maxLength={10}
+              required
+              value={code}
+              onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+              className="min-h-12 rounded-2xl border-2 border-line px-4 text-[1.3rem] tracking-[0.3em] focus:border-berry"
+            />
+          </label>
+          {error && <p role="alert" className="rounded-xl bg-blush p-3 font-medium text-berry-dark">{error}</p>}
+          <Button type="submit" disabled={busy || code.length < 6}>{busy ? "Checking…" : "Continue"}</Button>
+          <Button type="button" variant="ghost" onClick={() => { setStage("email"); setCode(""); }}>
+            Use a different email or send a new code
+          </Button>
+        </form>
+      )}
+    </div>
+  );
+}
