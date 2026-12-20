@@ -2,6 +2,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { supabaseServer } from "@/lib/supabase/server";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 import { requireViewer } from "@/server/viewer";
 import { CURRENT_QUIZ, REFERRAL_SOURCES } from "@/content/quiz";
 import { isFocusKey } from "@/content/focuses";
@@ -26,6 +27,15 @@ export async function saveAssessment(input: { responses: unknown; focus: string 
     await sb.from("profiles").update({ timezone: input.timezone }).eq("id", viewer.userId);
   }
 
+  // No new answers (she's choosing from results already saved): don't overwrite them with an empty quiz.
+  if (Object.keys(responses).length === 0 && input.focus) {
+    const allowed = isFocusKey(input.focus) && (viewer.rankedFocuses.length === 0 || viewer.rankedFocuses.includes(input.focus));
+    if (!allowed) return { ok: false, error: "Please choose one of your results." };
+    const r = await startFocus(input.focus, null);
+    if (r.ok) revalidatePath("/", "layout");
+    return r;
+  }
+
   const { data: assessment, error } = await sb
     .from("assessments")
     .insert({
@@ -37,7 +47,10 @@ export async function saveAssessment(input: { responses: unknown; focus: string 
     })
     .select("id")
     .single();
-  if (error || !assessment) return { ok: false, error: "We couldn't save your results. Please try again." };
+  if (error || !assessment) {
+    console.error("saveAssessment insert failed", error?.code, error?.message);
+    return { ok: false, error: "We couldn't save your results. Please try again." };
+  }
 
   if (input.focus) {
     const focusOk = isFocusKey(input.focus) && (ranked.length === 0 || ranked.some((r) => r.focus === input.focus));
@@ -110,4 +123,51 @@ export async function saveProfileBasics(formData: FormData) {
     .eq("id", viewer.userId);
   revalidatePath("/", "layout");
   redirect(viewer.cycle ? "/focus?new=1" : "/results");
+}
+
+const HANDOFF_TTL_MS = 2 * 60 * 60 * 1000;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Signed-out step, right before the sign-in email is sent: parks the finished quiz on the server
+ * under an unguessable id that travels in the sign-in link. This lets her finish signing in from a
+ * different browser (phones often open email links in Gmail's or Outlook's in-app browser).
+ */
+export async function parkQuiz(input: { responses: unknown; focus: string | null }): Promise<string | null> {
+  const responses = sanitizeResponses(CURRENT_QUIZ, input.responses);
+  if (Object.keys(responses).length === 0) return null;
+  const focus = input.focus && isFocusKey(input.focus) ? input.focus : null;
+  const admin = supabaseAdmin();
+  await admin.from("quiz_handoffs").delete().lt("created_at", new Date(Date.now() - HANDOFF_TTL_MS).toISOString());
+  const { data, error } = await admin
+    .from("quiz_handoffs")
+    .insert({ quiz_version: CURRENT_QUIZ.version, responses, focus })
+    .select("id")
+    .single();
+  return error || !data ? null : data.id;
+}
+
+/** Signed-in step: claims a parked quiz once (it is deleted as it's read) and saves it to her account. */
+export async function claimQuiz(id: string, timezone: string): Promise<SaveResult & { focus?: string | null }> {
+  await requireViewer();
+  if (!UUID.test(id)) return { ok: false, error: "We couldn't find your quiz answers. Please take the quiz again." };
+  const admin = supabaseAdmin();
+  const { data } = await admin
+    .from("quiz_handoffs")
+    .delete()
+    .eq("id", id)
+    .gt("created_at", new Date(Date.now() - HANDOFF_TTL_MS).toISOString())
+    .select("quiz_version, responses, focus")
+    .maybeSingle();
+  if (!data || data.quiz_version !== CURRENT_QUIZ.version) {
+    return { ok: false, error: "We couldn't find your quiz answers. Please take the quiz again." };
+  }
+  const r = await saveAssessment({ responses: data.responses, focus: data.focus, timezone });
+  return r.ok ? { ok: true, focus: data.focus } : r;
+}
+
+/** Drops a parked quiz that's no longer needed (the answers were saved from this device instead). */
+export async function discardParkedQuiz(id: string): Promise<void> {
+  await requireViewer();
+  if (UUID.test(id)) await supabaseAdmin().from("quiz_handoffs").delete().eq("id", id);
 }

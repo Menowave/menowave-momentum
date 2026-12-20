@@ -7,7 +7,7 @@ import { FOCUSES, FOCUS_ORDER, type FocusKey } from "@/content/focuses";
 import { expertBySlug } from "@/content/experts";
 import { needsSafetyResources, rankResponses, selectedLabels, type RankedResult } from "@/lib/domain/scoring";
 import { loadDraft, saveDraft, clearDraft, type Draft } from "@/lib/draft";
-import { saveAssessment } from "@/server/actions/onboarding";
+import { parkQuiz, saveAssessment } from "@/server/actions/onboarding";
 import { Button, Hint } from "@/components/ui";
 import { ExpertAvatar } from "@/components/brand";
 import { HelpNow } from "@/components/help-now";
@@ -36,7 +36,7 @@ export function ResultsView({ signedIn, serverRanked, hasProfileName }: { signed
   if (!draft) return <p className="py-10 text-center text-muted">Loading your results…</p>;
 
   const fromDraft = draft.finished;
-  if (!fromDraft && serverRanked.length === 0 && !signedIn) {
+  if (!fromDraft && serverRanked.length === 0) {
     return (
       <div className="py-10 text-center">
         <h1 className="text-[1.6rem]">Let&apos;s find your focus first</h1>
@@ -55,7 +55,12 @@ export function ResultsView({ signedIn, serverRanked, hasProfileName }: { signed
     setError(null);
     if (!signedIn) {
       saveDraft({ ...draft, focus: choice });
-      router.push("/signin?next=/onboarding/save");
+      start(async () => {
+        // Also park it on the server, so signing in from another browser keeps her answers.
+        const id = await parkQuiz({ responses: draft.responses, focus: choice }).catch(() => null);
+        const next = id ? `/onboarding/save?h=${id}` : "/onboarding/save";
+        router.push(`/signin?next=${encodeURIComponent(next)}`);
+      });
       return;
     }
     start(async () => {

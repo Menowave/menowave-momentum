@@ -142,3 +142,45 @@ test("signed-out visitors can't reach private pages or data", async ({ page, req
   const r = await request.get("/api/export");
   expect(r.status()).toBe(401);
 });
+
+async function latestLink(email: string) {
+  for (let i = 0; i < 20; i++) {
+    const r = await fetch(`http://127.0.0.1:54324/api/v1/search?query=${encodeURIComponent(`to:${email}`)}`).then((r) => r.json());
+    const id = r.messages?.[0]?.ID;
+    if (id) {
+      const m = await fetch(`http://127.0.0.1:54324/api/v1/message/${id}`).then((r) => r.json());
+      const href = String(m.HTML).match(/href="([^"]+)"/)?.[1];
+      if (href) return href.replace(/&amp;/g, "&");
+    }
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  throw new Error("no link email");
+}
+
+test("email link opened in a different browser (like Gmail's in-app browser) keeps her quiz and choice", async ({ page, browser }) => {
+  const email = `link-${Date.now()}@example.test`;
+  await page.goto("/quiz");
+  await page.getByLabel("Feeling weaker").check();
+  await page.getByRole("button", { name: "Next" }).click();
+  for (let i = 2; i <= 8; i++) await page.getByRole("button", { name: "Skip for now" }).click();
+  await page.getByRole("button", { name: "See my results" }).click();
+  await page.getByRole("radio").first().check();
+  await page.getByRole("button", { name: "Save my results" }).click();
+  await page.getByLabel("Email").fill(email);
+  await page.getByRole("button", { name: "Send my code" }).click();
+  await expect(page.getByLabel("6-digit code")).toBeVisible();
+
+  // A brand-new browser context has none of this browser's storage or cookies.
+  const other = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const p2 = await other.newPage();
+  await p2.goto(await latestLink(email));
+  await expect(p2.getByRole("heading", { name: "Your results are saved." })).toBeVisible();
+  await p2.getByLabel("What should we call you?").fill("Robin");
+  await p2.getByRole("button", { name: "Continue" }).click();
+  await expect(p2.getByRole("heading", { name: "Take Back Your Strength" })).toBeVisible();
+
+  // The parked copy is gone once claimed.
+  const { count } = await admin.from("quiz_handoffs").select("id", { count: "exact", head: true });
+  expect(count).toBe(0);
+  await other.close();
+});

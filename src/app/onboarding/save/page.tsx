@@ -3,9 +3,12 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { loadDraft, clearDraft } from "@/lib/draft";
-import { saveAssessment } from "@/server/actions/onboarding";
+import { claimQuiz, discardParkedQuiz, saveAssessment } from "@/server/actions/onboarding";
 
-/** After sign-in: moves the quiz answers from this device into her account, once. */
+/**
+ * After sign-in: moves the quiz answers into her account, once. Uses this browser's copy when it has
+ * one; otherwise claims the copy parked on the server (she signed in from a different browser).
+ */
 export default function SaveOnboarding() {
   const router = useRouter();
   const ran = useRef(false);
@@ -14,16 +17,24 @@ export default function SaveOnboarding() {
   useEffect(() => {
     if (ran.current) return;
     ran.current = true;
+    const handoff = new URLSearchParams(window.location.search).get("h");
     const d = loadDraft();
-    if (!d.finished) {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    (async () => {
+      if (d.finished) {
+        const r = await saveAssessment({ responses: d.responses, focus: d.focus, timezone: tz });
+        if (!r.ok) return setError(r.error);
+        clearDraft();
+        if (handoff) discardParkedQuiz(handoff).catch(() => {});
+        return router.replace(d.focus ? "/onboarding/profile" : "/results");
+      }
+      if (handoff) {
+        const r = await claimQuiz(handoff, tz);
+        if (!r.ok) return setError(r.error);
+        return router.replace(r.focus ? "/onboarding/profile" : "/results");
+      }
       router.replace("/results");
-      return;
-    }
-    saveAssessment({ responses: d.responses, focus: d.focus, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone }).then((r) => {
-      if (!r.ok) return setError(r.error);
-      clearDraft();
-      router.replace(d.focus ? "/onboarding/profile" : "/results");
-    });
+    })();
   }, [router]);
 
   return (
@@ -31,7 +42,7 @@ export default function SaveOnboarding() {
       {error ? (
         <>
           <p role="alert" className="text-[1.1rem]">{error}</p>
-          <Link href="/results" className="mt-4 inline-block font-semibold text-berry underline">Back to my results</Link>
+          <Link href="/quiz" className="mt-4 inline-block min-h-12 font-semibold text-berry underline">Take the quiz again</Link>
         </>
       ) : (
         <p role="status" className="text-[1.1rem]">Saving your results…</p>

@@ -35,6 +35,9 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
     sb.from("fix_unlocks").select("focus_key").eq("user_id", user.id),
   ]);
 
+  for (const [name, r] of Object.entries({ profile, memberships, cycle, assessment, unlocks })) {
+    if (r.error) console.error(`getViewer: ${name} query failed`, r.error.code, r.error.message);
+  }
   const tz = profile.data?.timezone ?? "America/New_York";
   const ranked = ((assessment.data?.ranked as { focus: string }[] | null) ?? []).map((r) => r.focus).filter(isFocusKey);
   const ms = (memberships.data ?? []) as Viewer["memberships"];

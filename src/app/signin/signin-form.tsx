@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { createClient } from "@supabase/supabase-js";
 import { supabaseBrowser } from "@/lib/supabase/browser";
 import { Button, Hint } from "@/components/ui";
 
@@ -18,13 +19,22 @@ export function SignInForm({ next, linkError }: { next: string; linkError: boole
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) return setError("Please enter a valid email address.");
     setBusy(true);
     setError(null);
-    const { error } = await supabaseBrowser().auth.signInWithOtp({
+    // Implicit flow for the email: the link then works in ANY browser (phones often open it in Gmail's
+    // in-app browser), unlike the default PKCE link, which only works in the browser that asked for it.
+    const mailer = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+      auth: { flowType: "implicit", persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    });
+    const { error } = await mailer.auth.signInWithOtp({
       email: email.trim(),
-      options: { shouldCreateUser: true, emailRedirectTo: `${window.location.origin}/auth/confirm?next=${encodeURIComponent(next)}` },
+      options: { shouldCreateUser: true, emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
     });
     setBusy(false);
     if (error) {
-      setError(error.status === 429 ? "Too many tries. Please wait a minute and try again." : "We couldn't send your code. Please check your email address and try again.");
+      setError(
+        error.status === 429
+          ? "We've sent too many sign-in emails for now. Please wait about an hour, then try again. If you already have an email from us, you can still use it."
+          : "We couldn't send your code. Please check your email address and try again.",
+      );
       return;
     }
     setStage("code");
@@ -69,7 +79,7 @@ export function SignInForm({ next, linkError }: { next: string; linkError: boole
             We sent an email to <strong>{email}</strong>. It can take a minute. Check your spam folder too.
           </p>
           <p className="rounded-2xl bg-mist p-3 text-[0.95rem]">
-            <strong>If the email has a sign-in link:</strong> tap it on this same phone or computer, in this browser.
+            <strong>If the email has a sign-in link:</strong> tap it. It works even if it opens in your email app.
             <br />
             <strong>If it has a 6-digit code:</strong> enter it below.
           </p>
