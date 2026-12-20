@@ -79,9 +79,7 @@ export function SignInForm({ next, linkError }: { next: string; linkError: boole
             We sent an email to <strong>{email}</strong>. It can take a minute. Check your spam folder too.
           </p>
           <p className="rounded-2xl bg-mist p-3 text-[0.95rem]">
-            <strong>If the email has a sign-in link:</strong> tap it. It works even if it opens in your email app.
-            <br />
-            <strong>If it has a 6-digit code:</strong> enter it below.
+            Enter the code from the email below. Or tap the sign-in link in the email. That works too, even if it opens in your email app.
           </p>
           <label className="flex flex-col gap-1">
             <span className="font-medium">6-digit code</span>
