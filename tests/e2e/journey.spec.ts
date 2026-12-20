@@ -250,3 +250,64 @@ test("email link opened in a different browser (like Gmail's in-app browser) kee
   expect(count).toBe(0);
   await other.close();
 });
+
+test("private beta: invite link gives 2 weeks of Plus once, then the day-3 check-in", async ({ page }) => {
+  // A wrong code is a plain 404.
+  await page.goto("/join/not-the-code");
+  // Streaming pages send 200 before notFound() renders, so check the content.
+  await expect(page.getByRole("heading", { name: /couldn.t find that page/i })).toBeVisible();
+  expect((await page.context().cookies()).some((c) => c.name === "mm_beta")).toBe(false);
+
+  const email = `beta-${Date.now()}@example.test`;
+  await page.goto("/join/msg-4990d583");
+  await expect(page.getByRole("heading", { name: "You're one of our first testers." })).toBeVisible();
+  await shot(page, "16-beta-invite");
+  await page.getByRole("link", { name: "I'm ready to feel like me again" }).click();
+  await page.getByRole("button", { name: "Skip and start" }).click();
+  await page.getByRole("button", { name: "Skip this one" }).click();
+  await page.getByLabel("Feeling weaker").check();
+  await page.getByRole("button", { name: "Next" }).click();
+  for (let i = 2; i <= 8; i++) {
+    await page.getByRole("button", { name: "Skip for now" }).click();
+    if (i % 2 === 0) await keepGoing(page);
+  }
+  await page.getByRole("button", { name: "See my results" }).click();
+  await page.getByRole("radio").first().check();
+  await page.getByRole("button", { name: "Save my results" }).click();
+  await page.getByLabel("Email").fill(email);
+  await page.getByRole("button", { name: "Send my code" }).click();
+  await page.getByLabel("6-digit code").fill(await latestCode(email));
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByText(/Your next step/)).toBeVisible();
+
+  // She has Plus for 14 days, granted once.
+  const { data: users } = await admin.auth.admin.listUsers();
+  const uid = users.users.find((u) => u.email === email)!.id;
+  const { data: ms } = await admin.from("memberships").select("tier, source, expires_at, note").eq("user_id", uid);
+  expect(ms).toHaveLength(1);
+  expect(ms![0]).toMatchObject({ tier: "plus", source: "comp", note: "beta-invite" });
+  const days = (new Date(ms![0].expires_at!).getTime() - Date.now()) / 86_400_000;
+  expect(days).toBeGreaterThan(13.9);
+  expect(days).toBeLessThan(14.1);
+  await page.goto("/today");
+  const { count } = await admin.from("memberships").select("id", { count: "exact", head: true }).eq("user_id", uid);
+  expect(count).toBe(1);
+
+  // Day 3: the check-in card appears; answering it makes it go away.
+  await admin.from("memberships").update({ created_at: new Date(Date.now() - 4 * 86_400_000).toISOString() }).eq("user_id", uid);
+  await page.goto("/today");
+  await page.getByRole("link", { name: /Day 3 check-in/ }).click();
+  await expect(page.getByRole("heading", { name: "How's it going so far?" })).toBeVisible();
+  await page.locator('label:has(input[name="easy"][value="4"])').click();
+  await page.getByLabel("Yes").check();
+  await page.locator('textarea[name="liked"]').fill("Sample: the calm screens");
+  await page.locator('textarea[name="confused"]').fill("Sample: nothing yet");
+  await shot(page, "17-beta-day3");
+  await page.getByRole("button", { name: "Send my feedback" }).click();
+  await expect(page.getByRole("heading", { name: "Thank you. Truly." })).toBeVisible();
+  await page.goto("/today");
+  await expect(page.getByRole("link", { name: /Day 3 check-in/ })).toHaveCount(0);
+  const { data: fb } = await admin.from("beta_feedback").select("survey, answers").eq("user_id", uid);
+  expect(fb).toHaveLength(1);
+  expect(fb![0].answers).toMatchObject({ easy: "4", guide: "Yes" });
+});

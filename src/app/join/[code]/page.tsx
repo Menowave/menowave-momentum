@@ -1,0 +1,30 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { PublicShell } from "@/components/shell";
+import { ButtonLink } from "@/components/ui";
+import { WaveMark } from "@/components/brand";
+import { getViewer } from "@/server/viewer";
+import { BETA, isBetaCode } from "@/server/beta";
+import { BetaCookie } from "./set-cookie";
+
+export const metadata: Metadata = { title: "You're invited" };
+
+/** Private beta invite (Suzi, Dec 20 2026). A wrong code is just a 404. */
+export default async function Join({ params }: PageProps<"/join/[code]">) {
+  const { code } = await params;
+  if (!isBetaCode(code)) notFound();
+  const v = await getViewer();
+  return (
+    <PublicShell signedIn={!!v}>
+      <BetaCookie code={code} days={30} name={BETA.cookie} />
+      <section className="flex min-h-[70vh] flex-col items-center justify-center gap-5 text-center">
+        <span className="rounded-full bg-white/70 p-5 shadow-[0_20px_40px_-24px_rgba(90,82,135,0.55)]"><WaveMark size={48} /></span>
+        <p className="text-[0.75rem] font-medium uppercase tracking-[0.24em] text-rose">Private beta</p>
+        <h1 className="text-[2.6rem] leading-[1.05]">You&apos;re one of our first testers.</h1>
+        <p className="max-w-sm text-[1.1rem] text-muted">Everything in Plus is free for you for 2 weeks. Use it, then tell us the truth. Finish both check-ins and you get a free month when we launch.</p>
+        <ButtonLink href={v ? "/today" : "/quiz"} className="mt-2 min-h-14 w-full">{v ? "Start my free 2 weeks" : "I'm ready to feel like me again"}</ButtonLink>
+        <p className="text-[0.85rem] text-muted">No card needed. Nothing renews.</p>
+      </section>
+    </PublicShell>
+  );
+}
