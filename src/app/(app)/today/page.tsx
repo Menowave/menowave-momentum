@@ -99,7 +99,7 @@ export default async function Today() {
               <label htmlFor="own-label" className="font-medium">{plus ? "My own Action" : "My first Action"}</label>
               <input id="own-label" name="label" required maxLength={120} placeholder={`e.g. ${focus.exampleAction}`} className="min-h-12 rounded-2xl border-2 border-line bg-white px-4 focus:border-berry" />
               <p className="text-[0.9rem] text-muted">Small is perfect. Habits you pick yourself tend to stick best.</p>
-              <button type="submit" className="mt-3 min-h-14 w-full rounded-full bg-berry px-6 font-semibold text-white shadow-[0_10px_24px_-12px_rgba(140,45,85,0.7)]">
+              <button type="submit" className="mt-3 min-h-14 w-full rounded-full bg-berry px-6 font-semibold text-white shadow-[0_10px_24px_-12px_rgba(90,82,135,0.7)]">
                 {plus ? "Add my Action" : "Start my first Action"}
               </button>
             </form>

@@ -4,7 +4,7 @@ import type { ComponentProps, ReactNode } from "react";
 const base =
   "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 py-3 text-[1rem] font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed";
 const variants = {
-  primary: "bg-berry text-white shadow-[0_10px_24px_-12px_rgba(142,47,85,0.7)] hover:bg-berry-dark",
+  primary: "bg-berry text-white shadow-[0_10px_24px_-12px_rgba(90,82,135,0.7)] hover:bg-berry-dark",
   secondary: "bg-white text-plum border-2 border-plum/15 hover:border-berry hover:text-berry",
   ghost: "text-berry underline underline-offset-4 hover:text-berry-dark px-2",
 };

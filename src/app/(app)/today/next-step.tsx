@@ -64,7 +64,7 @@ export function DoneButton({ actionId, label }: { actionId: string; label: strin
             router.refresh();
           })
         }
-        className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-berry px-6 py-3 text-[1.05rem] font-semibold text-white shadow-[0_10px_24px_-12px_rgba(142,47,85,0.7)] hover:bg-berry-dark disabled:opacity-60"
+        className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-berry px-6 py-3 text-[1.05rem] font-semibold text-white shadow-[0_10px_24px_-12px_rgba(90,82,135,0.7)] hover:bg-berry-dark disabled:opacity-60"
       >
         {pending ? "Saving…" : "I did it ✓"}
       </button>

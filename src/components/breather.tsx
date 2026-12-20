@@ -26,7 +26,7 @@ export function BreatherScreen({ b, onNext }: { b: Breather; onNext: () => void 
         <button
           type="button"
           onClick={onNext}
-          className="mt-8 inline-flex min-h-12 w-full max-w-xs items-center justify-center rounded-full bg-berry px-6 py-3 font-semibold text-white shadow-[0_10px_24px_-12px_rgba(142,47,85,0.7)] hover:bg-berry-dark"
+          className="mt-8 inline-flex min-h-12 w-full max-w-xs items-center justify-center rounded-full bg-berry px-6 py-3 font-semibold text-white shadow-[0_10px_24px_-12px_rgba(90,82,135,0.7)] hover:bg-berry-dark"
         >
           {b.cta}
         </button>
