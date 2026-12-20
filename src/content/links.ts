@@ -6,3 +6,9 @@ export const COMMUNITY = {
 
 /** Official Menowave address (Suzi, Dec 20 2026): support contact and founder notices. */
 export const SUPPORT_EMAIL = "info@menowave.org";
+
+/** Menowave's live Privacy Policy and Terms (Jen's edited versions, on menowave.org; Suzi, Dec 20 2026). */
+export const LEGAL = {
+  privacy: "https://menowave.org/privacy",
+  terms: "https://menowave.org/terms",
+} as const;

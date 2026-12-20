@@ -5,7 +5,7 @@ import { supabaseServer } from "@/lib/supabase/server";
 import { signOut, updateSettings } from "@/server/actions/account";
 import { Button, Card, PageTitle } from "@/components/ui";
 import { stripeConfigured } from "@/server/stripe";
-import { COMMUNITY, SUPPORT_EMAIL } from "@/content/links";
+import { COMMUNITY, SUPPORT_EMAIL, LEGAL } from "@/content/links";
 
 export const metadata: Metadata = { title: "Account" };
 
@@ -107,7 +107,10 @@ export default async function Account({ searchParams }: PageProps<"/account">) {
           <li><Link href="/help" className="inline-flex min-h-12 items-center font-semibold text-berry underline">Get help now</Link></li>
         </ul>
         <p className="mt-2">Questions? Email <a href={`mailto:${SUPPORT_EMAIL}`} className="font-medium text-berry underline">{SUPPORT_EMAIL}</a></p>
-        <p className="mt-2 text-[0.85rem] text-muted">Privacy policy and terms will be linked here once approved.</p>
+        <p className="mt-2 text-[0.95rem]">
+          <a href={LEGAL.privacy} className="font-medium text-berry underline">Privacy Policy</a> ·{" "}
+          <a href={LEGAL.terms} className="font-medium text-berry underline">Terms</a>
+        </p>
       </Card>
 
       <form action={signOut}>

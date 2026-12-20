@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LEGAL } from "@/content/links";
 import type { ReactNode } from "react";
 import { Wordmark } from "./brand";
 import { env } from "@/lib/env";
@@ -65,7 +66,9 @@ function Footer() {
     <footer className="mx-auto w-full max-w-xl px-5 pb-8 text-[0.85rem] text-muted">
       <p>
         {/* Crisis line lives on the Calm guide (Suzi, Dec 20 2026), not on every screen. */}
-        Menopause Momentum is education and support, not medical care or a diagnosis.
+        Menopause Momentum is education and support, not medical care or a diagnosis.{" "}
+        <a href={LEGAL.privacy} className="text-berry underline">Privacy</a> ·{" "}
+        <a href={LEGAL.terms} className="text-berry underline">Terms</a>
       </p>
     </footer>
   );
