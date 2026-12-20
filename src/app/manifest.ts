@@ -1,10 +1,10 @@
 import type { MetadataRoute } from "next";
 
-/** Home Screen name (Suzi, Dec 20 2026): "Menopause Momentum" (iPhone may shorten it under the icon). */
+/** Home Screen name (Suzi, Dec 20 2026): "Momentum" (Suzi picked it after seeing iPhone cut the long name). */
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Menopause Momentum by Menowave",
-    short_name: "Menopause Momentum",
+    short_name: "Momentum",
     start_url: "/today",
     display: "standalone",
     background_color: "#faf5f0",
