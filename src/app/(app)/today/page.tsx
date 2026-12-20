@@ -93,7 +93,7 @@ export default async function Today() {
         {next === "fix" && (
           <>
             <h2 id="next-h" className="mt-2 text-[1.71rem] leading-snug">{fixVerb(focus.fix)} your Momentum Guide: {focus.fix.title}</h2>
-            <p className="mt-2 text-muted">This is where taking it back starts. It only takes a few minutes.</p>
+            <p className="mt-2 text-muted">Give yourself a few minutes here today, and you&apos;ll have done one thing for the real you.</p>
             <ButtonLink href={`/guide/${focus.key}`} className="mt-5 w-full">{fixVerb(focus.fix)} it now</ButtonLink>
           </>
         )}
@@ -111,7 +111,7 @@ export default async function Today() {
               <input type="hidden" name="frequency_type" value="daily" />
               <label htmlFor="own-label" className="font-medium">{plus ? "My own Action" : "My first Action"}</label>
               <input id="own-label" name="label" required maxLength={120} placeholder={`e.g. ${focus.exampleAction}`} className="min-h-12 rounded-2xl border-2 border-line bg-white px-4 focus:border-berry" />
-              <p className="text-[0.9rem] text-muted">Small is perfect. Habits you pick yourself tend to stick best.</p>
+              <p className="text-[0.9rem] text-muted">Pick something so small you&apos;d feel silly skipping it, because simple actions you choose build momentum.</p>
               <button type="submit" className="mt-3 min-h-14 w-full rounded-full bg-berry px-6 font-semibold text-white shadow-[0_10px_24px_-12px_rgba(90,82,135,0.7)]">
                 {plus ? "Add my Action" : "Start my first Action"}
               </button>
@@ -140,7 +140,7 @@ export default async function Today() {
           <>
             <p aria-hidden className="text-[2rem]">🎉</p>
             <h2 id="next-h" className="mt-1 text-[1.71rem]">{lineForDay("doneForToday", v.today)}</h2>
-            <p className="mt-2 text-muted">{restedToday ? lineForDay("restDay", v.today, 1) : "You showed up for yourself. Come back tomorrow and do it again."}</p>
+            <p className="mt-2 text-muted">{restedToday ? lineForDay("restDay", v.today, 1) : "Trust in yourself isn't a feeling you wait for. It's a rep, and you just did one! See you tomorrow."}</p>
             {plus && <Link href="/journal" className="mt-3 inline-flex min-h-12 items-center font-semibold text-berry underline">Want to jot down how you feel? (optional)</Link>}
           </>
         )}

@@ -7,14 +7,16 @@ import { getViewer } from "@/server/viewer";
 import { LogoIntro } from "@/components/logo-intro";
 
 /** Her after-state, in her words. Desires, never promises (no outcome claims). */
+// Jen + Suzi approved copy, Dec 20 2026 ("New wording for Jen" doc). Real moments, not symptom lists.
 const WANTS: [string, string][] = [
-  ["😴", "Sleep through the night and wake up ready"],
-  ["💪", "Feel strong and capable in your body"],
-  ["🌿", "Feel calm, clear and in control"],
-  ["⚡", "Have energy for the people and things you love"],
+  ["👖", "Feel like you in your body again, even in the jeans that stopped fitting"],
+  ["😴", "Sleep through the night instead of lying awake at 3 a.m. stressing"],
+  ["🌿", "Get through a hard day without snapping at someone you love"],
+  ["⚡", "Have energy left for your people at the end of the day"],
+  ["💬", "Finish your sentences without forgetting what you were saying"],
 ];
 
-// Headline "Midlife is your Take Back Season." is Suzi's pick, Dec 20 2026.
+// Top of the page (Suzi's order): small "If you're like us…", the pain line, then the headline as the payoff.
 
 export default async function Welcome({ searchParams }: PageProps<"/">) {
   const viewer = await getViewer();
@@ -32,10 +34,13 @@ export default async function Welcome({ searchParams }: PageProps<"/">) {
           <WaveMark size={52} />
         </span>
         <div>
-          <h1 className="text-[2.9rem] leading-[1.02] sm:text-[3.3rem]">
+          <p className="text-[0.75rem] font-medium uppercase tracking-[0.24em] text-rose">If you&apos;re like us…</p>
+          <p className="mx-auto mt-3 max-w-md text-[1.12rem] text-muted">
+            The menopause years took your sleep, your patience, your confidence and a few pieces of you, without warning.
+          </p>
+          <h1 className="mt-5 text-[2.9rem] leading-[1.02] sm:text-[3.3rem]">
             Midlife is your <em className="text-berry">Take Back</em> Season.
           </h1>
-          <p className="mt-4 text-[1.15rem] text-muted">Feel like yourself again. One small step at a time.</p>
         </div>
         <ButtonLink href={viewer ? "/today" : "/quiz"} className="mt-2 min-h-14 w-full text-[1.05rem] sm:w-auto sm:px-10">
           {viewer ? "Go to my next step" : "I'm ready to feel like me again"}
@@ -45,9 +50,9 @@ export default async function Welcome({ searchParams }: PageProps<"/">) {
 
       <section aria-labelledby="seen-heading" className="py-6 text-center">
         <p className="text-[0.75rem] font-medium uppercase tracking-[0.24em] text-rose">Not sure what&apos;s happening?</p>
-        <h2 id="seen-heading" className="mt-2 text-[2rem]">You&apos;re in the right place.</h2>
+        <h2 id="seen-heading" className="mt-2 text-[2rem]">Doing everything right and still miss who you used to be?</h2>
         <p className="mx-auto mt-3 max-w-md">
-          Perimenopause, menopause, postmenopause. Nobody explained any of it. You&apos;re not crazy, you&apos;re not alone, and you don&apos;t have to push through anymore.
+          Maybe your jeans stopped fitting even though nothing changed, or you lost a word mid-sentence at work and it scared you. No one told you this could start years before your last period, so we&apos;ll explain it simply and show you what to do.
         </p>
       </section>
 
@@ -64,19 +69,16 @@ export default async function Welcome({ searchParams }: PageProps<"/">) {
       </section>
 
       <section aria-labelledby="how-heading" className="mt-10">
-        <h2 id="how-heading" className="text-center text-[1.53rem]">As easy as 1, 2, 3</h2>
+        <h2 id="how-heading" className="text-center text-[1.53rem]">How it works, without piling more on your plate</h2>
         <ol className="mt-5 grid gap-3">
           {[
-            ["🎯", "One Take Back Target", "The one thing you want back first. Not everything at once."],
-            ["🗓️", "Two months", "60 days to feel the difference small steps make."],
-            ["✅", "Three simple Actions", "A few minutes a day. Tap the circle and you're done."],
-          ].map(([n, t, d]) => (
-            <li key={t} className="flex items-start gap-4 rounded-[1.5rem] border border-white bg-white/60 p-4 text-left">
+            ["🎯", "Pick the one thing you want back first, so you're not fixing your whole life at once."],
+            ["🗓️", "Give it about two months, roughly how long a new habit takes to feel automatic."],
+            ["✅", "Do your small Action each day, check the box, and that's it for today!"],
+          ].map(([n, d]) => (
+            <li key={d} className="flex items-center gap-4 rounded-[1.5rem] border border-white bg-white/60 p-4 text-left">
               <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white text-[1.3rem]">{n}</span>
-              <span>
-                <span className="block font-display font-semibold">{t}</span>
-                <span className="block text-[0.95rem] text-muted">{d}</span>
-              </span>
+              <span className="text-[0.98rem]">{d}</span>
             </li>
           ))}
         </ol>
@@ -90,9 +92,9 @@ export default async function Welcome({ searchParams }: PageProps<"/">) {
             </span>
           ))}
         </div>
-        <h2 id="proof-heading" className="mt-4 text-[1.42rem]">Every step is designed by women who get it</h2>
+        <h2 id="proof-heading" className="mt-4 text-[1.42rem]">Built by women who have been exactly where you are</h2>
         <p className="mx-auto mt-2 max-w-md text-[0.98rem] text-muted">
-          Your plan comes from {EXPERTS.length} Menowave menopause experts, so the small things you do each day are the ones that count.
+          We&apos;ve talked with hundreds of women in this season, and so have our experts, so every step is one we&apos;ve seen help a friend.
         </p>
         <Link href="/experts" className="mt-2 inline-flex min-h-12 items-center font-medium text-berry underline underline-offset-4">
           Meet the women behind your plan

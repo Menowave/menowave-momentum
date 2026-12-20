@@ -34,8 +34,8 @@ export const BREATHERS: Breather[] = [
   },
   {
     eyebrow: "Almost there",
-    title: "No more pushing through.",
-    body: "This is your Take Back Season.",
+    title: "You've pushed through on your own long enough.",
+    body: "Let's find the one thing to take back first, and start there this week.",
     cta: "I'm ready",
     tone: "sea",
   },

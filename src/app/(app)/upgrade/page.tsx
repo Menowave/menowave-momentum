@@ -25,9 +25,8 @@ export default async function Upgrade({ searchParams }: PageProps<"/upgrade">) {
 
   return (
     <div className="flex flex-col gap-5">
-      <PageTitle eyebrow="Menopause Momentum Plus" title={focus ? `${focus.outcomeCta}, with the full plan.` : "Get the full plan."}>
-        Do less. Achieve more. One target, two months, three simple Actions.
-      </PageTitle>
+      {/* Jen + Suzi approved, Dec 20 2026. No outcome claims ("3x faster" was cut). */}
+      <PageTitle eyebrow="Menopause Momentum Plus" title="Plus gives you the full 3-Action plan for your Take Back Target, so you never have to wonder what to do next." />
       {canceled && <p role="status" className="rounded-2xl bg-sea p-3">No problem. You weren&apos;t charged.</p>}
       {error === "not-configured" && <StagingFlag>Stripe test mode isn&apos;t connected yet, so checkout is turned off.</StagingFlag>}
 
