@@ -59,7 +59,7 @@ export const EXPERTS: Expert[] = [
     role: "Mindset & habits coach",
     bio: "Heather Moreno works with women who are exhausted by the mental noise around weight and food and ready to feel like themselves again. She helps them build the mindset and habits to age strong and live confidently in their bodies.",
     links: [],
-    photo: "/experts/suzi-barrett.webp",
+    photo: "/experts/heather-moreno.webp",
   },
   {
     slug: "funke-afolabi-brown",
@@ -95,7 +95,7 @@ export const EXPERTS: Expert[] = [
     role: "Nurse practitioner · Remedy Hormone, Health and Wellness",
     bio: "Tracy Collum is an adult-gerontology nurse practitioner with 9 years of experience in preventive wellness. She is certified in hormone replacement therapy and owns Remedy Hormone, Health and Wellness.",
     links: [],
-    photo: "/experts/lara-heimann.webp",
+    photo: "/experts/tracy-collum.webp",
     reviewNote: "Bio doc has no website or Instagram yet.",
   },
   {
@@ -115,7 +115,7 @@ export const EXPERTS: Expert[] = [
     role: "Breathwork & metabolic wellness coach",
     bio: "Adrianne Rickson is a transformational and metabolic wellness coach, personal trainer, Reiki Master and breathwork practitioner. She helps women 35+ calm their nervous systems, strengthen their bodies and feel like themselves again.",
     links: [{ label: "YouTube", url: "https://www.youtube.com/@inandoutfitclub3417" }],
-    photo: "/experts/mia-scott.webp",
+    photo: "/experts/adrianne-rickson.webp",
     reviewNote: "Bio doc uses 'your body isn't broken'; brand voice avoids 'broken', so it's left out here.",
   },
   {
