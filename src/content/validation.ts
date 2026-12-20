@@ -27,7 +27,8 @@ export const BREATHERS: Breather[] = [
     eyebrow: "What no one told you",
     title: "Menopause is just one day.",
     // Suzi's favorite (Dec 20 2026): keep the headline. Paragraph + button from Jen, change request #4.
-    body: "Technically, menopause is the day you reach 12 months without a period. The years leading up to it are perimenopause, and everything after is postmenopause, so this season of life can stretch across 30 years or more. That's far too long to just grit your teeth and push through on your own, which is exactly why we built this.",
+    // Trimmed so the button fits on an iPhone, same message (Suzi, Dec 20 2026).
+    body: "Technically, menopause is the day you reach 12 months without a period. Perimenopause leads up to it and postmenopause is everything after, which can add up to 30 years or more. That's far too long to push through on your own, and it's why we built this.",
     cta: "I had no idea, keep going",
     tone: "blush",
   },
