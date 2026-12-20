@@ -151,6 +151,12 @@ test("free member: quiz → results → sign up → Momentum Guide → Action �
   await expect(page.getByRole("link", { name: "✏️ Make it yours" })).toBeVisible();
   await shot(page, "11-today-plus");
 
+  // My Momentum: a row of boxes per Action for this week.
+  await page.getByRole("link", { name: "My Momentum" }).click();
+  await expect(page.getByRole("heading", { name: "1 day of showing up" })).toBeVisible();
+  await expect(page.getByRole("img", { name: /Lights out by 10:30, .*: done/ })).toHaveCount(1);
+  await shot(page, "11b-my-momentum");
+
   await page.goto("/journal");
   await page.getByRole("button", { name: "Fill with sample entries" }).click();
   await expect(page.getByText("Sample: hot flash")).toBeVisible();

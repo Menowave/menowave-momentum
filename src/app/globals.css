@@ -52,6 +52,7 @@ h1, h2, h3 {
   line-height: 1.1;
   letter-spacing: 0;
   color: #2f2440;
+  font-variant-numeric: lining-nums; /* Cormorant's default "1" looks like an "I" */
 }
 h2, h3 { font-weight: 600; }
 
@@ -91,3 +92,4 @@ fieldset { min-width: 0; }
   0%, 100% { transform: translateX(0) translateY(0); }
   50% { transform: translateX(-30px) translateY(3px); }
 }
+.font-display { font-variant-numeric: lining-nums; }
