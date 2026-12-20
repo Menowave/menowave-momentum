@@ -113,7 +113,7 @@ export const FOCUSES: Record<FocusKey, Focus> = {
     shortLabel: "Calm",
     legacyLabel: "Nervous System & Stress",
     lead: "adrianne-rickson",
-    supporting: ["stephanie-rimka", "stacy-rocklein"],
+    supporting: ["stacy-rocklein", "stephanie-rimka"],
     outcomeCta: "Help me find my calm",
     teamBlurb: "Breathwork, nervous system and connection experts who help your body feel safe again.",
     fix: {
@@ -180,8 +180,8 @@ export const FOCUSES: Record<FocusKey, Focus> = {
     outcomeCta: "Help me move forward",
     teamBlurb: "Coaches who know that follow-through is about the thoughts running in the background.",
     fix: {
-      title: "Mindset Audit",
-      media: [{ kind: "pdf", url: `${CDN}/6abe1f8d2cc4aa198bb750d7.pdf`, label: "Stop Weight Loss Self-Sabotage" }],
+      title: "Take Back Your Weight Loss Mindset",
+      media: [{ kind: "pdf", url: `${CDN}/6abe1f8d2cc4aa198bb750d7.pdf`, label: "Take Back Your Weight Loss Mindset" }],
       summary: "Heather's way to spot the thoughts that quietly pull you off track.",
       doToday: "Next time you go off plan, pause and ask: \"What did I just tell myself?\" Write down the exact sentence. That's the thought we're going after.",
       legacyUrl: "https://quiz.menowave.org/results-mindset-habits",
