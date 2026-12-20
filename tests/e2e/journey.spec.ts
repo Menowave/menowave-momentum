@@ -251,7 +251,7 @@ test("email link opened in a different browser (like Gmail's in-app browser) kee
   await other.close();
 });
 
-test("private beta: invite link gives 2 weeks of Plus once, then the day-3 check-in", async ({ page }) => {
+test("private beta: Free first, day-3 check-in, then 2 weeks of Plus once, then day 7", async ({ page }) => {
   // A wrong code is a plain 404.
   await page.goto("/join/not-the-code");
   // Streaming pages send 200 before notFound() renders, so check the content.
@@ -280,9 +280,34 @@ test("private beta: invite link gives 2 weeks of Plus once, then the day-3 check
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByText(/Your next step/)).toBeVisible();
 
-  // She has Plus for 14 days, granted once.
+  // Day 1: she's marked a tester but stays on Free, so she sees Free first.
   const { data: users } = await admin.auth.admin.listUsers();
-  const uid = users.users.find((u) => u.email === email)!.id;
+  const user = users.users.find((u) => u.email === email)!;
+  const uid = user.id;
+  const { data: fresh } = await admin.auth.admin.getUserById(uid);
+  expect(fresh.user!.app_metadata.beta_invite).toBeTruthy();
+  const { count: none } = await admin.from("memberships").select("id", { count: "exact", head: true }).eq("user_id", uid);
+  expect(none).toBe(0);
+  const backdate = (days: number) =>
+    admin.auth.admin.updateUserById(uid, { app_metadata: { ...fresh.user!.app_metadata, beta_invite: new Date(Date.now() - days * 86_400_000).toISOString() } });
+
+  // Day 3: the Free check-in appears; answering it unlocks Plus.
+  await backdate(3);
+  await page.goto("/today");
+  await page.getByRole("link", { name: /Day 3 check-in/ }).click();
+  await expect(page.getByRole("heading", { name: "How's it going so far?" })).toBeVisible();
+  await page.locator('label:has(input[name="easy"][value="4"])').click();
+  await page.getByLabel("Yes").check();
+  await page.locator('textarea[name="liked"]').fill("Sample: the calm screens");
+  await page.locator('textarea[name="confused"]').fill("Sample: nothing yet");
+  await page.locator('textarea[name="keepFree"]').fill("Sample: yes, it's simple");
+  await shot(page, "17-beta-day3");
+  await page.getByRole("button", { name: "Send my feedback" }).click();
+  await expect(page.getByRole("heading", { name: "Thank you. Truly." })).toBeVisible();
+  await page.goto("/today");
+  await expect(page.getByRole("link", { name: /Day 3 check-in/ })).toHaveCount(0);
+
+  // Plus for 14 days, granted once.
   const { data: ms } = await admin.from("memberships").select("tier, source, expires_at, note").eq("user_id", uid);
   expect(ms).toHaveLength(1);
   expect(ms![0]).toMatchObject({ tier: "plus", source: "comp", note: "beta-invite" });
@@ -293,21 +318,11 @@ test("private beta: invite link gives 2 weeks of Plus once, then the day-3 check
   const { count } = await admin.from("memberships").select("id", { count: "exact", head: true }).eq("user_id", uid);
   expect(count).toBe(1);
 
-  // Day 3: the check-in card appears; answering it makes it go away.
-  await admin.from("memberships").update({ created_at: new Date(Date.now() - 4 * 86_400_000).toISOString() }).eq("user_id", uid);
+  // Day 7: the Plus check-in appears.
+  await backdate(7);
   await page.goto("/today");
-  await page.getByRole("link", { name: /Day 3 check-in/ }).click();
-  await expect(page.getByRole("heading", { name: "How's it going so far?" })).toBeVisible();
-  await page.locator('label:has(input[name="easy"][value="4"])').click();
-  await page.getByLabel("Yes").check();
-  await page.locator('textarea[name="liked"]').fill("Sample: the calm screens");
-  await page.locator('textarea[name="confused"]').fill("Sample: nothing yet");
-  await shot(page, "17-beta-day3");
-  await page.getByRole("button", { name: "Send my feedback" }).click();
-  await expect(page.getByRole("heading", { name: "Thank you. Truly." })).toBeVisible();
-  await page.goto("/today");
-  await expect(page.getByRole("link", { name: /Day 3 check-in/ })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /Day 7 check-in/ })).toBeVisible();
   const { data: fb } = await admin.from("beta_feedback").select("survey, answers").eq("user_id", uid);
   expect(fb).toHaveLength(1);
-  expect(fb![0].answers).toMatchObject({ easy: "4", guide: "Yes" });
+  expect(fb![0].answers).toMatchObject({ easy: "4", guide: "Yes", keepFree: "Sample: yes, it's simple" });
 });

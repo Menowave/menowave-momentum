@@ -18,7 +18,7 @@ import { CheerToast, DoneButton, RestDayLink } from "./next-step";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { ensureStarterActions } from "@/server/starter";
-import { claimBetaInvite, surveyDue } from "@/server/beta";
+import { betaToday } from "@/server/beta";
 import { createFirstAction } from "@/server/actions/momentum";
 import { lineForDay, BACK_AFTER_DAYS } from "@/content/voice";
 import { daysBetween } from "@/lib/domain/dates";
@@ -31,9 +31,10 @@ function greeting(hour: number) {
 
 export default async function Today() {
   const v = await requireOnboarded();
-  if (await claimBetaInvite(v)) redirect("/today"); // came through the private beta link: 2 weeks of Plus
   if (await ensureStarterActions(v)) redirect("/today"); // first visit for this target: Actions are set up for her
-  const survey = await surveyDue(v);
+  const beta = await betaToday(v); // private beta: Free first, Plus from day 4, check-ins on days 3 and 7
+  if (beta.reload) redirect("/today");
+  const survey = beta.survey;
   const m = await loadMomentum(v);
   const focus = FOCUSES[v.cycle.focus];
   const lead = expertBySlug(focus.lead)!;
@@ -76,7 +77,7 @@ export default async function Today() {
 
       {survey && (
         <Link href={`/feedback/${survey}`} className="flex items-center justify-between gap-3 rounded-[1.5rem] bg-gradient-to-r from-[#d87b95] to-[#b0476b] px-5 py-4 font-semibold text-white shadow-[0_14px_30px_-16px_rgba(176,71,107,0.7)]">
-          <span>{survey === "day3" ? "Day 3 check-in: how's it going?" : "Last check-in: 2 minutes, then your free month is locked in"}<span className="block text-[0.85rem] font-normal opacity-95">5 quick questions for our beta testers</span></span>
+          <span>{survey === "day3" ? "Day 3 check-in: how's it going?" : "Day 7 check-in: 2 minutes, then your free month is locked in"}<span className="block text-[0.85rem] font-normal opacity-95">A few quick questions for our beta testers</span></span>
           <span aria-hidden>→</span>
         </Link>
       )}
