@@ -5,7 +5,7 @@ import { supabaseServer } from "@/lib/supabase/server";
 import { signOut, updateSettings } from "@/server/actions/account";
 import { Button, Card, PageTitle } from "@/components/ui";
 import { stripeConfigured } from "@/server/stripe";
-import { COMMUNITY } from "@/content/links";
+import { COMMUNITY, SUPPORT_EMAIL } from "@/content/links";
 
 export const metadata: Metadata = { title: "Account" };
 
@@ -69,7 +69,7 @@ export default async function Account({ searchParams }: PageProps<"/account">) {
         <h2 className="text-[1.36rem]">Already in The Club or MEC?</h2>
         <p className="mt-1">Your membership includes Plus. Tell us the email you use there and we&apos;ll verify it within 1 to 3 business days.</p>
         {pending.length > 0 ? (
-          <p className="mt-2 rounded-xl bg-sea p-3">We&apos;re checking your {pending.map((p) => (p.program === "club" ? "Club" : "MEC")).join(" and ")} membership. This takes 1 to 3 business days.</p>
+          <p className="mt-2 rounded-xl bg-sea p-3">We&apos;re checking your {pending.map((p) => (p.program === "club" ? "Club" : "MEC")).join(" and ")} membership. This takes 1 to 3 business days. Questions? Email {SUPPORT_EMAIL}.</p>
         ) : (
           <Link href="/account/access" className="mt-1 inline-block min-h-12 py-3 font-semibold text-berry underline">Activate my included access</Link>
         )}
@@ -106,7 +106,8 @@ export default async function Account({ searchParams }: PageProps<"/account">) {
           <li><Link href="/experts" className="inline-flex min-h-12 items-center font-semibold text-berry underline">Meet the experts</Link></li>
           <li><Link href="/help" className="inline-flex min-h-12 items-center font-semibold text-berry underline">Get help now</Link></li>
         </ul>
-        <p className="mt-2 text-[0.85rem] text-muted">Privacy policy, terms and support contact will be linked here once approved.</p>
+        <p className="mt-2">Questions? Email <a href={`mailto:${SUPPORT_EMAIL}`} className="font-medium text-berry underline">{SUPPORT_EMAIL}</a></p>
+        <p className="mt-2 text-[0.85rem] text-muted">Privacy policy and terms will be linked here once approved.</p>
       </Card>
 
       <form action={signOut}>

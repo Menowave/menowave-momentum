@@ -1,4 +1,5 @@
 import "server-only";
+import { SUPPORT_EMAIL } from "@/content/links";
 
 /**
  * Tells the founders a Club/MEC access request came in, so it never sits unseen.
@@ -8,8 +9,8 @@ import "server-only";
  */
 export async function notifyAccessRequest(input: { program: "club" | "mec"; membershipEmail: string; accountEmail: string }) {
   const key = process.env.RESEND_API_KEY;
-  // Suzi, Dec 20 2026: send to her for now; switch to info@menowave.org (via ACCESS_NOTIFY_TO) once that inbox works.
-  const to = (process.env.ACCESS_NOTIFY_TO || "suzibhabits@gmail.com").split(",").map((s) => s.trim()).filter(Boolean);
+  // Goes to Menowave's official inbox (Suzi, Dec 20 2026). ACCESS_NOTIFY_TO can override.
+  const to = (process.env.ACCESS_NOTIFY_TO || SUPPORT_EMAIL).split(",").map((s) => s.trim()).filter(Boolean);
   if (!key) {
     console.warn("notifyAccessRequest: RESEND_API_KEY not set; request saved but nobody was emailed");
     return false;

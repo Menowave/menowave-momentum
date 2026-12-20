@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PublicShell } from "@/components/shell";
+import { SUPPORT_EMAIL } from "@/content/links";
 import { HelpNow } from "@/components/help-now";
 import { PageTitle, StagingFlag } from "@/components/ui";
 import { getViewer } from "@/server/viewer";
@@ -23,6 +24,7 @@ export default async function Help() {
             <li>Chest pain, trouble breathing, or signs of a stroke: call 911</li>
           </ul>
         </section>
+        <p>Questions about the app or your account? Email <a href={`mailto:${SUPPORT_EMAIL}`} className="font-medium text-berry underline">{SUPPORT_EMAIL}</a>. We can&apos;t answer medical questions by email.</p>
         <StagingFlag>This safety copy is a draft and needs review by a clinician on the Menowave team before launch.</StagingFlag>
       </div>
     </PublicShell>
