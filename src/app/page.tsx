@@ -14,7 +14,7 @@ const WANTS: [string, string][] = [
   ["⚡", "Have energy for the people and things you love"],
 ];
 
-const HEADLINE = "Midlife is your Take Back Season."; // Suzi's pick, Dec 20 2026
+// Headline "Midlife is your Take Back Season." is Suzi's pick, Dec 20 2026.
 
 export default async function Welcome({ searchParams }: PageProps<"/">) {
   const viewer = await getViewer();
@@ -27,36 +27,35 @@ export default async function Welcome({ searchParams }: PageProps<"/">) {
         <p role="status" className="mb-4 rounded-2xl bg-sea p-4">Your account and data have been deleted.</p>
       )}
 
-      <section className="relative -mx-5 flex flex-col items-center gap-6 overflow-hidden px-5 pb-10 pt-8 text-center">
-        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(90%_60%_at_15%_0%,var(--color-sea)_0%,transparent_70%),radial-gradient(80%_55%_at_95%_10%,var(--color-blush)_0%,transparent_70%),linear-gradient(to_bottom,transparent_70%,#ffffff_100%)]" />
-        <span className="rounded-full bg-white/80 p-4 shadow-[0_12px_32px_-16px_rgba(43,38,54,0.4)]">
-          <WaveMark size={56} />
+      <section className="flex min-h-[78vh] flex-col items-center justify-center gap-6 pb-10 pt-4 text-center">
+        <span className="rounded-full bg-white/70 p-5 shadow-[0_20px_40px_-24px_rgba(90,82,135,0.55)]">
+          <WaveMark size={52} />
         </span>
         <div>
-          <h1 className="text-[2.2rem] leading-[1.08] sm:text-[2.5rem]">{HEADLINE}</h1>
-          <p className="mt-3 font-display text-[1.3rem] font-semibold text-berry">Feel like yourself again.</p>
-          <p className="mx-auto mt-3 max-w-md text-[1.1rem]">
-            More energy. Better sleep. A body that feels like yours. Choose the one thing you want back most, and we&apos;ll help you take it back, one small step at a time.
-          </p>
+          <h1 className="text-[2.9rem] leading-[1.02] sm:text-[3.3rem]">
+            Midlife is your <em className="text-berry">Take Back</em> Season.
+          </h1>
+          <p className="mt-4 text-[1.15rem] text-muted">Feel like yourself again. One small step at a time.</p>
         </div>
-        <ButtonLink href={viewer ? "/today" : "/quiz"} className="w-full sm:w-auto sm:px-10">
+        <ButtonLink href={viewer ? "/today" : "/quiz"} className="mt-2 min-h-14 w-full text-[1.05rem] sm:w-auto sm:px-10">
           {viewer ? "Go to my next step" : "I'm ready to feel like me again"}
         </ButtonLink>
-        <p className="-mt-2 text-[0.9rem] text-muted">2 minutes · Free · No card needed</p>
+        <p className="-mt-2 text-[0.85rem] text-muted">2 minutes · Free · No card needed</p>
       </section>
 
-      <section aria-labelledby="seen-heading" className="rounded-[1.75rem] bg-mist p-6 text-center">
-        <h2 id="seen-heading" className="text-[1.3rem]">Not sure what&apos;s happening to your body? You&apos;re in the right place.</h2>
+      <section aria-labelledby="seen-heading" className="py-6 text-center">
+        <p className="text-[0.75rem] font-medium uppercase tracking-[0.24em] text-rose">Not sure what&apos;s happening?</p>
+        <h2 id="seen-heading" className="mt-2 text-[2rem]">You&apos;re in the right place.</h2>
         <p className="mx-auto mt-3 max-w-md">
           Perimenopause, menopause, postmenopause. Nobody explained any of it. You&apos;re not crazy, you&apos;re not alone, and you don&apos;t have to push through anymore.
         </p>
       </section>
 
       <section aria-labelledby="want-heading">
-        <h2 id="want-heading" className="text-center text-[1.3rem]">What do you want to take back?</h2>
+        <h2 id="want-heading" className="text-center text-[1.53rem]">What do you want to take back?</h2>
         <ul className="mt-5 grid gap-3">
           {WANTS.map(([icon, text]) => (
-            <li key={text} className="flex items-center gap-4 rounded-[1.5rem] border border-line/70 bg-white p-4 text-left shadow-[0_6px_24px_-18px_rgba(43,38,54,0.35)]">
+            <li key={text} className="flex items-center gap-4 rounded-[1.5rem] border border-white bg-white/75 p-4 text-left shadow-[0_10px_30px_-24px_rgba(47,36,64,0.45)]">
               <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-sea text-[1.3rem]">{icon}</span>
               <span className="font-medium">{text}</span>
             </li>
@@ -65,14 +64,14 @@ export default async function Welcome({ searchParams }: PageProps<"/">) {
       </section>
 
       <section aria-labelledby="how-heading" className="mt-10">
-        <h2 id="how-heading" className="text-center text-[1.3rem]">As easy as 1, 2, 3</h2>
+        <h2 id="how-heading" className="text-center text-[1.53rem]">As easy as 1, 2, 3</h2>
         <ol className="mt-5 grid gap-3">
           {[
             ["🎯", "One Take Back Target", "The one thing you want back first. Not everything at once."],
             ["🗓️", "Two months", "60 days to feel the difference small steps make."],
             ["✅", "Three simple Actions", "A few minutes a day. Tap the circle and you're done."],
           ].map(([n, t, d]) => (
-            <li key={t} className="flex items-start gap-4 rounded-[1.5rem] bg-mist p-4 text-left">
+            <li key={t} className="flex items-start gap-4 rounded-[1.5rem] border border-white bg-white/60 p-4 text-left">
               <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white text-[1.3rem]">{n}</span>
               <span>
                 <span className="block font-display font-semibold">{t}</span>
@@ -91,7 +90,7 @@ export default async function Welcome({ searchParams }: PageProps<"/">) {
             </span>
           ))}
         </div>
-        <h2 id="proof-heading" className="mt-4 text-[1.2rem]">Every step is designed by women who get it</h2>
+        <h2 id="proof-heading" className="mt-4 text-[1.42rem]">Every step is designed by women who get it</h2>
         <p className="mx-auto mt-2 max-w-md text-[0.98rem] text-muted">
           Your plan comes from {EXPERTS.length} Menowave menopause experts, so the small things you do each day are the ones that count.
         </p>

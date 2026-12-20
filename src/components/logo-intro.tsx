@@ -34,7 +34,7 @@ export function LogoIntro() {
         id="mm-intro"
         aria-hidden
         onClick={() => setPhase(3)}
-        className={`fixed inset-0 z-[100] flex cursor-pointer items-center justify-center bg-white px-6 transition-opacity duration-500 ${phase === 2 ? "opacity-0" : "opacity-100"}`}
+        className={`fixed inset-0 z-[100] flex cursor-pointer items-center justify-center bg-linen px-6 transition-opacity duration-500 ${phase === 2 ? "opacity-0" : "opacity-100"}`}
       >
         <div className="relative flex h-40 w-full max-w-sm items-center justify-center">
           <p

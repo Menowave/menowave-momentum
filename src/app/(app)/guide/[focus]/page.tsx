@@ -22,7 +22,7 @@ export default async function FixViewer({ params }: PageProps<"/guide/[focus]">)
   if (!access.allowed) {
     return (
       <div className="flex flex-col gap-5">
-        <h1 className="text-[1.6rem]">{focus.fix.title}</h1>
+        <h1 className="text-[1.89rem]">{focus.fix.title}</h1>
         <Card tone="mist">
           <p className="flex items-center gap-2 font-semibold"><Lock /> This Momentum Guide is part of Plus</p>
           <p className="mt-2">
@@ -41,8 +41,8 @@ export default async function FixViewer({ params }: PageProps<"/guide/[focus]">)
     <article className="flex flex-col gap-5">
       <MarkFixSeen focus={focus.key} />
       <header>
-        <p className="text-[0.85rem] font-semibold uppercase tracking-wide text-berry">Momentum Guide · {focus.title}</p>
-        <h1 className="mt-1 text-[1.7rem]">{focus.fix.title}</h1>
+        <p className="text-[0.75rem] font-medium uppercase tracking-[0.24em] text-rose">Momentum Guide · {focus.title}</p>
+        <h1 className="mt-1 text-[2.01rem]">{focus.fix.title}</h1>
         <div className="mt-3 flex items-center gap-3">
           <ExpertAvatar expert={lead} size={52} />
           <div>
@@ -62,7 +62,7 @@ export default async function FixViewer({ params }: PageProps<"/guide/[focus]">)
           </video>
         ) : (
           <Card key={m.url} tone="mist">
-            <p className="text-[0.8rem] font-semibold uppercase tracking-[0.12em] text-berry">
+            <p className="text-[0.75rem] font-medium uppercase tracking-[0.24em] text-rose">
               {m.kind === "pdf" ? "Your guide (PDF)" : `Guided practice · ${m.minutes} min`}
             </p>
             <p className="mt-1 font-display text-[1.2rem] font-semibold">{m.label}</p>
@@ -78,7 +78,7 @@ export default async function FixViewer({ params }: PageProps<"/guide/[focus]">)
       )}
 
       <Card tone="sea">
-        <h2 className="text-[0.8rem] font-semibold uppercase tracking-[0.12em] text-muted">Do this today</h2>
+        <h2 className="font-sans text-[0.75rem] font-medium uppercase tracking-[0.24em] text-rose">Do this today</h2>
         <p className="mt-2 text-[1.05rem]">{focus.fix.doToday}</p>
       </Card>
 

@@ -27,7 +27,7 @@ export default async function Account({ searchParams }: PageProps<"/account">) {
       {saved && <p role="status" className="rounded-2xl bg-sea p-3 font-medium">Saved.</p>}
 
       <Card tone="mist">
-        <h2 className="text-[1.15rem]">My plan</h2>
+        <h2 className="text-[1.36rem]">My plan</h2>
         <p className="mt-1 text-[1.1rem] font-semibold">{TIER_NAME[v.tier]}</p>
         {stripeSub && (
           <p className="mt-1 text-muted">
@@ -52,7 +52,7 @@ export default async function Account({ searchParams }: PageProps<"/account">) {
       </Card>
 
       <Card>
-        <h2 className="text-[1.15rem]">Already in The Club or MEC?</h2>
+        <h2 className="text-[1.36rem]">Already in The Club or MEC?</h2>
         <p className="mt-1">Your membership includes Plus. Tell us the email you use there and we&apos;ll verify it, usually within 1 business day.</p>
         {pending.length > 0 ? (
           <p className="mt-2 rounded-xl bg-sea p-3">We&apos;re checking your {pending.map((p) => (p.program === "club" ? "Club" : "MEC")).join(" and ")} membership. If it takes longer than 2 business days, email support.</p>
@@ -62,7 +62,7 @@ export default async function Account({ searchParams }: PageProps<"/account">) {
       </Card>
 
       <Card>
-        <h2 className="text-[1.15rem]">My details</h2>
+        <h2 className="text-[1.36rem]">My details</h2>
         <form action={updateSettings} className="mt-3 flex flex-col gap-4">
           <label className="flex flex-col gap-1">
             <span className="font-medium">First name</span>
@@ -78,7 +78,7 @@ export default async function Account({ searchParams }: PageProps<"/account">) {
       </Card>
 
       <Card>
-        <h2 className="text-[1.15rem]">Privacy and data</h2>
+        <h2 className="text-[1.36rem]">Privacy and data</h2>
         <ul className="mt-2 flex flex-col">
           <li><a href="/api/export" className="inline-flex min-h-12 items-center font-semibold text-berry underline">Download all my data</a></li>
           <li><Link href="/account/delete" className="inline-flex min-h-12 items-center font-semibold text-berry underline">Delete my account and data</Link></li>

@@ -37,7 +37,7 @@ export default async function EditAction({ params, searchParams }: PageProps<"/a
       </form>
       <form action={updateAction} className="flex flex-col gap-3 border-t border-line pt-5">
         <input type="hidden" name="id" value={a.id} />
-        <h2 className="text-[1.1rem]">Other options</h2>
+        <h2 className="text-[1.3rem]">Other options</h2>
         {a.status === "paused" ? (
           <Button type="submit" name="intent" value="resume" variant="secondary">Resume this Action</Button>
         ) : (

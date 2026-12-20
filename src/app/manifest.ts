@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "Momentum",
     start_url: "/today",
     display: "standalone",
-    background_color: "#ffffff",
-    theme_color: "#ffffff",
+    background_color: "#faf5f0",
+    theme_color: "#faf5f0",
     icons: [{ src: "/icon.png", sizes: "512x512", type: "image/png" }],
   };
 }

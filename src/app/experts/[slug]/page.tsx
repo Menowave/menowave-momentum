@@ -19,7 +19,7 @@ export default async function ExpertProfile({ params }: PageProps<"/experts/[slu
       <article className="flex flex-col gap-4 pt-2">
         <ExpertAvatar expert={e} size={112} />
         <div>
-          <h1 className="text-[1.7rem]">{displayName(e)}</h1>
+          <h1 className="text-[2.01rem]">{displayName(e)}</h1>
           <p className="text-muted">{e.role}</p>
         </div>
         <p>{e.bio}</p>

@@ -104,7 +104,7 @@ export function QuizFlow({ showSample }: { showSample: boolean }) {
         <legend className="w-full">
           <FocusIcon focus={category.key} size={48} />
           <p className="mt-3 text-[0.95rem] font-medium text-berry">In the past month, have you noticed…</p>
-          <h1 ref={headingRef} tabIndex={-1} className="mt-1 text-[1.6rem] outline-none">
+          <h1 ref={headingRef} tabIndex={-1} className="mt-1 text-[1.89rem] outline-none">
             {category.question}
           </h1>
           <div className="mt-2">
@@ -145,7 +145,7 @@ export function QuizFlow({ showSample }: { showSample: boolean }) {
         </div>
       </fieldset>
 
-      <div className="sticky bottom-0 -mx-5 mt-6 flex gap-3 bg-white/95 px-5 py-4 backdrop-blur">
+      <div className="sticky bottom-0 -mx-5 mt-6 flex gap-3 bg-linen/85 px-5 py-4 backdrop-blur-md">
         <Button variant="secondary" onClick={() => go(-1)} className="flex-1">
           Back
         </Button>
@@ -170,7 +170,7 @@ function StageStep({ name, onDone }: { name: string | null; onDone: (stage: Stag
   return (
     <div className="flex flex-col gap-5 pt-6">
       <p aria-hidden className="text-[2rem]">🧭</p>
-      <h1 className="text-[1.7rem]">{name ? `${name}, where` : "Where"} are you in your midlife journey?</h1>
+      <h1 className="text-[2.01rem]">{name ? `${name}, where` : "Where"} are you in your midlife journey?</h1>
       <p className="text-muted">There&apos;s no wrong answer. &ldquo;No idea&rdquo; is one of the most common ones.</p>
       <div className="flex flex-col gap-3">
         {STAGES.map((s) => (
@@ -203,7 +203,7 @@ function NameStep({ onDone }: { onDone: (name: string | null) => void }) {
       }}
     >
       <p aria-hidden className="text-[2rem]">👋</p>
-      <h1 className="text-[1.7rem]">First, what should we call you?</h1>
+      <h1 className="text-[2.01rem]">First, what should we call you?</h1>
       <p className="text-muted">Just your first name, so your results feel like yours. You can skip this.</p>
       <label className="flex flex-col gap-1">
         <span className="font-medium">First name</span>

@@ -53,7 +53,7 @@ export function SignInForm({ next, linkError }: { next: string; linkError: boole
 
   return (
     <div className="pt-4">
-      <h1 className="text-[1.7rem]">{saving ? "Save your results" : "Sign in"}</h1>
+      <h1 className="text-[2.01rem]">{saving ? "Save your results" : "Sign in"}</h1>
       {stage === "email" ? (
         <form onSubmit={sendCode} className="mt-4 flex flex-col gap-4" noValidate>
           <p>{saving ? "Enter your email and we'll send you a 6-digit code. That's your account. No password to remember." : "Enter your email and we'll send you a 6-digit code."}</p>

@@ -8,12 +8,12 @@ export function TeamCard({ focus }: { focus: Focus }) {
   const supporting = focus.supporting.map(expertBySlug).filter((e) => !!e);
   return (
     <section aria-labelledby="team-h" className="rounded-3xl bg-mist p-5">
-      <h2 id="team-h" className="text-[1.3rem]">You&apos;re in good hands</h2>
+      <h2 id="team-h" className="text-[1.53rem]">You&apos;re in good hands</h2>
       <p className="mt-1 text-muted">{focus.teamBlurb}</p>
       <Link href={`/experts/${lead.slug}`} className="mt-4 flex items-center gap-4 rounded-2xl bg-white p-4 hover:ring-2 hover:ring-lavender">
         <ExpertAvatar expert={lead} size={64} />
         <div>
-          <p className="text-[0.8rem] font-semibold uppercase tracking-wide text-berry">Lead expert</p>
+          <p className="text-[0.75rem] font-medium uppercase tracking-[0.24em] text-rose">Lead expert</p>
           <p className="font-semibold">{displayName(lead)}</p>
           <p className="text-[0.9rem] text-muted">{lead.role}</p>
         </div>

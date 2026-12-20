@@ -40,7 +40,7 @@ export function ResultsView({ signedIn, serverRanked, firstName }: { signedIn: b
   if (!fromDraft && serverRanked.length === 0) {
     return (
       <div className="py-10 text-center">
-        <h1 className="text-[1.6rem]">Let&apos;s find your Take Back Target first</h1>
+        <h1 className="text-[1.89rem]">Let&apos;s find your Take Back Target first</h1>
         <p className="mt-2 text-muted">Your results appear here after the quiz.</p>
         <Link href="/quiz" className="mt-6 inline-flex min-h-12 items-center rounded-full bg-berry px-6 font-semibold text-white">Start the quiz</Link>
       </div>
@@ -88,8 +88,8 @@ export function ResultsView({ signedIn, serverRanked, firstName }: { signedIn: b
       <header className="relative -mx-5 overflow-hidden px-5 pb-2 pt-4 text-center">
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(120%_80%_at_50%_0%,var(--color-sea)_0%,#ffffff_70%)]" />
         <TeamMosaic experts={team} size={56} />
-        <p className="mt-5 text-[0.8rem] font-semibold uppercase tracking-[0.12em] text-berry">Your results</p>
-        <h1 className="mt-2 text-[1.8rem] leading-tight">{name ? `${name}, you're in the right place.` : "You're in the right place."}</h1>
+        <p className="mt-5 text-[0.75rem] font-medium uppercase tracking-[0.24em] text-rose">Your results</p>
+        <h1 className="mt-2 text-[2.12rem] leading-tight">{name ? `${name}, you're in the right place.` : "You're in the right place."}</h1>
         <p className="mx-auto mt-3 max-w-md text-[1.05rem]">
           {ranked.length
             ? "What you're feeling is real, and you don't have to tackle everything at once. Here's where to start."
@@ -116,7 +116,7 @@ export function ResultsView({ signedIn, serverRanked, firstName }: { signedIn: b
                       <FocusIcon focus={key} size={40} />
                       {ranked.length > 0 && <p className="text-[0.85rem] font-semibold text-muted">#{i + 1} for you</p>}
                     </div>
-                    <h2 className="mt-2 text-[1.25rem]">{f.title}</h2>
+                    <h2 className="mt-2 text-[1.47rem]">{f.title}</h2>
                     {sentence && <p className="mt-1">{sentence}</p>}
                     <p className="mt-1 text-muted">{f.outcomeCta}.</p>
                     <p className="mt-3 flex items-center gap-2 text-[0.9rem]">

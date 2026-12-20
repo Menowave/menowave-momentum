@@ -14,7 +14,7 @@ export default async function Help() {
       <div className="flex flex-col gap-5">
         <HelpNow />
         <section className="rounded-3xl bg-mist p-5">
-          <h2 className="text-[1.15rem]">When to talk to a clinician soon</h2>
+          <h2 className="text-[1.36rem]">When to talk to a clinician soon</h2>
           <p className="mt-2">This app can&apos;t assess symptoms. Please contact a healthcare professional promptly about:</p>
           <ul className="mt-2 list-disc pl-6">
             <li>Any bleeding after menopause (12 months or more without a period)</li>

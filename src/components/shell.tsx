@@ -7,7 +7,7 @@ import { NavLink } from "./nav-link";
 export function BetaBanner() {
   if (!env.syntheticOnly) return null;
   return (
-    <div role="note" className="bg-mist px-4 py-1.5 text-center text-[0.8rem] text-plum">
+    <div role="note" className="bg-white/50 px-4 py-1.5 text-center text-[0.8rem] text-muted">
       <strong className="font-semibold">Beta preview.</strong> Please use sample answers, not your own health information.
     </div>
   );
@@ -45,7 +45,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <main id="main" className="mx-auto w-full max-w-xl flex-1 px-5 pb-32">
         {children}
       </main>
-      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 backdrop-blur pb-[env(safe-area-inset-bottom)]">
+      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 border-t border-white/80 bg-linen/90 backdrop-blur-md pb-[env(safe-area-inset-bottom)]">
         <ul className="mx-auto grid max-w-xl grid-cols-4">
           <li><NavLink href="/today" label="Today" icon="today" /></li>
           <li><NavLink href="/focus" label="My Target" icon="focus" /></li>

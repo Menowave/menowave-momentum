@@ -4,7 +4,7 @@ import Link from "next/link";
 export function HelpNow({ compact = false }: { compact?: boolean }) {
   return (
     <aside aria-label="Help is available" className="rounded-3xl border-2 border-teal bg-sea p-5">
-      <h2 className="text-[1.15rem]">If you&apos;re feeling low or hopeless, you deserve support right now.</h2>
+      <h2 className="text-[1.36rem]">If you&apos;re feeling low or hopeless, you deserve support right now.</h2>
       {!compact && (
         <p className="mt-2">
           You can call or text <strong>988</strong> (Suicide &amp; Crisis Lifeline, US) any time, day or night. If you&apos;re in danger, call <strong>911</strong>.

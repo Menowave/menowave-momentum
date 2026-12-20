@@ -12,6 +12,7 @@ import { frequencyText } from "@/lib/domain/cadence";
 import { freqOf } from "@/server/momentum";
 import { ButtonLink, Card, Lock } from "@/components/ui";
 import { ActionCircle } from "./checkin";
+import { Waves } from "@/components/waves";
 import { CheerToast, DoneButton, RestDayLink } from "./next-step";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -51,7 +52,7 @@ export default async function Today() {
   return (
     <div className="flex flex-col gap-5">
       <header>
-        <h1 className="text-[1.8rem]">
+        <h1 className="text-[2.12rem]">
           {greeting(localHour(new Date(), v.timezone))}
           {v.firstName ? `, ${v.firstName}` : ""}.
         </h1>
@@ -71,22 +72,23 @@ export default async function Today() {
 
       <CheerToast />
 
-      <section aria-labelledby="next-h" className="rounded-[1.75rem] bg-gradient-to-b from-sea to-white p-6 shadow-[0_10px_30px_-18px_rgba(43,38,54,0.4)]">
+      <section aria-labelledby="next-h" className="relative overflow-hidden rounded-[2rem] border border-white bg-white/80 p-6 pb-10 shadow-[0_20px_40px_-28px_rgba(47,36,64,0.5)] backdrop-blur-sm [&>*:not(svg)]:relative">
+        <Waves className="absolute inset-x-0 bottom-0 h-12 opacity-80" />
         {next !== "done" && (
-          <p className="text-[0.8rem] font-semibold uppercase tracking-[0.12em] text-berry">
+          <p className="text-[0.75rem] font-medium uppercase tracking-[0.24em] text-rose">
             Your next step{steps > 1 ? ` · ${Math.min(stepNo, steps)} of ${steps} today` : ""}
           </p>
         )}
         {next === "fix" && (
           <>
-            <h2 id="next-h" className="mt-2 text-[1.45rem] leading-snug">{fixVerb(focus.fix)} your Momentum Guide: {focus.fix.title}</h2>
+            <h2 id="next-h" className="mt-2 text-[1.71rem] leading-snug">{fixVerb(focus.fix)} your Momentum Guide: {focus.fix.title}</h2>
             <p className="mt-2 text-muted">This is where taking it back starts. It only takes a few minutes.</p>
             <ButtonLink href={`/guide/${focus.key}`} className="mt-5 w-full">{fixVerb(focus.fix)} it now</ButtonLink>
           </>
         )}
         {next === "write" && (
           <>
-            <h2 id="next-h" className="mt-2 text-[1.45rem] leading-snug">
+            <h2 id="next-h" className="mt-2 text-[1.71rem] leading-snug">
               {plus ? "Now add one Action that's all yours." : "Now let's build some momentum."}
             </h2>
             <p className="mt-2">
@@ -107,7 +109,7 @@ export default async function Today() {
         )}
         {next === "action" && action && (
           <>
-            <h2 id="next-h" className="mt-2 text-[1.45rem] leading-snug">
+            <h2 id="next-h" className="mt-2 text-[1.71rem] leading-snug">
               {action.label}
               {action.target_value ? ` · ${Number(action.target_value).toLocaleString()} ${action.target_unit ?? ""}` : ""}
             </h2>
@@ -126,7 +128,7 @@ export default async function Today() {
         {next === "done" && (
           <>
             <p aria-hidden className="text-[2rem]">🎉</p>
-            <h2 id="next-h" className="mt-1 text-[1.45rem]">{lineForDay("doneForToday", v.today)}</h2>
+            <h2 id="next-h" className="mt-1 text-[1.71rem]">{lineForDay("doneForToday", v.today)}</h2>
             <p className="mt-2 text-muted">{restedToday ? lineForDay("restDay", v.today, 1) : "You showed up for yourself. Come back tomorrow and do it again."}</p>
             {plus && <Link href="/journal" className="mt-3 inline-flex min-h-12 items-center font-semibold text-berry underline">Want to jot down how you feel? (optional)</Link>}
           </>

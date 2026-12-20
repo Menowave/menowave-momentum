@@ -13,7 +13,7 @@ export default async function ProfileStep() {
     <PublicShell signedIn>
       <form action={saveProfileBasics} className="flex flex-col gap-5 pt-4">
         <div>
-          <h1 className="text-[1.7rem]">Your results are saved.</h1>
+          <h1 className="text-[2.01rem]">Your results are saved.</h1>
           <p className="mt-2">One quick thing so we can greet you properly. Everything here is optional.</p>
         </div>
         <label className="flex flex-col gap-1">

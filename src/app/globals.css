@@ -7,13 +7,16 @@
   --color-plum: #2b2636;
   --color-berry: #5a5287; /* deep brand purple (Suzi: no maroon; brand turquoise, pink, purple shades only) */
   --color-berry-dark: #463f6e;
-  --color-mist: #f4f2f9;   /* pale lavender panel */
-  --color-sea: #eaf8fa;    /* pale teal panel */
-  --color-blush: #fbeff3;  /* pale pink panel */
+  --color-rose: #b0476b;   /* deep brand pink: small labels, 5:1 on linen */
+  --color-tealdeep: #1d6f78; /* deep brand turquoise for text accents */
+  --color-linen: #faf5f0;  /* page background */
+  --color-mist: #f1eef7;   /* pale lavender panel */
+  --color-sea: #e6f5f6;    /* pale teal panel */
+  --color-blush: #f8ebf0;  /* pale pink panel */
   --color-muted: #5c566b;  /* secondary text, 7:1 on white */
-  --color-line: #e3e0ec;
+  --color-line: #e9e1e8;
   --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-display: var(--font-vietnam), var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-serif), Georgia, serif;
 }
 
 html {
@@ -22,18 +25,35 @@ html {
 }
 
 body {
-  background: #ffffff;
+  background: var(--color-linen);
   color: var(--color-plum);
   font-family: var(--font-sans);
   line-height: 1.55;
 }
 
+/* Soft Linen: a soft blush / lavender / sea glow and a whisper of linen grain behind every page. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='2'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.35 0 0 0 0 0.35 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(70% 45% at 10% 0%, rgba(233, 179, 195, 0.55) 0%, transparent 70%),
+    radial-gradient(60% 45% at 100% 40%, rgba(201, 196, 224, 0.6) 0%, transparent 70%),
+    radial-gradient(60% 40% at 20% 100%, rgba(191, 233, 236, 0.5) 0%, transparent 70%),
+    var(--color-linen);
+}
+
 h1, h2, h3 {
   font-family: var(--font-display);
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: 0;
+  color: #2f2440;
 }
+h2, h3 { font-weight: 600; }
 
 :focus-visible {
   outline: 3px solid var(--color-berry);
@@ -64,4 +84,10 @@ fieldset { min-width: 0; }
 @keyframes drift {
   0%, 100% { transform: translateX(0); }
   50% { transform: translateX(-24px); }
+}
+
+/* Gentle waves while the next page loads (never adds wait; off with reduced motion). */
+@keyframes swell {
+  0%, 100% { transform: translateX(0) translateY(0); }
+  50% { transform: translateX(-30px) translateY(3px); }
 }

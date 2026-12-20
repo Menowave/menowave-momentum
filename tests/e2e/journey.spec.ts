@@ -102,7 +102,7 @@ test("free member: quiz → results → sign up → Momentum Guide → Action �
   await expect(page.getByText(/Your next step · 1 of 2 today/)).toBeVisible();
   await shot(page, "04-today-start");
   await page.getByRole("link", { name: "Read it now" }).click();
-  await expect(page.getByRole("heading", { name: "Perimenopause Sleep Guide" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Perimenopause Sleep Guide", exact: true })).toBeVisible();
   await shot(page, "05-fix");
   await page.getByRole("link", { name: "I'm done. What's next?" }).click();
 
@@ -134,6 +134,7 @@ test("free member: quiz → results → sign up → Momentum Guide → Action �
   await expect(page.getByText("The journal is part of Plus")).toBeVisible();
   await shot(page, "08-journal-locked");
   await page.goto("/upgrade");
+  await expect(page.getByText("$9.99").first()).toBeVisible();
   await shot(page, "09-upgrade");
 
   // Comp Plus (same path a verified billing event takes)

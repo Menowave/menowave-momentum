@@ -34,7 +34,7 @@ export default async function Setup() {
           <div className="flex items-center gap-3">
             <ExpertAvatar expert={lead} size={44} />
             <div>
-              <h2 className="text-[1.2rem]">Suggested by {lead.name}</h2>
+              <h2 className="text-[1.42rem]">Suggested by {lead.name}</h2>
               <Hint>Edit anything. Uncheck one to skip it.</Hint>
             </div>
           </div>
@@ -62,7 +62,7 @@ export default async function Setup() {
       )}
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-[1.2rem]">My personal Action</h2>
+        <h2 className="text-[1.42rem]">My personal Action</h2>
         <Card tone="blush">
           <ActionFields
             prefix="personal_"

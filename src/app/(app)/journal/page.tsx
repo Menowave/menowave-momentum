@@ -47,7 +47,7 @@ export default async function Journal({ searchParams }: PageProps<"/journal">) {
 
       {plus && (
         <Card tone="blush">
-          <h2 className="mb-1 text-[1.15rem]">{editing ? "Edit entry" : "Add an entry"}</h2>
+          <h2 className="mb-1 text-[1.36rem]">{editing ? "Edit entry" : "Add an entry"}</h2>
           {env.syntheticOnly && <Hint>Beta: please log made-up sample entries, not your real symptoms.</Hint>}
           <JournalForm action={saveJournalEntry} entry={editing} />
         </Card>
@@ -60,7 +60,7 @@ export default async function Journal({ searchParams }: PageProps<"/journal">) {
       )}
 
       <section aria-labelledby="hist-h" className="flex flex-col gap-3">
-        <h2 id="hist-h" className="text-[1.2rem]">History</h2>
+        <h2 id="hist-h" className="text-[1.42rem]">History</h2>
         {entries.length === 0 && <p className="text-muted">No entries yet. Your history will show up here.</p>}
         {entries.map((e) => (
           <div key={e.id} className="rounded-2xl border border-line p-4">

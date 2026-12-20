@@ -32,7 +32,7 @@ export default async function MyFocus() {
       <TeamCard focus={focus} />
 
       <section className="flex flex-col gap-2 border-t border-line pt-5">
-        <h2 className="text-[1.2rem]">Change my target or retake the quiz</h2>
+        <h2 className="text-[1.42rem]">Change my target or retake the quiz</h2>
         <p className="text-muted">
           Consistency creates lasting change. Give your Actions two months to become familiar. If your needs have changed, it&apos;s OK to choose a new target.
         </p>

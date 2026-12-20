@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Be_Vietnam_Pro, Inter } from "next/font/google";
+import { Cormorant_Garamond, Inter } from "next/font/google";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
-const vietnam = Be_Vietnam_Pro({ variable: "--font-vietnam", subsets: ["latin"], weight: ["500", "600", "700"] });
+// Soft Linen look (Suzi, Dec 20 2026): elegant serif for headlines, Inter for everything she reads.
+const serif = Cormorant_Garamond({ variable: "--font-serif", subsets: ["latin"], weight: ["500", "600"], style: ["normal", "italic"] });
 
 export const metadata: Metadata = {
   title: { default: "Menopause Momentum by Menowave", template: "%s · Menopause Momentum" },
@@ -13,11 +14,11 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "Momentum", statusBarStyle: "default" },
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#ffffff" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#faf5f0" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} ${vietnam.variable} h-full antialiased`}>
+    <html lang="en" className={`${inter.variable} ${serif.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:bg-white focus:px-4 focus:py-2">
           Skip to content

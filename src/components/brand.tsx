@@ -10,9 +10,9 @@ export function Wordmark() {
   return (
     <span className="flex items-center gap-2.5">
       <WaveMark size={34} />
-      <span className="font-display text-[1rem] font-semibold leading-tight tracking-[-0.01em]">
+      <span className="font-display text-[1.2rem] font-semibold leading-none text-[#2f2440]">
         Menopause Momentum
-        <span className="block text-[0.7rem] font-medium uppercase tracking-[0.14em] text-muted">by Menowave</span>
+        <span className="mt-1 block font-sans text-[0.62rem] font-medium uppercase tracking-[0.28em] text-muted">by Menowave</span>
       </span>
     </span>
   );
