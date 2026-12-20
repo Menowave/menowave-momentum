@@ -38,8 +38,9 @@ export async function createFirstAction(formData: FormData) {
     const { error } = await sb.from("actions").insert({ ...input, user_id: v.userId, kind: "personal" });
     if (error) console.error("createFirstAction", error.message);
   }
-  revalidatePath("/today");
-  redirect("/today");
+  const back = formData.get("back") === "/momentum" ? "/momentum" : "/today";
+  revalidatePath(back);
+  redirect(back);
 }
 
 /** Saves the setup screen: her one personal Action, plus (Plus only) the two expert Actions. */

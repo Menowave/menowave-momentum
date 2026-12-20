@@ -8,6 +8,7 @@ import { phaseState, PHASE_LENGTH_DAYS } from "@/lib/domain/phase";
 import { addDays, weekStart } from "@/lib/domain/dates";
 import { frequencyText } from "@/lib/domain/cadence";
 import { ButtonLink, Card, PageTitle } from "@/components/ui";
+import { createFirstAction } from "@/server/actions/momentum";
 import { LockedActionSlot } from "@/components/locked-action";
 import { expertBySlug, shortName } from "@/content/experts";
 import { hasPlusFeatures } from "@/lib/domain/entitlements";
@@ -37,7 +38,7 @@ export default async function MyMomentum() {
   const phase = phaseState(v.cycle.startedOn, v.today, m.lastCheckin);
   const ws = weekStart(v.today);
   const week = Array.from({ length: 7 }, (_, i) => addDays(ws, i));
-  const checkins = new Map(m.checkins.map((c) => [c.local_date, c.kind]));
+  const checkins = new Map(m.checkins.map((c) => [c.local_date, c.kind])); // rest days show on every Action row
   const active = m.items.filter((a) => a.status === "active" && !a.locked);
   const pct = Math.min(100, Math.round((phase.displayDay / PHASE_LENGTH_DAYS) * 100));
 
@@ -89,15 +90,16 @@ export default async function MyMomentum() {
           ))}
         </div>
 
-        <div>
-          <p className="mb-2 font-medium">Showed up</p>
-          <div className="grid grid-cols-7 gap-2">
-            {week.map((d, i) => {
-              const k = checkins.get(d);
-              return <Box key={d} date={d} state={k === "rest" ? "rest" : k ? "done" : dayState(d)} label={DAY_NAME[i]} />;
-            })}
-          </div>
-        </div>
+        {!m.items.some((a) => a.kind === "personal") && (
+          <form action={createFirstAction} className="flex flex-col gap-2 rounded-3xl border border-white bg-white/80 p-5">
+            <input type="hidden" name="frequency_type" value="daily" />
+            <input type="hidden" name="back" value="/momentum" />
+            <label htmlFor="mm-own" className="font-display text-[1.4rem] font-semibold leading-tight">Set up your first Action</label>
+            <p className="text-[0.95rem] text-muted">One small thing you can do every day to {focus.wantLine}.</p>
+            <input id="mm-own" name="label" required maxLength={120} placeholder={`e.g. ${focus.exampleAction}`} className="min-h-12 rounded-2xl border-2 border-line bg-white px-4 focus:border-berry" />
+            <button type="submit" className="mt-2 min-h-14 w-full rounded-full bg-berry px-6 font-semibold text-white">Start my first Action</button>
+          </form>
+        )}
 
         {active.map((a) => {
           const done = new Set(a.dates);
@@ -129,7 +131,6 @@ export default async function MyMomentum() {
             </LockedActionSlot>
           ))}
 
-        {active.length === 0 && <p className="text-muted">Your Actions will show up here once you start your first one.</p>}
 
         <ul className="flex flex-wrap gap-x-5 gap-y-2 text-[0.85rem] text-muted" aria-label="What the colors mean">
           {(Object.keys(STATE) as (keyof typeof STATE)[]).map((k) => (

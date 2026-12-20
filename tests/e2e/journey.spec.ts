@@ -236,6 +236,15 @@ test("email link opened in a different browser (like Gmail's in-app browser) kee
   await expect(p2.getByText(/Take Back Your Strength · Day 1 of 60/)).toBeVisible();
   await expect(p2.getByText(/Your next step/)).toBeVisible();
 
+  // My Momentum offers to set up her first Action right there (no "Showed up" row).
+  await p2.goto("/momentum");
+  await expect(p2.getByText("Showed up")).toHaveCount(0);
+  await p2.getByLabel("Set up your first Action").fill("Stretch for 5 minutes");
+  await p2.getByRole("button", { name: "Start my first Action" }).click();
+  await expect(p2).toHaveURL(/\/momentum$/);
+  await expect(p2.getByRole("link", { name: "Edit Stretch for 5 minutes" })).toBeVisible();
+  await p2.screenshot({ path: `${SHOTS}/15-momentum-setup-done.png`, fullPage: true });
+
   // The parked copy is gone once claimed.
   const { count } = await admin.from("quiz_handoffs").select("id", { count: "exact", head: true });
   expect(count).toBe(0);
