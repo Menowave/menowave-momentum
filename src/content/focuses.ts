@@ -395,7 +395,7 @@ export const templateByKey = (key: string): ActionTemplate | undefined => {
   return undefined;
 };
 
-/** "Watch my Expert Fix" / "Read my Expert Fix" / "Start my Expert Fix", depending on the real media (handoff section 4). */
+/** "Watch / Read / Start your Momentum Guide" (user-facing name for a Fix since Dec 20 2026), depending on the real media (handoff section 4). */
 export function fixVerb(fix: Fix): "Watch" | "Read" | "Start" {
   const first = fix.media[0]?.kind;
   return first === "video" ? "Watch" : first === "pdf" ? "Read" : "Start";

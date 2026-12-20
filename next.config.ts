@@ -12,6 +12,10 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // "Fix" was renamed "Momentum Guide" (Suzi, Dec 20 2026). Keep old links working.
+  async redirects() {
+    return [{ source: "/fix/:focus", destination: "/guide/:focus", permanent: true }];
+  },
   async headers() {
     return [
       {

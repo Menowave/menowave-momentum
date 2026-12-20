@@ -33,7 +33,7 @@ async function keepGoing(page: import("@playwright/test").Page) {
   await page.getByRole("button", { name: "Keep going" }).click();
 }
 
-test("free member: quiz → results → sign up → Fix → Action → check-in; then Plus", async ({ page }) => {
+test("free member: quiz → results → sign up → Momentum Guide → Action → check-in; then Plus", async ({ page }) => {
   const email = `tester-${Date.now()}@example.test`;
 
   await page.goto("/");
@@ -121,9 +121,12 @@ test("free member: quiz → results → sign up → Fix → Action → check-in;
   await page.reload();
   await expect(page.getByText(/1 day of showing up/)).toBeVisible();
 
-  // Free can't open a second Fix
-  await page.goto("/fix/fitness");
-  await expect(page.getByText("This Expert Fix is part of Plus")).toBeVisible();
+  // Old /fix links still land on the renamed Momentum Guide page.
+  await page.goto("/fix/sleep");
+  await expect(page).toHaveURL(/\/guide\/sleep$/);
+  // Free can't open a second Momentum Guide
+  await page.goto("/guide/fitness");
+  await expect(page.getByText("This Momentum Guide is part of Plus")).toBeVisible();
   // Free journal is locked
   await page.goto("/journal");
   await expect(page.getByText("The journal is part of Plus")).toBeVisible();
@@ -154,8 +157,8 @@ test("free member: quiz → results → sign up → Fix → Action → check-in;
   await expect(page.getByText("Saved.")).toBeVisible();
   await shot(page, "12-journal-plus");
 
-  // Plus can open other matched Fixes now
-  await page.goto("/fix/fitness");
+  // Plus can open other matched Momentum Guides now
+  await page.goto("/guide/fitness");
   await expect(page.getByRole("heading", { name: "2-4-6-8-10 + F.U.N." })).toBeVisible();
 
   await page.goto("/experts");

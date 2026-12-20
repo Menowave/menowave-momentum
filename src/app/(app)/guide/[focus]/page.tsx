@@ -9,9 +9,9 @@ import { ButtonLink, Card, Lock, StagingFlag } from "@/components/ui";
 import { ExpertAvatar } from "@/components/brand";
 import { MarkFixSeen } from "./seen";
 
-export const metadata: Metadata = { title: "Expert Fix" };
+export const metadata: Metadata = { title: "Momentum Guide" };
 
-export default async function FixViewer({ params }: PageProps<"/fix/[focus]">) {
+export default async function FixViewer({ params }: PageProps<"/guide/[focus]">) {
   const { focus: key } = await params;
   if (!isFocusKey(key)) notFound();
   const v = await requireOnboarded();
@@ -24,11 +24,11 @@ export default async function FixViewer({ params }: PageProps<"/fix/[focus]">) {
       <div className="flex flex-col gap-5">
         <h1 className="text-[1.6rem]">{focus.fix.title}</h1>
         <Card tone="mist">
-          <p className="flex items-center gap-2 font-semibold"><Lock /> This Expert Fix is part of Plus</p>
+          <p className="flex items-center gap-2 font-semibold"><Lock /> This Momentum Guide is part of Plus</p>
           <p className="mt-2">
             {access.reason === "free-used"
-              ? "Your free account includes one Expert Fix, and you've already opened yours. Plus unlocks all the Fixes matched to your results."
-              : "This Fix isn't one of your matched results yet. Retake the quiz or change your Take Back Target to see it."}
+              ? "Your free account includes one Momentum Guide, and you've already opened yours. Plus unlocks all the Momentum Guides matched to your results."
+              : "This Momentum Guide isn't one of your matched results yet. Retake the quiz or change your Take Back Target to see it."}
           </p>
           <ButtonLink href="/upgrade?from=fix" className="mt-4">See Plus</ButtonLink>
         </Card>
@@ -41,7 +41,7 @@ export default async function FixViewer({ params }: PageProps<"/fix/[focus]">) {
     <article className="flex flex-col gap-5">
       <MarkFixSeen focus={focus.key} />
       <header>
-        <p className="text-[0.85rem] font-semibold uppercase tracking-wide text-berry">Expert Fix · {focus.title}</p>
+        <p className="text-[0.85rem] font-semibold uppercase tracking-wide text-berry">Momentum Guide · {focus.title}</p>
         <h1 className="mt-1 text-[1.7rem]">{focus.fix.title}</h1>
         <div className="mt-3 flex items-center gap-3">
           <ExpertAvatar expert={lead} size={52} />

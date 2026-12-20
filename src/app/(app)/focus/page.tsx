@@ -40,7 +40,7 @@ export default async function MyFocus() {
           <Link href="/focus/change" className="min-h-12 py-3 font-semibold text-berry underline">Change my Take Back Target</Link>
         ) : (
           <Hint>
-            On Free, your target stays with the Expert Fix you opened. <Link href="/upgrade?from=focus" className="font-semibold text-berry underline">Plus</Link> lets you switch any time.
+            On Free, your target stays with the Momentum Guide you opened. <Link href="/upgrade?from=focus" className="font-semibold text-berry underline">Plus</Link> lets you switch any time.
           </Hint>
         )}
         <Link href="/quiz" className="min-h-12 py-3 font-semibold text-berry underline">Retake the quiz</Link>

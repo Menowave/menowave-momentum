@@ -79,9 +79,9 @@ export default async function Today() {
         )}
         {next === "fix" && (
           <>
-            <h2 id="next-h" className="mt-2 text-[1.45rem] leading-snug">{fixVerb(focus.fix)} your Expert Fix: {focus.fix.title}</h2>
+            <h2 id="next-h" className="mt-2 text-[1.45rem] leading-snug">{fixVerb(focus.fix)} your Momentum Guide: {focus.fix.title}</h2>
             <p className="mt-2 text-muted">This is where taking it back starts. It only takes a few minutes.</p>
-            <ButtonLink href={`/fix/${focus.key}`} className="mt-5 w-full">{fixVerb(focus.fix)} it now</ButtonLink>
+            <ButtonLink href={`/guide/${focus.key}`} className="mt-5 w-full">{fixVerb(focus.fix)} it now</ButtonLink>
           </>
         )}
         {next === "write" && (
@@ -183,7 +183,7 @@ export default async function Today() {
               ))}
             </p>
           )}
-          <Link href={`/fix/${focus.key}`} className="min-h-10 py-2 font-medium text-berry underline">{fixVerb(focus.fix)} my Expert Fix again</Link>
+          <Link href={`/guide/${focus.key}`} className="min-h-10 py-2 font-medium text-berry underline">{fixVerb(focus.fix)} my Momentum Guide again</Link>
           {!plus && (
             <Link href="/upgrade?from=actions" className="min-h-10 py-2 font-medium text-berry underline">
               Get my 3-Action plan with Plus

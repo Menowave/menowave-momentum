@@ -33,7 +33,7 @@ export default async function Upgrade({ searchParams }: PageProps<"/upgrade">) {
       <Card tone="blush">
         <ul className="flex flex-col gap-2">
           {[
-            "Every Expert Fix matched to your results",
+            "Every Momentum Guide matched to your results",
             focus ? `2 Actions designed by ${focus.lead === "suzi-barrett" ? "Suzi" : "your lead expert"}, editable to fit your life` : "2 expert-designed Actions, editable to fit your life",
             "Your private journal for symptoms, mood, energy and sleep",
             "Streak freezes and milestones",
