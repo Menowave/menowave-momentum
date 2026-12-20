@@ -27,6 +27,21 @@ function readAction(formData: FormData, prefix = ""): ActionInput | null {
   };
 }
 
+/** Today's guided step: she writes her own Action (every day by default). Only if she has none yet. */
+export async function createFirstAction(formData: FormData) {
+  const v = await requireOnboarded();
+  const input = readAction(formData);
+  if (!input) redirect("/today");
+  const sb = await supabaseServer();
+  const { count } = await sb.from("actions").select("id", { count: "exact", head: true }).eq("user_id", v.userId).eq("kind", "personal").neq("status", "archived");
+  if (!count) {
+    const { error } = await sb.from("actions").insert({ ...input, user_id: v.userId, kind: "personal" });
+    if (error) console.error("createFirstAction", error.message);
+  }
+  revalidatePath("/today");
+  redirect("/today");
+}
+
 /** Saves the setup screen: her one personal Action, plus (Plus only) the two expert Actions. */
 export async function saveMomentumSetup(formData: FormData) {
   const v = await requireOnboarded();

@@ -16,6 +16,7 @@ import { DoneButton, RestDayLink } from "./next-step";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { ensureStarterActions } from "@/server/starter";
+import { createFirstAction } from "@/server/actions/momentum";
 
 export const metadata: Metadata = { title: "Today" };
 
@@ -38,9 +39,10 @@ export default async function Today() {
   const doable = active.filter((a) => !a.locked);
   const due = doable.filter((a) => !a.progress.doneToday && !(a.frequency_type === "weekly" && a.progress.weeklyGoalMet));
   const restedToday = m.todayKind === "rest";
-  const next = !fixSeen ? "fix" : due.length && !restedToday ? "action" : "done";
-  const steps = (fixSeen ? 0 : 1) + doable.length;
-  const stepNo = next === "fix" ? 1 : (fixSeen ? 0 : 1) + (doable.length - due.length) + 1;
+  const needsOwn = !m.items.some((a) => a.kind === "personal"); // her own Action is a guided step, never skipped
+  const next = !fixSeen ? "fix" : needsOwn ? "write" : due.length && !restedToday ? "action" : "done";
+  const steps = (fixSeen ? 0 : 1) + (needsOwn ? 1 : 0) + doable.length;
+  const stepNo = next === "fix" ? 1 : next === "write" ? (fixSeen ? 1 : 2) : (fixSeen ? 0 : 1) + (doable.length - due.length) + 1;
   const action = due[0];
 
   return (
@@ -76,6 +78,27 @@ export default async function Today() {
             <ButtonLink href={`/fix/${focus.key}`} className="mt-5 w-full">{fixVerb(focus.fix)} it now</ButtonLink>
           </>
         )}
+        {next === "write" && (
+          <>
+            <h2 id="next-h" className="mt-2 text-[1.45rem] leading-snug">
+              {plus ? "Now add one Action that's all yours." : "Now let's build some momentum."}
+            </h2>
+            <p className="mt-2">
+              {plus
+                ? `Sometimes you want someone to just tell you what to do. Other times you need to trust yourself. Your plan has both: ${shortName(lead)}'s 2 proven Actions, plus 1 from you.`
+                : `What's one small thing you can do every day this week to ${focus.wantLine}? Start today.`}
+            </p>
+            <form action={createFirstAction} className="mt-4 flex flex-col gap-2">
+              <input type="hidden" name="frequency_type" value="daily" />
+              <label htmlFor="own-label" className="font-medium">{plus ? "My own Action" : "My first Action"}</label>
+              <input id="own-label" name="label" required maxLength={120} placeholder={`e.g. ${focus.exampleAction}`} className="min-h-12 rounded-2xl border-2 border-line bg-white px-4 focus:border-berry" />
+              <p className="text-[0.9rem] text-muted">Small is perfect. You can change it any time.</p>
+              <button type="submit" className="mt-3 min-h-14 w-full rounded-full bg-berry px-6 font-semibold text-white shadow-[0_10px_24px_-12px_rgba(140,45,85,0.7)]">
+                {plus ? "Add my Action" : "Start my first Action"}
+              </button>
+            </form>
+          </>
+        )}
         {next === "action" && action && (
           <>
             <h2 id="next-h" className="mt-2 text-[1.45rem] leading-snug">
@@ -83,6 +106,12 @@ export default async function Today() {
               {action.target_value ? ` · ${Number(action.target_value).toLocaleString()} ${action.target_unit ?? ""}` : ""}
             </h2>
             {action.howTo && <p className="mt-2 text-muted">{action.howTo}</p>}
+            {action.kind === "expert" && (
+              <p className="mt-2 text-[0.9rem] text-muted">
+                From {shortName(lead)}. Not quite right for you?{" "}
+                <Link href={`/actions/${action.id}`} className="font-semibold text-berry underline">✏️ Make it yours</Link>
+              </p>
+            )}
             <p className="mt-2 text-[0.95rem] text-muted">When you&apos;ve done it, tap the button.</p>
             <div className="mt-5"><DoneButton actionId={action.id} label={action.label} /></div>
             {!m.streak.checkedInToday && <div className="mt-1"><RestDayLink /></div>}
@@ -98,6 +127,16 @@ export default async function Today() {
         )}
       </section>
 
+      {!plus && next === "write" && (
+        <Card tone="mist">
+          <p className="font-semibold">Not sure what to pick? We&apos;ve got you. 🙋‍♀️</p>
+          <p className="mt-1 text-muted">
+            Decision fatigue is real. With Plus, {shortName(lead)} adds 2 proven Actions to yours, so you get a full 3-Action plan for your Take Back Target. No guessing required.
+          </p>
+          <Link href="/upgrade?from=write" className="mt-1 inline-flex min-h-12 items-center font-semibold text-berry underline">Get my 3-Action plan · $9.99/mo</Link>
+        </Card>
+      )}
+
       <p className="text-center text-[0.95rem] text-muted">
         {m.streak.current > 0 ? `🔥 ${m.streak.current} ${m.streak.current === 1 ? "day" : "days"} of showing up` : "🔥 Your streak starts today"}
         {plus && m.streak.freezesBanked > 0 ? " · 1 freeze saved" : ""}
@@ -109,6 +148,7 @@ export default async function Today() {
           <span aria-hidden className="text-muted transition-transform group-open:rotate-180">⌄</span>
         </summary>
         <div className="mt-3 flex flex-col gap-3">
+          {plus && <p className="text-[0.95rem] text-muted">2 proven Actions from {shortName(lead)} + 1 from you. Don&apos;t love one? Tap ✏️ Edit and make it exactly what you need.</p>}
           {active.map((a) => (
             <div key={a.id} className={`flex items-center gap-4 rounded-3xl border p-4 ${a.locked ? "border-dashed border-line bg-mist/50" : "border-line"}`}>
               {a.locked ? (
@@ -122,7 +162,7 @@ export default async function Today() {
                 {a.locked ? (
                   <Link href="/upgrade" className="text-[0.9rem] font-semibold text-berry underline">Part of Plus. Your history is saved.</Link>
                 ) : (
-                  <Link href={`/actions/${a.id}`} className="inline-flex min-h-10 items-center text-[0.9rem] font-semibold text-berry underline">Change this Action</Link>
+                  <Link href={`/actions/${a.id}`} className="inline-flex min-h-10 items-center text-[0.9rem] font-semibold text-berry underline">✏️ Edit</Link>
                 )}
               </div>
             </div>
@@ -140,7 +180,7 @@ export default async function Today() {
           <Link href={`/fix/${focus.key}`} className="min-h-10 py-2 font-medium text-berry underline">{fixVerb(focus.fix)} my Expert Fix again</Link>
           {!plus && (
             <Link href="/upgrade?from=actions" className="min-h-10 py-2 font-medium text-berry underline">
-              Get {shortName(lead)}&apos;s full plan with Plus
+              Get my 3-Action plan with Plus
             </Link>
           )}
         </div>

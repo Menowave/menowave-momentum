@@ -90,8 +90,15 @@ test("free member: quiz → results → sign up → Fix → Action → check-in;
   await shot(page, "05-fix");
   await page.getByRole("link", { name: "I'm done. What's next?" }).click();
 
-  // Her Action was set up for her (the lead expert's first suggestion).
-  await expect(page.getByRole("heading", { name: /Log my sleep within 30 minutes of waking/ })).toBeVisible();
+  // Free writes her own first Action as a guided step, with an example tied to her target.
+  await expect(page.getByRole("heading", { name: "Now let's build some momentum." })).toBeVisible();
+  await expect(page.getByText(/every day this week to wake up rested/)).toBeVisible();
+  await expect(page.getByLabel("My first Action")).toHaveAttribute("placeholder", /^e\.g\. /);
+  await expect(page.getByRole("link", { name: /Get my 3-Action plan/ }).first()).toBeVisible();
+  await shot(page, "06a-today-write");
+  await page.getByLabel("My first Action").fill("Lights out by 10:30");
+  await page.getByRole("button", { name: "Start my first Action" }).click();
+  await expect(page.getByRole("heading", { name: "Lights out by 10:30" })).toBeVisible();
   await shot(page, "06-today-action");
   await page.getByRole("button", { name: /I did it/ }).click();
   await expect(page.getByText("Your first check-in. You showed up for yourself. 🎉")).toBeVisible();
@@ -115,9 +122,10 @@ test("free member: quiz → results → sign up → Fix → Action → check-in;
   const uid = users.users.find((u) => u.email === email)!.id;
   await admin.from("memberships").insert({ user_id: uid, tier: "plus", source: "comp", status: "active" });
 
-  // Plus: the expert's other Action appears as her next step, no setup screen.
+  // Plus: the expert's 2 Actions join hers, no setup screen, with a way to make them hers.
   await page.goto("/today");
-  await expect(page.getByRole("heading", { name: /60-second calming practice at bedtime/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Log my sleep within 30 minutes of waking/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: "✏️ Make it yours" })).toBeVisible();
   await shot(page, "11-today-plus");
 
   await page.goto("/journal");

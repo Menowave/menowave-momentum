@@ -67,6 +67,10 @@ export type Focus = {
   lead: string; // expert slug
   supporting: string[]; // expert slugs, proposed, verify with founders
   outcomeCta: string;
+  /** Finishes "...help you ___". Her words, what she wants to feel. */
+  wantLine: string;
+  /** Greyed example in the "write your own Action" box. Not an expert Action (those are Plus). */
+  exampleAction: string;
   teamBlurb: string;
   fix: Fix;
   actions: [ActionTemplate, ActionTemplate];
@@ -81,6 +85,8 @@ export const FOCUSES: Record<FocusKey, Focus> = {
     lead: "suzi-barrett",
     supporting: ["lara-heimann", "jennifer-gilliland"],
     outcomeCta: "Help me feel stronger",
+    wantLine: "feel strong in your body again",
+    exampleAction: "10 squats with my coffee",
     teamBlurb: "A trainer, a physical therapist and a dietitian who know how midlife bodies change.",
     fix: {
       title: "2-4-6-8-10 + F.U.N.",
@@ -115,6 +121,8 @@ export const FOCUSES: Record<FocusKey, Focus> = {
     lead: "adrianne-rickson",
     supporting: ["stacy-rocklein", "stephanie-rimka"],
     outcomeCta: "Help me find my calm",
+    wantLine: "feel calm instead of on edge",
+    exampleAction: "3 slow breaths at lunch",
     teamBlurb: "Breathwork, nervous system and connection experts who help your body feel safe again.",
     fix: {
       title: "The Calm Body Reset™",
@@ -146,6 +154,8 @@ export const FOCUSES: Record<FocusKey, Focus> = {
     lead: "funke-afolabi-brown",
     supporting: ["adrianne-rickson", "mia-scott"],
     outcomeCta: "Help me sleep better",
+    wantLine: "wake up rested",
+    exampleAction: "Phone out of my bedroom",
     teamBlurb: "A board-certified sleep physician, a breathwork coach and a menopause nurse practitioner.",
     fix: {
       title: "Perimenopause Sleep Guide",
@@ -178,6 +188,8 @@ export const FOCUSES: Record<FocusKey, Focus> = {
     lead: "heather-moreno",
     supporting: ["suzi-barrett", "jennifer-gilliland", "stacy-rocklein"],
     outcomeCta: "Help me move forward",
+    wantLine: "feel confident in yourself again",
+    exampleAction: "Name 1 win from today",
     teamBlurb: "Coaches who know that follow-through is about the thoughts running in the background.",
     fix: {
       title: "Take Back Your Weight Loss Mindset",
@@ -209,6 +221,8 @@ export const FOCUSES: Record<FocusKey, Focus> = {
     lead: "jennifer-gilliland",
     supporting: ["michelle-dwyer", "suzi-barrett"],
     outcomeCta: "Help me nourish my body",
+    wantLine: "get your energy back",
+    exampleAction: "Protein with breakfast",
     teamBlurb: "A registered dietitian, a nutrition consultant and a trainer. No food rules, no shame.",
     fix: {
       title: "AA Method: Awareness, then Action",
@@ -241,6 +255,8 @@ export const FOCUSES: Record<FocusKey, Focus> = {
     lead: "mia-scott",
     supporting: ["tracy-collum", "marisa-jacobson"],
     outcomeCta: "Help me understand my body",
+    wantLine: "finally understand what your body is telling you",
+    exampleAction: "Note how I feel at night",
     teamBlurb: "Nurse practitioners and a menopause coach who help you have better conversations about your care.",
     fix: {
       title: "Stop Chasing Symptoms",
@@ -272,6 +288,8 @@ export const FOCUSES: Record<FocusKey, Focus> = {
     lead: "katie-rossler",
     supporting: ["stacy-rocklein"],
     outcomeCta: "Help me feel connected",
+    wantLine: "feel close and connected again",
+    exampleAction: "One real talk at dinner",
     teamBlurb: "A couples counselor and a relationship coach who help you ask for what you need.",
     fix: {
       title: "The Ask + The Why Method",
@@ -306,6 +324,8 @@ export const FOCUSES: Record<FocusKey, Focus> = {
     lead: "stacy-rocklein",
     supporting: ["katie-rossler", "heather-moreno"],
     outcomeCta: "Help me feel like myself",
+    wantLine: "feel like yourself again",
+    exampleAction: "10 minutes just for me",
     teamBlurb: "Coaches and a counselor who help you name what you feel and what you need.",
     fix: {
       title: "The FOUR Question Technique",
@@ -337,6 +357,8 @@ export const FOCUSES: Record<FocusKey, Focus> = {
     lead: "dalene-higgins",
     supporting: [],
     outcomeCta: "Help me find clarity",
+    wantLine: "feel calm and in control of your money",
+    exampleAction: "Check my balance daily",
     teamBlurb: "A retirement coach who believes healthy money and healthy bodies follow the same simple rules.",
     fix: {
       title: "Retirement Progress Levers",

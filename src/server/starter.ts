@@ -14,9 +14,9 @@ const fields = (t: ActionTemplate) => ({
 
 /**
  * No decisions after she picks her Take Back Target (Suzi, Dec 20 2026): her Actions are set up for
- * her. Plus gets the lead expert's 2 Actions for this target. Free gets the lead expert's first
- * suggestion as her one personal Action (she can edit it any time). Runs once per target: anything
- * she later pauses or removes stays that way.
+ * her. Plus gets the lead expert's 2 Actions for this target. Everyone writes ONE Action of her own as
+ * a guided next step on Today (Free: that's her plan; Plus: 2 expert + 1 hers). Runs once per target:
+ * anything she later pauses or removes stays that way.
  */
 export async function ensureStarterActions(v: Viewer & { cycle: NonNullable<Viewer["cycle"]> }): Promise<boolean> {
   const sb = await supabaseServer();
@@ -34,8 +34,6 @@ export async function ensureStarterActions(v: Viewer & { cycle: NonNullable<View
     );
     return !error;
   }
-  const { count } = await sb.from("actions").select("id", { count: "exact", head: true }).eq("user_id", v.userId).eq("kind", "personal");
-  if (count) return false;
-  const { error } = await sb.from("actions").insert({ ...fields(focus.actions[0]), user_id: v.userId, kind: "personal" });
-  return !error;
+  // Free writes her own first Action as a guided next step on Today (Suzi, Dec 20 2026). Nothing to insert.
+  return false;
 }
