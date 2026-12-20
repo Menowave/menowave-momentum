@@ -8,6 +8,9 @@ import { phaseState, PHASE_LENGTH_DAYS } from "@/lib/domain/phase";
 import { addDays, weekStart } from "@/lib/domain/dates";
 import { frequencyText } from "@/lib/domain/cadence";
 import { ButtonLink, Card, PageTitle } from "@/components/ui";
+import { LockedActionSlot } from "@/components/locked-action";
+import { expertBySlug, shortName } from "@/content/experts";
+import { hasPlusFeatures } from "@/lib/domain/entitlements";
 
 export const metadata: Metadata = { title: "My Momentum" };
 
@@ -29,6 +32,8 @@ export default async function MyMomentum() {
   const v = await requireOnboarded();
   const m = await loadMomentum(v);
   const focus = FOCUSES[v.cycle.focus];
+  const lead = expertBySlug(focus.lead)!;
+  const plus = hasPlusFeatures(v.tier);
   const phase = phaseState(v.cycle.startedOn, v.today, m.lastCheckin);
   const ws = weekStart(v.today);
   const week = Array.from({ length: 7 }, (_, i) => addDays(ws, i));
@@ -98,8 +103,11 @@ export default async function MyMomentum() {
           const done = new Set(a.dates);
           return (
             <div key={a.id}>
-              <div className="mb-2 flex items-baseline justify-between gap-3">
-                <p className="min-w-0 font-medium">{a.label}</p>
+              <div className="mb-2 flex items-center justify-between gap-3">
+                <p className="min-w-0 font-medium">
+                  {a.label}{" "}
+                  <Link href={`/actions/${a.id}`} aria-label={`Edit ${a.label}`} className="inline-flex h-9 w-9 items-center justify-center rounded-full align-middle hover:bg-white">✏️</Link>
+                </p>
                 <p className="shrink-0 text-[0.85rem] text-muted">{a.progress.label}</p>
               </div>
               <div className="grid grid-cols-7 gap-2">
@@ -111,6 +119,15 @@ export default async function MyMomentum() {
             </div>
           );
         })}
+
+        {!plus &&
+          Array.from({ length: Math.max(0, 2 - m.items.filter((a) => a.status === "active" && a.locked).length) }, (_, i) => (
+            <LockedActionSlot key={i} n={i + 2} expert={shortName(lead)}>
+              <span aria-hidden className="mt-2 grid grid-cols-7 gap-1.5">
+                {week.map((d) => <span key={d} className="aspect-square rounded-md border border-dashed border-line" />)}
+              </span>
+            </LockedActionSlot>
+          ))}
 
         {active.length === 0 && <p className="text-muted">Your Actions will show up here once you start your first one.</p>}
 

@@ -13,6 +13,7 @@ import { freqOf } from "@/server/momentum";
 import { ButtonLink, Card, Lock } from "@/components/ui";
 import { ActionCircle } from "./checkin";
 import { Waves } from "@/components/waves";
+import { LockedActionSlot } from "@/components/locked-action";
 import { CheerToast, DoneButton, RestDayLink } from "./next-step";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -175,6 +176,10 @@ export default async function Today() {
               </div>
             </div>
           ))}
+          {!plus &&
+            Array.from({ length: Math.max(0, 2 - active.filter((a) => a.locked).length) }, (_, i) => (
+              <LockedActionSlot key={i} n={i + 2} expert={shortName(lead)} />
+            ))}
           {paused.length > 0 && (
             <p className="text-[0.9rem] text-muted">
               Paused: {paused.map((p, i) => (
