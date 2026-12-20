@@ -12,7 +12,7 @@ export type Viewer = {
   firstName: string | null;
   timezone: string;
   tier: Tier;
-  memberships: (MembershipRow & { source: string; cancel_at_period_end: boolean; current_period_end: string | null })[];
+  memberships: (MembershipRow & { source: string; cancel_at_period_end: boolean; current_period_end: string | null; note: string | null })[];
   today: string;
   cycle: { id: string; focus: FocusKey; startedOn: string } | null;
   rankedFocuses: FocusKey[];
@@ -29,7 +29,7 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
 
   const [profile, memberships, cycle, assessment, unlocks] = await Promise.all([
     sb.from("profiles").select("first_name, timezone").eq("id", user.id).maybeSingle(),
-    sb.from("memberships").select("tier, status, expires_at, source, cancel_at_period_end, current_period_end").eq("user_id", user.id),
+    sb.from("memberships").select("tier, status, expires_at, source, cancel_at_period_end, current_period_end, note").eq("user_id", user.id),
     sb.from("focus_cycles").select("id, focus_key, started_on").eq("user_id", user.id).is("ended_at", null).maybeSingle(),
     sb.from("assessments").select("ranked, created_at").eq("user_id", user.id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
     sb.from("fix_unlocks").select("focus_key").eq("user_id", user.id),

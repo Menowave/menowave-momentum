@@ -3,6 +3,7 @@ import { getViewer } from "@/server/viewer";
 import { stripe, stripeConfigured } from "@/server/stripe";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { env } from "@/lib/env";
+import { BETA } from "@/server/beta";
 
 export async function POST(req: Request) {
   const viewer = await getViewer();
@@ -29,12 +30,16 @@ export async function POST(req: Request) {
     customer = { customer_id: c.id };
   }
   const from = new URL(req.url).searchParams.get("from") ?? "upgrade";
+  // Beta testers who keep Plus early aren't charged until their free Plus ends (Suzi, Dec 20 2026).
+  const { data: gift } = await admin.from("memberships").select("expires_at").eq("user_id", viewer.userId).eq("note", BETA.note).eq("status", "active").maybeSingle();
+  const giftEnds = gift?.expires_at ? Math.floor(new Date(gift.expires_at).getTime() / 1000) : 0;
+  const trialEnd = giftEnds > Date.now() / 1000 + 2 * 86_400 ? giftEnds : undefined; // Stripe needs 48h+ ahead
   const session = await s.checkout.sessions.create({
     mode: "subscription",
     customer: customer.customer_id,
     client_reference_id: viewer.userId,
     line_items: [{ price: process.env.STRIPE_PRICE_PLUS!, quantity: 1 }],
-    subscription_data: { metadata: { user_id: viewer.userId } },
+    subscription_data: { metadata: { user_id: viewer.userId }, ...(trialEnd ? { trial_end: trialEnd } : {}) },
     allow_promotion_codes: false,
     success_url: `${site}/upgrade/processing?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${site}/upgrade?canceled=1&from=${encodeURIComponent(from)}`,

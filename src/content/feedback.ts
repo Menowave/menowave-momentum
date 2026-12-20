@@ -19,7 +19,7 @@ export const SURVEYS: Record<"day3" | "day14", { title: string; intro: string; q
   },
   day14: {
     title: "One week in. How is it really going?",
-    intro: "8 quick questions about Plus. As a thank-you, you get a free month when we launch.",
+    intro: "8 quick questions about Plus. Thank you for helping us. Your Plus stays free through January 31.",
     questions: [
       { id: "recommend", kind: "scale", label: "How likely are you to recommend it to a friend?", min: 0, max: 10, low: "Not at all", high: "Absolutely" },
       { id: "pay", kind: "choice", label: "Would you pay $9.99 a month for Plus?", options: ["Yes", "Maybe", "No"] },

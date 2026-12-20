@@ -5,7 +5,8 @@ import { supabaseServer } from "@/lib/supabase/server";
 import type { Viewer } from "@/server/viewer";
 
 /**
- * Private beta for ~10 MSG members (Suzi, Dec 20 2026): Free days 1-3, then Plus free for 2 weeks, from one private link.
+ * Private beta for ~20 MSG members (Suzi, Dec 20 2026): Free days 1-3, then Plus free through Jan 31 2027
+ * for everyone (her call), from one private link. After that: back to Free with a "Keep Plus" prompt.
  * The code only lives in the link we hand out. Capped so a forwarded link can't run away.
  */
 export const BETA = {
@@ -14,11 +15,38 @@ export const BETA = {
   cap: 20,
   note: "beta-invite",
   cookie: "mm_beta",
+  /** Tester Plus ends at the end of Jan 31 2027, US Pacific (Suzi chose "everyone free until Jan 31"). */
+  plusUntil: "2027-02-01T08:00:00Z",
 } as const;
+
+type MembershipLike = { tier: string; status: string; expires_at: string | null; source: string; note?: string | null };
+const granting = (m: MembershipLike, now: number) => ["active", "trialing", "past_due"].includes(m.status) && (!m.expires_at || new Date(m.expires_at).getTime() > now);
+
+/**
+ * Where she stands with tester Plus: "active" (her only Plus is the beta gift), "ended" (gift is over,
+ * no paid plan), or null (not a tester, or she has her own paid/club access).
+ */
+export function betaPlusState(ms: MembershipLike[], now = Date.now()): { state: "active" | "ended"; until: string } | null {
+  const beta = ms.find((m) => m.note === BETA.note);
+  if (!beta?.expires_at) return null;
+  const otherAccess = ms.some((m) => m.note !== BETA.note && granting(m, now));
+  if (otherAccess) return null;
+  return { state: granting(beta, now) ? "active" : "ended", until: beta.expires_at };
+}
 
 export const isBetaCode = (c: string | undefined) => !!c && c === BETA.code;
 
 const DAY = 86_400_000;
+
+export const untilLabel = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "America/Los_Angeles" });
+
+/** Today's "Keep Plus" card: in the last 7 days of tester Plus, and after it ends. */
+export function keepPlusPrompt(ms: MembershipLike[], now = Date.now()): { state: "active" | "ended"; untilLabel: string } | null {
+  const b = betaPlusState(ms, now);
+  if (!b) return null;
+  if (b.state === "active" && new Date(b.until).getTime() - now > 7 * DAY) return null;
+  return { state: b.state, untilLabel: untilLabel(b.until) };
+}
 /** Plus starts on day 4 (or right after the day-3 check-in), so testers see Free first (Suzi, Dec 20 2026). */
 export const PLUS_FROM_DAY = 4;
 /** Check-ins: day 3 covers Free, day 7 covers Plus. The final one is stored as "day14" (DB key kept, no new SQL). */
@@ -59,7 +87,8 @@ export async function betaToday(v: Viewer): Promise<BetaToday> {
       const { count: mine } = await admin.from("memberships").select("id", { count: "exact", head: true }).eq("user_id", v.userId).eq("note", BETA.note);
       const { count: all } = await admin.from("memberships").select("id", { count: "exact", head: true }).eq("note", BETA.note);
       if (!mine && (all ?? 0) < BETA.cap) {
-        const expires = new Date(Date.now() + BETA.days * DAY).toISOString();
+        // Everyone keeps Plus through Jan 31; anyone joining later still gets at least 2 weeks.
+        const expires = new Date(Math.max(Date.parse(BETA.plusUntil), Date.now() + BETA.days * DAY)).toISOString();
         const { error: e } = await admin.from("memberships").insert({ user_id: v.userId, tier: "plus", source: "comp", status: "active", expires_at: expires, note: BETA.note });
         if (e) console.error("beta plus", e.message);
         else return { reload: true, survey: null };

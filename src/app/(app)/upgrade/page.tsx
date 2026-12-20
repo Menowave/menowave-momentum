@@ -6,6 +6,7 @@ import { hasPlusFeatures } from "@/lib/domain/entitlements";
 import { FOCUSES } from "@/content/focuses";
 import { Button, Card, PageTitle, StagingFlag } from "@/components/ui";
 import { stripeConfigured } from "@/server/stripe";
+import { betaPlusState, untilLabel } from "@/server/beta";
 
 export const metadata: Metadata = { title: "Menopause Momentum Plus" };
 
@@ -14,7 +15,9 @@ export default async function Upgrade({ searchParams }: PageProps<"/upgrade">) {
   const { canceled, error } = await searchParams;
   const focus = v.cycle ? FOCUSES[v.cycle.focus] : null;
 
-  if (hasPlusFeatures(v.tier))
+  const beta = betaPlusState(v.memberships);
+  const until = beta ? untilLabel(beta.until) : "";
+  if (hasPlusFeatures(v.tier) && beta?.state !== "active")
     return (
       <div className="flex flex-col gap-4">
         <PageTitle title="You have Plus" />
@@ -27,6 +30,18 @@ export default async function Upgrade({ searchParams }: PageProps<"/upgrade">) {
     <div className="flex flex-col gap-5">
       {/* Jen + Suzi approved, Dec 20 2026. No outcome claims ("3x faster" was cut). */}
       <PageTitle eyebrow="Menopause Momentum Plus" title="Plus gives you the full 3-Action plan for your Take Back Target, so you never have to wonder what to do next." />
+      {beta?.state === "active" && (
+        <Card tone="sea">
+          <p className="font-semibold">Your free Plus runs through {until}. 💜</p>
+          <p className="mt-1 text-[0.95rem]">If you start Plus now, you won&apos;t be charged until then, and nothing changes in the meantime.</p>
+        </Card>
+      )}
+      {beta?.state === "ended" && (
+        <Card tone="sea">
+          <p className="font-semibold">Thank you for testing with us. Your free Plus has ended.</p>
+          <p className="mt-1 text-[0.95rem]">Your own Action and your history are still here. Keep Plus to get your expert Actions back.</p>
+        </Card>
+      )}
       {canceled && <p role="status" className="rounded-2xl bg-sea p-3">No problem. You weren&apos;t charged.</p>}
       {error === "not-configured" && <StagingFlag>Stripe test mode isn&apos;t connected yet, so checkout is turned off.</StagingFlag>}
 

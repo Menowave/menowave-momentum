@@ -251,7 +251,7 @@ test("email link opened in a different browser (like Gmail's in-app browser) kee
   await other.close();
 });
 
-test("private beta: Free first, day-3 check-in, then 2 weeks of Plus once, then day 7", async ({ page }) => {
+test("private beta: Free first, day-3 check-in, Plus through Jan 31 once, day 7, then Keep Plus", async ({ page }) => {
   // A wrong code is a plain 404.
   await page.goto("/join/not-the-code");
   // Streaming pages send 200 before notFound() renders, so check the content.
@@ -304,16 +304,17 @@ test("private beta: Free first, day-3 check-in, then 2 weeks of Plus once, then 
   await shot(page, "17-beta-day3");
   await page.getByRole("button", { name: "Send my feedback" }).click();
   await expect(page.getByRole("heading", { name: "Thank you. Truly." })).toBeVisible();
-  await page.goto("/today");
+  await page.goto("/today"); // this visit unlocks Plus and reloads Today once
+  await page.waitForLoadState("networkidle");
+  await expect(page.getByText(/Your next step/)).toBeVisible();
   await expect(page.getByRole("link", { name: /Day 3 check-in/ })).toHaveCount(0);
 
-  // Plus for 14 days, granted once.
+  // Plus through Jan 31 (or 2 weeks if later), granted once.
   const { data: ms } = await admin.from("memberships").select("tier, source, expires_at, note").eq("user_id", uid);
   expect(ms).toHaveLength(1);
   expect(ms![0]).toMatchObject({ tier: "plus", source: "comp", note: "beta-invite" });
-  const days = (new Date(ms![0].expires_at!).getTime() - Date.now()) / 86_400_000;
-  expect(days).toBeGreaterThan(13.9);
-  expect(days).toBeLessThan(14.1);
+  const expected = Math.max(Date.parse("2027-02-01T08:00:00Z"), Date.now() + 14 * 86_400_000);
+  expect(Math.abs(new Date(ms![0].expires_at!).getTime() - expected)).toBeLessThan(5 * 60_000);
   await page.goto("/today");
   const { count } = await admin.from("memberships").select("id", { count: "exact", head: true }).eq("user_id", uid);
   expect(count).toBe(1);
@@ -325,4 +326,14 @@ test("private beta: Free first, day-3 check-in, then 2 weeks of Plus once, then 
   const { data: fb } = await admin.from("beta_feedback").select("survey, answers").eq("user_id", uid);
   expect(fb).toHaveLength(1);
   expect(fb![0].answers).toMatchObject({ easy: "4", guide: "Yes", keepFree: "Sample: yes, it's simple" });
+
+  // Last week of free Plus: a "Keep Plus" nudge. After it ends: back to Free with the same nudge.
+  await admin.from("memberships").update({ expires_at: new Date(Date.now() + 3 * 86_400_000).toISOString() }).eq("user_id", uid);
+  await page.goto("/today");
+  await expect(page.getByRole("link", { name: /Your free Plus runs through/ })).toBeVisible();
+  await admin.from("memberships").update({ expires_at: new Date(Date.now() - 60_000).toISOString() }).eq("user_id", uid);
+  await page.goto("/today");
+  await page.getByRole("link", { name: /Your free Plus has ended/ }).click();
+  await expect(page.getByText("Thank you for testing with us. Your free Plus has ended.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Start Plus" })).toBeVisible();
 });
