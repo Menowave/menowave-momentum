@@ -13,7 +13,7 @@ const WANTS: [string, string][] = [
   ["⚡", "Have energy for the people and things you love"],
 ];
 
-const HEADLINE = "Feel like yourself again.";
+const HEADLINE = "Midlife is your Take Back Season."; // Suzi's pick, Dec 20 2026
 
 export default async function Welcome({ searchParams }: PageProps<"/">) {
   const viewer = await getViewer();
@@ -31,9 +31,9 @@ export default async function Welcome({ searchParams }: PageProps<"/">) {
           <WaveMark size={56} />
         </span>
         <div>
-          <p className="text-[0.8rem] font-semibold uppercase tracking-[0.14em] text-berry">Midlife is your Take Back Season</p>
-          <h1 className="mt-3 text-[2.2rem] leading-[1.08] sm:text-[2.5rem]">{HEADLINE}</h1>
-          <p className="mx-auto mt-4 max-w-md text-[1.1rem]">
+          <h1 className="text-[2.2rem] leading-[1.08] sm:text-[2.5rem]">{HEADLINE}</h1>
+          <p className="mt-3 font-display text-[1.3rem] font-semibold text-berry">Feel like yourself again.</p>
+          <p className="mx-auto mt-3 max-w-md text-[1.1rem]">
             More energy. Better sleep. A body that feels like yours. Choose the one thing you want back most, and we&apos;ll help you take it back, one small step at a time.
           </p>
         </div>
