@@ -15,6 +15,8 @@ export const POOLS = {
     // Suzi-approved Dec 20 2026 (inspired by the group's "how has menopause changed you" thread).
     "Nobody hands out medals for midlife, so here's a tiny one from us. 🏅",
     "Some days you feel invisible, but we saw that, and it counts.",
+    "Your hormones are chaos. You? On a roll. 🫡",
+    "Done for today. Your memory may not remember it, but we will. 😉",
   ],
   actionDone: [
     "Boom. Another one in the bag. ✓",
@@ -25,9 +27,11 @@ export const POOLS = {
     "Checked off. Somewhere, a hormone just sighed in defeat.",
     "Some days your body feels like a stranger, and you just did something kind for her anyway.",
     "Midlife keeps rearranging the furniture, and you keep showing up anyway.",
+    "Done! These actions are becoming more consistent than your night sweats. 😉",
+    "That's one thing today that didn't make you sweat. 😂",
   ],
   backAfterGap: [
-    "You're back! Like a stubborn hot flash, you keep coming back. Except we're thrilled about it.",
+    "Back again! You're like a hot flash, but we actually want you here. 😂",
     "Welcome back! No guilt, no lecture. Life's been lifing. Let's go.",
     "There she is! We saved your seat.",
     "You came back. Honestly, that's the whole secret.",
