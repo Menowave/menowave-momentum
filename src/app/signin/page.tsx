@@ -13,7 +13,7 @@ export default async function SignIn({ searchParams }: PageProps<"/signin">) {
   const dest = safeNext(next);
   if (await getViewer()) redirect(dest);
   return (
-    <PublicShell>
+    <PublicShell onSignIn>
       <SignInForm next={dest} linkError={error === "link"} />
     </PublicShell>
   );

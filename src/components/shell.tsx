@@ -13,7 +13,8 @@ export function BetaBanner() {
   );
 }
 
-export function PublicShell({ children, signedIn = false }: { children: ReactNode; signedIn?: boolean }) {
+/** onSignIn: already on the sign-in page, so no "Sign in" link that goes nowhere. */
+export function PublicShell({ children, signedIn = false, onSignIn = false }: { children: ReactNode; signedIn?: boolean; onSignIn?: boolean }) {
   return (
     <>
       <BetaBanner />
@@ -21,9 +22,11 @@ export function PublicShell({ children, signedIn = false }: { children: ReactNod
         <Link href="/" aria-label="Menopause Momentum home">
           <Wordmark />
         </Link>
+        {!onSignIn && (
         <Link href={signedIn ? "/today" : "/signin"} className="min-h-12 shrink-0 whitespace-nowrap px-2 py-3 font-medium text-berry underline-offset-4 hover:underline">
           {signedIn ? "My Momentum" : "Sign in"}
         </Link>
+        )}
       </header>
       <main id="main" className="mx-auto w-full max-w-xl flex-1 px-5 pb-12">
         {children}
