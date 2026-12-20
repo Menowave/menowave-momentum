@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import { POOLS } from "../../src/content/voice";
+import { BREATHERS } from "../../src/content/validation";
 import { createClient } from "@supabase/supabase-js";
 import { readFileSync, mkdirSync } from "node:fs";
 
@@ -30,7 +31,7 @@ async function latestCode(email: string) {
 const escapeRe = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 async function keepGoing(page: import("@playwright/test").Page) {
-  await page.getByRole("button", { name: "Keep going" }).click();
+  await page.getByRole("button", { name: new RegExp(`^(${BREATHERS.map((b) => escapeRe(b.cta)).join("|")})$`) }).click();
 }
 
 test("free member: quiz → results → sign up → Momentum Guide → Action → check-in; then Plus", async ({ page }) => {
