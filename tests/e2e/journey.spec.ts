@@ -174,6 +174,8 @@ test("free member: quiz → results → sign up → Momentum Guide → Action �
   await expect(page.getByRole("listitem")).toHaveCount(14);
   await shot(page, "13-experts");
   await page.goto("/account");
+  await expect(page.getByRole("link", { name: /Upgrade to The Club/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Explore MEC/ })).toBeVisible();
   await shot(page, "14-account");
 });
 
