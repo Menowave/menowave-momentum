@@ -66,7 +66,12 @@ export function SignInForm({ next, linkError }: { next: string; linkError: boole
       ) : (
         <form onSubmit={verify} className="mt-4 flex flex-col gap-4">
           <p>
-            We sent a code to <strong>{email}</strong>. It can take a minute. Check your spam folder too.
+            We sent an email to <strong>{email}</strong>. It can take a minute. Check your spam folder too.
+          </p>
+          <p className="rounded-2xl bg-mist p-3 text-[0.95rem]">
+            <strong>If the email has a sign-in link:</strong> tap it on this same phone or computer, in this browser.
+            <br />
+            <strong>If it has a 6-digit code:</strong> enter it below.
           </p>
           <label className="flex flex-col gap-1">
             <span className="font-medium">6-digit code</span>
