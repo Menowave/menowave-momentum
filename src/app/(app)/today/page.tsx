@@ -91,7 +91,7 @@ export default async function Today() {
         {next === "done" && (
           <>
             <p aria-hidden className="text-[2rem]">🎉</p>
-            <h2 id="next-h" className="mt-1 text-[1.45rem]">You&apos;re done for today.</h2>
+            <h2 id="next-h" className="mt-1 text-[1.45rem]">Huzzah! Make like a baby and head out.</h2>
             <p className="mt-2 text-muted">You showed up for yourself. Come back tomorrow and do it again.</p>
             {plus && <Link href="/journal" className="mt-3 inline-flex min-h-12 items-center font-semibold text-berry underline">Want to jot down how you feel? (optional)</Link>}
           </>

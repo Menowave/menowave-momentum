@@ -6,6 +6,8 @@ import type { CategoryAnswer } from "@/lib/domain/scoring";
 import { loadDraft, saveDraft, type Draft } from "@/lib/draft";
 import { Button, Hint } from "@/components/ui";
 import { FocusIcon } from "@/components/icons";
+import { BreatherScreen } from "@/components/breather";
+import { BREATHERS, breatherAfter } from "@/content/validation";
 
 const EXCLUSIVE: { status: "none" | "not_applicable" | "prefer_not"; label: string }[] = [
   { status: "none", label: "None of these" },
@@ -17,6 +19,7 @@ export function QuizFlow({ showSample }: { showSample: boolean }) {
   const router = useRouter();
   const [draft, setDraft] = useState<Draft | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const [breather, setBreather] = useState<number | null>(null);
   const total = CURRENT_QUIZ.categories.length;
 
   useEffect(() => {
@@ -34,6 +37,10 @@ export function QuizFlow({ showSample }: { showSample: boolean }) {
 
   if (draft.step === 0 && draft.name === undefined && !draft.finished) {
     return <NameStep onDone={(name) => { const next = { ...draft, name }; setDraft(next); saveDraft(next); }} />;
+  }
+
+  if (breather !== null) {
+    return <BreatherScreen b={BREATHERS[breather]} onNext={() => { setBreather(null); window.scrollTo({ top: 0 }); }} />;
   }
 
   const category = CURRENT_QUIZ.categories[draft.step];
@@ -59,6 +66,7 @@ export function QuizFlow({ showSample }: { showSample: boolean }) {
       return router.push("/results");
     }
     update({ ...draft, step });
+    if (delta > 0) setBreather(breatherAfter(draft.step + 1, total));
     window.scrollTo({ top: 0 });
   };
 

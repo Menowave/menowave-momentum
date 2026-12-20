@@ -43,6 +43,13 @@ export default async function Welcome({ searchParams }: PageProps<"/">) {
         <p className="-mt-2 text-[0.9rem] text-muted">2 minutes · Free · No card needed</p>
       </section>
 
+      <section aria-labelledby="seen-heading" className="rounded-[1.75rem] bg-mist p-6 text-center">
+        <h2 id="seen-heading" className="text-[1.3rem]">Not sure what&apos;s happening to your body? You&apos;re in the right place.</h2>
+        <p className="mx-auto mt-3 max-w-md">
+          Perimenopause, menopause, postmenopause. Nobody explained any of it. You&apos;re not crazy, you&apos;re not alone, and you don&apos;t have to push through anymore.
+        </p>
+      </section>
+
       <section aria-labelledby="want-heading">
         <h2 id="want-heading" className="text-center text-[1.3rem]">What do you want to take back?</h2>
         <ul className="mt-5 grid gap-3">

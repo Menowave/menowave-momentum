@@ -26,6 +26,10 @@ async function latestCode(email: string) {
   throw new Error("no code email");
 }
 
+async function keepGoing(page: import("@playwright/test").Page) {
+  await page.getByRole("button", { name: "Keep going" }).click();
+}
+
 test("free member: quiz → results → sign up → Fix → Action → check-in; then Plus", async ({ page }) => {
   const email = `tester-${Date.now()}@example.test`;
 
@@ -44,11 +48,18 @@ test("free member: quiz → results → sign up → Fix → Action → check-in;
   // Q2 nervous: prefer not to answer
   await page.getByLabel("Prefer not to answer").check();
   await page.getByRole("button", { name: "Next" }).click();
+  // Calm validation screen every 2 questions
+  await expect(page.getByRole("heading", { name: "If you're not sure what's happening to your body, you're in the right place." })).toBeVisible();
+  await shot(page, "02b-breather");
+  await keepGoing(page);
   // Q3 sleep: four of six
   for (const l of ["Night sweats", "Waking during the night", "Trouble falling asleep", "Waking unrefreshed"]) await page.getByLabel(l).check();
   await page.getByRole("button", { name: "Next" }).click();
   // Skip the rest
-  for (let i = 4; i <= 8; i++) await page.getByRole("button", { name: "Skip for now" }).click();
+  for (let i = 4; i <= 8; i++) {
+    await page.getByRole("button", { name: "Skip for now" }).click();
+    if (i % 2 === 0) await keepGoing(page);
+  }
   await page.getByRole("button", { name: "See my results" }).click();
 
   await expect(page.getByRole("heading", { name: "Dana, you're in the right place." })).toBeVisible();
@@ -84,7 +95,7 @@ test("free member: quiz → results → sign up → Fix → Action → check-in;
   await shot(page, "06-today-action");
   await page.getByRole("button", { name: /I did it/ }).click();
   await expect(page.getByText("Your first check-in. You showed up for yourself. 🎉")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "You're done for today." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Huzzah! Make like a baby and head out." })).toBeVisible();
   await shot(page, "07-today-done");
   await page.reload();
   await expect(page.getByText(/1 day of showing up/)).toBeVisible();
@@ -158,7 +169,10 @@ test("email link opened in a different browser (like Gmail's in-app browser) kee
   await page.getByRole("button", { name: "Skip and start" }).click();
   await page.getByLabel("Feeling weaker").check();
   await page.getByRole("button", { name: "Next" }).click();
-  for (let i = 2; i <= 8; i++) await page.getByRole("button", { name: "Skip for now" }).click();
+  for (let i = 2; i <= 8; i++) {
+    await page.getByRole("button", { name: "Skip for now" }).click();
+    if (i % 2 === 0) await keepGoing(page);
+  }
   await page.getByRole("button", { name: "See my results" }).click();
   await page.getByRole("radio").first().check();
   await page.getByRole("button", { name: "Save my results" }).click();

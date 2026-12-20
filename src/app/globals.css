@@ -60,3 +60,8 @@ h1, h2, h3 {
 /* Form controls never force the page wider than the phone. */
 input, select, textarea { min-width: 0; max-width: 100%; }
 fieldset { min-width: 0; }
+
+@keyframes drift {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(-24px); }
+}
