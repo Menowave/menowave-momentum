@@ -37,7 +37,15 @@ test("free member: quiz → results → sign up → Fix → Action → check-in;
   const email = `tester-${Date.now()}@example.test`;
 
   await page.goto("/");
+  // First visit: the "Mmm. So good." moment plays once, then gets out of her way.
+  await expect(page.getByText("So good.")).toBeVisible();
+  await shot(page, "00-mmm");
+  await expect(page.locator("#mm-intro")).toHaveCount(0, { timeout: 5000 });
   await shot(page, "01-welcome");
+  await page.getByRole("link", { name: "I'm ready to feel like me again" }).first().click();
+  // Never again on later visits.
+  await page.goto("/");
+  await expect(page.locator("#mm-intro")).toHaveCount(0);
   await page.getByRole("link", { name: "I'm ready to feel like me again" }).first().click();
   await page.getByLabel("First name").fill("Dana");
   await page.getByRole("button", { name: "Start my quiz" }).click();

@@ -4,6 +4,7 @@ import { ButtonLink } from "@/components/ui";
 import { ExpertAvatar, WaveMark } from "@/components/brand";
 import { EXPERTS } from "@/content/experts";
 import { getViewer } from "@/server/viewer";
+import { MmmIntro } from "@/components/mmm-intro";
 
 /** Her after-state, in her words. Desires, never promises (no outcome claims). */
 const WANTS: [string, string][] = [
@@ -21,6 +22,7 @@ export default async function Welcome({ searchParams }: PageProps<"/">) {
   const faces = EXPERTS.filter((e) => e.slug !== "stephanie-rimka").slice(0, 6);
   return (
     <PublicShell signedIn={!!viewer}>
+      {!viewer && <MmmIntro />}
       {deleted && (
         <p role="status" className="mb-4 rounded-2xl bg-sea p-4">Your account and data have been deleted.</p>
       )}
