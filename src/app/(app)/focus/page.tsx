@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireOnboarded } from "@/server/viewer";
-import { FOCUSES } from "@/content/focuses";
+import { FOCUSES, fixVerb } from "@/content/focuses";
 import { hasPlusFeatures } from "@/lib/domain/entitlements";
 import { phaseState, PHASE_LENGTH_DAYS } from "@/lib/domain/phase";
 import { ButtonLink, Card, Hint, PageTitle } from "@/components/ui";
@@ -18,7 +18,6 @@ export default async function MyFocus({ searchParams }: PageProps<"/focus">) {
   const sb = await supabaseServer();
   const { count } = await sb.from("actions").select("id", { count: "exact", head: true }).eq("user_id", v.userId).neq("status", "archived");
   const phase = phaseState(v.cycle.startedOn, v.today, null);
-  const fixOpened = v.unlockedFixes.includes(focus.key);
   const canChange = plus || v.unlockedFixes.length === 0;
 
   return (
@@ -32,7 +31,7 @@ export default async function MyFocus({ searchParams }: PageProps<"/focus">) {
         <p className="mt-1 font-display text-[1.25rem] font-semibold">{focus.fix.title}</p>
         <p className="mt-1">{focus.fix.summary}</p>
         <ButtonLink href={`/fix/${focus.key}`} className="mt-4 w-full sm:w-auto">
-          {fixOpened || plus ? "Open my Expert Fix" : "Get my Expert Fix"}
+          {fixVerb(focus.fix)} my Expert Fix
         </ButtonLink>
       </Card>
 

@@ -75,7 +75,7 @@ test("free member: quiz → results → sign up → Fix → Action → check-in;
   await expect(page.getByRole("heading", { name: "Take Back Your Rest" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "You're in good hands" })).toBeVisible();
   await shot(page, "04-focus-team");
-  await page.getByRole("link", { name: "Get my Expert Fix" }).click();
+  await page.getByRole("link", { name: "Read my Expert Fix" }).click();
   await expect(page.getByRole("heading", { name: "Perimenopause Sleep Guide" })).toBeVisible();
   await shot(page, "05-fix");
   await page.getByRole("link", { name: "Make it yours" }).click();

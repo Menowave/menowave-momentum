@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireOnboarded } from "@/server/viewer";
 import { loadMomentum } from "@/server/momentum";
-import { FOCUSES } from "@/content/focuses";
+import { FOCUSES, fixVerb } from "@/content/focuses";
 import { expertBySlug, shortName } from "@/content/experts";
 import { hasPlusFeatures } from "@/lib/domain/entitlements";
 import { phaseState, PHASE_LENGTH_DAYS } from "@/lib/domain/phase";
@@ -159,7 +159,7 @@ export default async function Today({ searchParams }: PageProps<"/today">) {
           <p className="mt-1 font-display text-[1.2rem] font-semibold">{focus.fix.title}</p>
           <p className="text-muted">with {lead.name}</p>
           <ButtonLink href={`/fix/${focus.key}`} variant={fixOpened ? "secondary" : "primary"} className="mt-3">
-            {fixOpened ? "Open my Expert Fix" : "Get my Expert Fix"}
+            {fixVerb(focus.fix)} my Expert Fix
           </ButtonLink>
         </Card>
       </section>

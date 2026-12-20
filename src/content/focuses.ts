@@ -39,11 +39,23 @@ export type ActionTemplate = {
   starterDays?: number; // short starter period, then ask continue/replace/stop
 };
 
+export type FixMedia =
+  | { kind: "video"; url: string }
+  | { kind: "pdf"; url: string; label: string }
+  | { kind: "practice"; url: string; label: string; minutes: number };
+
+const CDN = "https://assets.cdn.filesafe.space/5EFuTMA8TC1h0Jk9CIoL/media";
+
 export type Fix = {
   title: string;
-  mediaType: "unverified"; // becomes "video" | "pdf" | "article" once founders verify the asset
-  duration: string | null;
-  summary: string; // DRAFT, neutral, no outcome claims
+  /**
+   * Assets copied from the live quiz result pages (quiz.menowave.org/results-*) on Dec 20 2026.
+   * They are still hosted on the GHL media CDN and are publicly reachable by URL, so the in-app
+   * Free/Plus gate is a convenience, not real protection. January: move to private storage.
+   */
+  media: FixMedia[];
+  summary: string; // neutral, no outcome claims
+  doToday: string; // the expert's "Do This Today" step, from the live result page
   legacyUrl: string; // existing public result page (not exclusive)
 };
 
@@ -72,9 +84,9 @@ export const FOCUSES: Record<FocusKey, Focus> = {
     teamBlurb: "A trainer, a physical therapist and a dietitian who know how midlife bodies change.",
     fix: {
       title: "2-4-6-8-10 + F.U.N.",
-      mediaType: "unverified",
-      duration: null,
+      media: [{ kind: "video", url: `${CDN}/6abdc782dbed623a52173331.mp4` }],
       summary: "Suzi's simple, realistic way to build strength a few days a week, without hours in the gym.",
+      doToday: "Pick one strength move (squats to a chair are perfect) and do it for 4 sets with rest between today. It'll take 12 minutes total. Then add 10 minutes of movement you love, just for fun. Kitchen dancing or a walk to the mailbox in slippers counts.",
       legacyUrl: "https://quiz.menowave.org/results-fitness-movement",
     },
     actions: [
@@ -106,9 +118,9 @@ export const FOCUSES: Record<FocusKey, Focus> = {
     teamBlurb: "Breathwork, nervous system and connection experts who help your body feel safe again.",
     fix: {
       title: "The Calm Body Reset™",
-      mediaType: "unverified",
-      duration: null,
+      media: [{ kind: "practice", url: "https://calm-body-reset.adrickson007.chatgpt.site/", label: "3-minute Calm Body Practice", minutes: 3 }],
       summary: "A short breathing practice from Adrianne to help your body settle.",
+      doToday: "Right now: breathe in for 4, out for 6, five times. Notice your shoulders drop. Then ask yourself, \"What do I need right now?\"",
       legacyUrl: "https://quiz.menowave.org/results-nervous-system-stress",
     },
     actions: [
@@ -137,9 +149,9 @@ export const FOCUSES: Record<FocusKey, Focus> = {
     teamBlurb: "A board-certified sleep physician, a breathwork coach and a menopause nurse practitioner.",
     fix: {
       title: "Perimenopause Sleep Guide",
-      mediaType: "unverified",
-      duration: null,
+      media: [{ kind: "pdf", url: `${CDN}/6abe22df17f6f30939ab0ac5.pdf`, label: "Perimenopause Sleep Guide" }],
       summary: "Dr. Funke's guide to what changes with sleep in midlife and where to start.",
+      doToday: "Start the 7-day sleep tracker in the guide tomorrow morning. Fill it in within 30 minutes of waking, and don't check the clock at night. Just estimate.",
       legacyUrl: "https://quiz.menowave.org/results-sleep",
     },
     actions: [
@@ -169,9 +181,9 @@ export const FOCUSES: Record<FocusKey, Focus> = {
     teamBlurb: "Coaches who know that follow-through is about the thoughts running in the background.",
     fix: {
       title: "Mindset Audit",
-      mediaType: "unverified",
-      duration: null,
+      media: [{ kind: "pdf", url: `${CDN}/6abe1f8d2cc4aa198bb750d7.pdf`, label: "Stop Weight Loss Self-Sabotage" }],
       summary: "Heather's way to spot the thoughts that quietly pull you off track.",
+      doToday: "Next time you go off plan, pause and ask: \"What did I just tell myself?\" Write down the exact sentence. That's the thought we're going after.",
       legacyUrl: "https://quiz.menowave.org/results-mindset-habits",
     },
     actions: [
@@ -200,9 +212,9 @@ export const FOCUSES: Record<FocusKey, Focus> = {
     teamBlurb: "A registered dietitian, a nutrition consultant and a trainer. No food rules, no shame.",
     fix: {
       title: "AA Method: Awareness, then Action",
-      mediaType: "unverified",
-      duration: null,
+      media: [{ kind: "video", url: `${CDN}/6abdc9016c64b8e488c29f20.mp4` }],
       summary: "Jen's approach: first notice what your body is telling you, then choose the right action.",
+      doToday: "Skip the new diet. For the next 3 days, just notice: when does your energy dip, and what did you eat before it? Jot it down. No judgment, just data.",
       legacyUrl: "https://quiz.menowave.org/results-food-nutrition",
     },
     actions: [
@@ -232,9 +244,9 @@ export const FOCUSES: Record<FocusKey, Focus> = {
     teamBlurb: "Nurse practitioners and a menopause coach who help you have better conversations about your care.",
     fix: {
       title: "Stop Chasing Symptoms",
-      mediaType: "unverified",
-      duration: null,
+      media: [{ kind: "pdf", url: `${CDN}/6abe1c9217f6f30939aa6cc2.pdf`, label: "Hormone Symptom Decoder" }],
       summary: "Mia's look at how symptoms can connect, so you can bring better questions to your provider.",
+      doToday: "List every symptom you checked on the quiz, plus roughly when each one started. Bring that list to your next appointment. Patterns are easier to spot (and harder to dismiss) on paper.",
       legacyUrl: "https://quiz.menowave.org/results-hormones",
     },
     actions: [
@@ -263,9 +275,12 @@ export const FOCUSES: Record<FocusKey, Focus> = {
     teamBlurb: "A couples counselor and a relationship coach who help you ask for what you need.",
     fix: {
       title: "The Ask + The Why Method",
-      mediaType: "unverified",
-      duration: null,
+      media: [
+        { kind: "video", url: `${CDN}/6ae264e82ee9359cb034dc8a.mp4` },
+        { kind: "pdf", url: `${CDN}/6abe1dc510ee4f15560e56a4.pdf`, label: "The Ask and the Why" },
+      ],
       summary: "Katie's simple way to ask for support clearly, without over-explaining.",
+      doToday: "Write your Ask in one sentence. Start with \"I need...\" and stop there. No \"sorry,\" no \"if it's not too much trouble.\"",
       legacyUrl: "https://quiz.menowave.org/results-relationships",
     },
     actions: [
@@ -294,9 +309,9 @@ export const FOCUSES: Record<FocusKey, Focus> = {
     teamBlurb: "Coaches and a counselor who help you name what you feel and what you need.",
     fix: {
       title: "The FOUR Question Technique",
-      mediaType: "unverified",
-      duration: null,
+      media: [{ kind: "video", url: `${CDN}/6abe21b3612cffc49a1de152.mp4` }],
       summary: "Stacy's four questions to help you name your needs and share them with the right person.",
+      doToday: "Next time you feel the rage or overwhelm rise, finish this sentence before you react: \"What I need right now is...\"",
       legacyUrl: "https://quiz.menowave.org/results-emotional-wellbeing",
     },
     actions: [
@@ -325,9 +340,9 @@ export const FOCUSES: Record<FocusKey, Focus> = {
     teamBlurb: "A retirement coach who believes healthy money and healthy bodies follow the same simple rules.",
     fix: {
       title: "Retirement Progress Levers",
-      mediaType: "unverified",
-      duration: null,
+      media: [{ kind: "video", url: `${CDN}/6ac49ee322bc27f58f8d85fa.mp4` }],
       summary: "Dalene's way to find which money move matters most for you right now. Education only, not financial advice.",
+      doToday: "Set a 15-minute timer and open one account you've been avoiding. That's it. Just look. Awareness comes before progress.",
       legacyUrl: "https://quiz.menowave.org/results-finances",
     },
     actions: [
@@ -357,3 +372,9 @@ export const templateByKey = (key: string): ActionTemplate | undefined => {
   }
   return undefined;
 };
+
+/** "Watch my Expert Fix" / "Read my Expert Fix" / "Start my Expert Fix", depending on the real media (handoff section 4). */
+export function fixVerb(fix: Fix): "Watch" | "Read" | "Start" {
+  const first = fix.media[0]?.kind;
+  return first === "video" ? "Watch" : first === "pdf" ? "Read" : "Start";
+}
