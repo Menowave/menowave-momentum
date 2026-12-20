@@ -12,7 +12,7 @@ export default async function Access({ searchParams }: PageProps<"/account/acces
     return (
       <div className="flex flex-col gap-4">
         <PageTitle title="Thanks, we've got it" />
-        <p>We&apos;ll check your membership and turn on your included access, usually within 1 business day. You don&apos;t need to do anything else.</p>
+        <p>We&apos;ll check your membership and turn on your included access, within 1 to 3 business days. You don&apos;t need to do anything else.</p>
       </div>
     );
   return (

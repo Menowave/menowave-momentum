@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { supabaseServer } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { requireViewer } from "@/server/viewer";
+import { notifyAccessRequest } from "@/server/notify";
 
 export async function signOut() {
   const sb = await supabaseServer();
@@ -20,6 +21,7 @@ export async function requestProgramAccess(formData: FormData) {
   const { error } = await sb.from("access_requests").insert({ user_id: v.userId, program, membership_email: email });
   // A second pending request for the same program is a no-op (unique index).
   if (error && !error.message.includes("duplicate")) redirect("/account/access?error=1");
+  if (!error) await notifyAccessRequest({ program: program as "club" | "mec", membershipEmail: email, accountEmail: v.email });
   revalidatePath("/account");
   redirect("/account/access?sent=1");
 }

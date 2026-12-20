@@ -5,6 +5,7 @@ import { supabaseServer } from "@/lib/supabase/server";
 import { signOut, updateSettings } from "@/server/actions/account";
 import { Button, Card, PageTitle } from "@/components/ui";
 import { stripeConfigured } from "@/server/stripe";
+import { COMMUNITY } from "@/content/links";
 
 export const metadata: Metadata = { title: "Account" };
 
@@ -43,23 +44,43 @@ export default async function Account({ searchParams }: PageProps<"/account">) {
         <div className="mt-3 flex flex-col gap-2">
           {stripeSub ? (
             <a href="/api/stripe/portal" className="min-h-12 py-3 font-semibold text-berry underline">Manage or cancel my subscription</a>
-          ) : v.tier === "free" ? (
-            <Link href="/upgrade" className="min-h-12 py-3 font-semibold text-berry underline">See Plus</Link>
           ) : null}
           {billing === "not-configured" && <p className="text-[0.9rem] text-muted">Billing isn&apos;t connected in this test environment yet.</p>}
           {!stripeConfigured() && <p className="text-[0.85rem] text-muted">Test environment: payments aren&apos;t connected yet.</p>}
         </div>
       </Card>
 
+      {(v.tier === "free" || v.tier === "plus") && (
+        <div className="flex flex-col gap-3">
+          {v.tier === "free" && (
+            <Link href="/upgrade" className="flex min-h-14 items-center justify-between gap-3 rounded-[1.5rem] bg-gradient-to-r from-[#7a72a6] to-[#5a5287] px-5 py-3 font-semibold text-white shadow-[0_14px_30px_-16px_rgba(70,63,110,0.75)]">
+              <span>Upgrade to Plus <span className="block text-[0.85rem] font-normal opacity-90">Your full 3-Action plan, $9.99/mo</span></span>
+              <span aria-hidden>→</span>
+            </Link>
+          )}
+          <a href={COMMUNITY.club.url} target="_blank" rel="noopener noreferrer" className="flex min-h-14 items-center justify-between gap-3 rounded-[1.5rem] bg-gradient-to-r from-[#3fb6c4] to-[#1d8a96] px-5 py-3 font-semibold text-white shadow-[0_14px_30px_-16px_rgba(29,111,120,0.7)]">
+            <span>Upgrade to The Club <span className="block text-[0.85rem] font-normal opacity-95">Want a coach to keep you on track and personalize your plan?</span></span>
+            <span aria-hidden>→</span>
+          </a>
+        </div>
+      )}
+
       <Card>
         <h2 className="text-[1.36rem]">Already in The Club or MEC?</h2>
-        <p className="mt-1">Your membership includes Plus. Tell us the email you use there and we&apos;ll verify it, usually within 1 business day.</p>
+        <p className="mt-1">Your membership includes Plus. Tell us the email you use there and we&apos;ll verify it within 1 to 3 business days.</p>
         {pending.length > 0 ? (
-          <p className="mt-2 rounded-xl bg-sea p-3">We&apos;re checking your {pending.map((p) => (p.program === "club" ? "Club" : "MEC")).join(" and ")} membership. If it takes longer than 2 business days, email support.</p>
+          <p className="mt-2 rounded-xl bg-sea p-3">We&apos;re checking your {pending.map((p) => (p.program === "club" ? "Club" : "MEC")).join(" and ")} membership. This takes 1 to 3 business days.</p>
         ) : (
           <Link href="/account/access" className="mt-1 inline-block min-h-12 py-3 font-semibold text-berry underline">Activate my included access</Link>
         )}
       </Card>
+
+      {v.tier !== "mec" && (
+        <a href={COMMUNITY.mec.url} target="_blank" rel="noopener noreferrer" className="flex min-h-14 items-center justify-between gap-3 rounded-[1.5rem] bg-gradient-to-r from-[#d87b95] to-[#b0476b] px-5 py-3 font-semibold text-white shadow-[0_14px_30px_-16px_rgba(176,71,107,0.7)]">
+          <span>Explore MEC <span className="block text-[0.85rem] font-normal opacity-95">The Menopause Empowerment Circle</span></span>
+          <span aria-hidden>→</span>
+        </a>
+      )}
 
       <Card>
         <h2 className="text-[1.36rem]">My details</h2>
