@@ -1,0 +1,24 @@
+import { describe, expect, it } from "vitest";
+import { POOLS, lineForDay, nextLine, milestoneCheer, type PoolKey } from "@/content/voice";
+
+const BANNED = [/fridge/i, /walk(ed)? into a room/i, /reading glasses/i, /\bfocus\b/i, /\bfix\b/i];
+
+describe("voice", () => {
+  it("never repeats a daily line two days running", () => {
+    for (const pool of Object.keys(POOLS) as PoolKey[]) {
+      let prev = "";
+      for (let d = 1; d <= 28; d++) {
+        const line = lineForDay(pool, `2027-01-${String(d).padStart(2, "0")}`);
+        expect(line).not.toBe(prev);
+        prev = line;
+      }
+    }
+  });
+  it("never repeats the last client line", () => {
+    for (let i = 0; i < 6; i++) expect(nextLine("actionDone", i, () => i / 6).index).not.toBe(i);
+  });
+  it("avoids the cliches and words Suzi ruled out", () => {
+    const all = [...Object.values(POOLS).flat(), ...[1, 7, 14, 30, 60].map((m) => milestoneCheer(m)!)];
+    for (const line of all) for (const b of BANNED) expect(line).not.toMatch(b);
+  });
+});

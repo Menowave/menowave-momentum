@@ -6,6 +6,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { requireViewer } from "@/server/viewer";
 import { CURRENT_QUIZ, REFERRAL_SOURCES } from "@/content/quiz";
 import { isFocusKey } from "@/content/focuses";
+import { isStageKey } from "@/content/stage";
 import { rankResponses, sanitizeResponses } from "@/lib/domain/scoring";
 import { isValidTimeZone, localDate } from "@/lib/domain/dates";
 import { hasPlusFeatures } from "@/lib/domain/entitlements";
@@ -17,7 +18,7 @@ export type SaveResult = { ok: true } | { ok: false; error: string };
  * Saves a finished quiz and (optionally) her chosen focus. Ranking is recomputed here from the
  * sanitized answers; the browser's ranking is never trusted.
  */
-export async function saveAssessment(input: { responses: unknown; focus: string | null; timezone: string; firstName?: string | null }): Promise<SaveResult> {
+export async function saveAssessment(input: { responses: unknown; focus: string | null; timezone: string; firstName?: string | null; stage?: unknown }): Promise<SaveResult> {
   const viewer = await requireViewer();
   const sb = await supabaseServer();
   const responses = sanitizeResponses(CURRENT_QUIZ, input.responses);
@@ -40,17 +41,20 @@ export async function saveAssessment(input: { responses: unknown; focus: string 
     return r;
   }
 
-  const { data: assessment, error } = await sb
-    .from("assessments")
-    .insert({
-      user_id: viewer.userId,
-      quiz_version: CURRENT_QUIZ.version,
-      responses,
-      ranked: ranked.map(({ focus, score }) => ({ focus, score })),
-      is_synthetic: env.syntheticOnly,
-    })
-    .select("id")
-    .single();
+  const row = {
+    user_id: viewer.userId,
+    quiz_version: CURRENT_QUIZ.version,
+    responses,
+    ranked: ranked.map(({ focus, score }) => ({ focus, score })),
+    is_synthetic: env.syntheticOnly,
+  };
+  const insert = (r: typeof row & { stage?: string }) => sb.from("assessments").insert(r).select("id").single();
+  let { data: assessment, error } = await insert(isStageKey(input.stage) ? { ...row, stage: input.stage } : row);
+  // If this database doesn't have the stage column yet, save without it rather than lose her results.
+  if (error && isStageKey(input.stage) && /stage/i.test(error.message)) {
+    console.error("saveAssessment: stage column missing, saving without it");
+    ({ data: assessment, error } = await insert(row));
+  }
   if (error || !assessment) {
     console.error("saveAssessment insert failed", error?.code, error?.message);
     return { ok: false, error: "We couldn't save your results. Please try again." };
@@ -137,7 +141,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
  * under an unguessable id that travels in the sign-in link. This lets her finish signing in from a
  * different browser (phones often open email links in Gmail's or Outlook's in-app browser).
  */
-export async function parkQuiz(input: { responses: unknown; focus: string | null }): Promise<string | null> {
+export async function parkQuiz(input: { responses: unknown; focus: string | null; stage?: unknown }): Promise<string | null> {
   const responses = sanitizeResponses(CURRENT_QUIZ, input.responses);
   if (Object.keys(responses).length === 0) return null;
   const focus = input.focus && isFocusKey(input.focus) ? input.focus : null;
@@ -145,7 +149,8 @@ export async function parkQuiz(input: { responses: unknown; focus: string | null
   await admin.from("quiz_handoffs").delete().lt("created_at", new Date(Date.now() - HANDOFF_TTL_MS).toISOString());
   const { data, error } = await admin
     .from("quiz_handoffs")
-    .insert({ quiz_version: CURRENT_QUIZ.version, responses, focus })
+    // Stage rides along inside the parked JSON (no extra column needed); it's stripped again on claim.
+    .insert({ quiz_version: CURRENT_QUIZ.version, responses: isStageKey(input.stage) ? { ...responses, __stage: input.stage } : responses, focus })
     .select("id")
     .single();
   return error || !data ? null : data.id;
@@ -166,7 +171,8 @@ export async function claimQuiz(id: string, timezone: string): Promise<SaveResul
   if (!data || data.quiz_version !== CURRENT_QUIZ.version) {
     return { ok: false, error: "We couldn't find your quiz answers. Please take the quiz again." };
   }
-  const r = await saveAssessment({ responses: data.responses, focus: data.focus, timezone });
+  const stage = (data.responses as Record<string, unknown> | null)?.__stage;
+  const r = await saveAssessment({ responses: data.responses, focus: data.focus, timezone, stage });
   return r.ok ? { ok: true, focus: data.focus } : r;
 }
 

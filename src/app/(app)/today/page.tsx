@@ -12,12 +12,12 @@ import { frequencyText } from "@/lib/domain/cadence";
 import { freqOf } from "@/server/momentum";
 import { ButtonLink, Card, Lock } from "@/components/ui";
 import { ActionCircle } from "./checkin";
-import { DoneButton, RestDayLink } from "./next-step";
+import { CheerToast, DoneButton, RestDayLink } from "./next-step";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { ensureStarterActions } from "@/server/starter";
 import { createFirstAction } from "@/server/actions/momentum";
-import { VOICE, BACK_AFTER_DAYS } from "@/content/voice";
+import { lineForDay, BACK_AFTER_DAYS } from "@/content/voice";
 import { daysBetween } from "@/lib/domain/dates";
 
 export const metadata: Metadata = { title: "Today" };
@@ -59,7 +59,7 @@ export default async function Today() {
           <FocusIcon focus={focus.key} size={32} />
           <span>{focus.title} · Day {phase.displayDay} of {PHASE_LENGTH_DAYS}</span>
         </p>
-        {back && <p className="mt-3 rounded-2xl bg-blush p-3 font-medium">{VOICE.backAfterGap}</p>}
+        {back && <p className="mt-3 rounded-2xl bg-blush p-3 font-medium">{lineForDay("backAfterGap", v.today)}</p>}
       </header>
 
       {phase.reachedSixty && (
@@ -68,6 +68,8 @@ export default async function Today() {
           <Link href="/focus/change" className="mt-1 inline-block min-h-12 py-3 font-semibold text-berry underline">Choose my next Take Back Target</Link>
         </Card>
       )}
+
+      <CheerToast />
 
       <section aria-labelledby="next-h" className="rounded-[1.75rem] bg-gradient-to-b from-sea to-white p-6 shadow-[0_10px_30px_-18px_rgba(43,38,54,0.4)]">
         {next !== "done" && (
@@ -124,8 +126,8 @@ export default async function Today() {
         {next === "done" && (
           <>
             <p aria-hidden className="text-[2rem]">🎉</p>
-            <h2 id="next-h" className="mt-1 text-[1.45rem]">{VOICE.doneForToday}</h2>
-            <p className="mt-2 text-muted">{restedToday ? VOICE.restDay : "You showed up for yourself. Come back tomorrow and do it again."}</p>
+            <h2 id="next-h" className="mt-1 text-[1.45rem]">{lineForDay("doneForToday", v.today)}</h2>
+            <p className="mt-2 text-muted">{restedToday ? lineForDay("restDay", v.today, 1) : "You showed up for yourself. Come back tomorrow and do it again."}</p>
             {plus && <Link href="/journal" className="mt-3 inline-flex min-h-12 items-center font-semibold text-berry underline">Want to jot down how you feel? (optional)</Link>}
           </>
         )}

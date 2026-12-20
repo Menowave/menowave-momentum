@@ -1,14 +1,15 @@
 "use client";
 import { CURRENT_QUIZ } from "@/content/quiz";
 import type { QuizResponses } from "@/lib/domain/scoring";
+import type { StageKey } from "@/content/stage";
 
 /**
  * Quiz answers live only in this browser until she creates an account and saves.
  * Nothing about her answers is sent to the server before then.
  */
 const KEY = `mm.quiz.${CURRENT_QUIZ.version}`;
-/** name: undefined = not asked yet, null = she skipped it. Only a first name, never health data. */
-export type Draft = { step: number; responses: QuizResponses; focus: string | null; finished: boolean; name?: string | null };
+/** name/stage: undefined = not asked yet, null = she skipped it. */
+export type Draft = { step: number; responses: QuizResponses; focus: string | null; finished: boolean; name?: string | null; stage?: StageKey | null };
 
 export function loadDraft(): Draft {
   try {

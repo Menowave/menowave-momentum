@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { POOLS } from "../../src/content/voice";
 import { createClient } from "@supabase/supabase-js";
 import { readFileSync, mkdirSync } from "node:fs";
 
@@ -26,6 +27,8 @@ async function latestCode(email: string) {
   throw new Error("no code email");
 }
 
+const escapeRe = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 async function keepGoing(page: import("@playwright/test").Page) {
   await page.getByRole("button", { name: "Keep going" }).click();
 }
@@ -38,6 +41,9 @@ test("free member: quiz → results → sign up → Fix → Action → check-in;
   await page.getByRole("link", { name: "I'm ready to feel like me again" }).first().click();
   await page.getByLabel("First name").fill("Dana");
   await page.getByRole("button", { name: "Start my quiz" }).click();
+  await expect(page.getByRole("heading", { name: "Dana, where are you in your midlife journey?" })).toBeVisible();
+  await shot(page, "01b-stage");
+  await page.getByRole("button", { name: /Honestly\? No idea\./ }).click();
 
   // Q1 fitness: tap two
   await expect(page.getByRole("heading", { name: "How has your body been moving lately?" })).toBeVisible();
@@ -102,7 +108,7 @@ test("free member: quiz → results → sign up → Fix → Action → check-in;
   await shot(page, "06-today-action");
   await page.getByRole("button", { name: /I did it/ }).click();
   await expect(page.getByText("First one done! Your future self just did a happy dance. Carefully. Mind the knees. 🎉")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Huzzah! Make like a baby and head out." })).toBeVisible();
+  await expect(page.locator("#next-h")).toHaveText(new RegExp(POOLS.doneForToday.map(escapeRe).join("|")));
   await shot(page, "07-today-done");
   await page.reload();
   await expect(page.getByText(/1 day of showing up/)).toBeVisible();
@@ -120,6 +126,9 @@ test("free member: quiz → results → sign up → Fix → Action → check-in;
   // Comp Plus (same path a verified billing event takes)
   const { data: users } = await admin.auth.admin.listUsers();
   const uid = users.users.find((u) => u.email === email)!.id;
+  // Her stage answer is saved on her (owner-only) assessment.
+  const { data: asmt } = await admin.from("assessments").select("stage").eq("user_id", uid).single();
+  expect(asmt?.stage).toBe("not_sure");
   await admin.from("memberships").insert({ user_id: uid, tier: "plus", source: "comp", status: "active" });
 
   // Plus: the expert's 2 Actions join hers, no setup screen, with a way to make them hers.
@@ -175,6 +184,7 @@ test("email link opened in a different browser (like Gmail's in-app browser) kee
   const email = `link-${Date.now()}@example.test`;
   await page.goto("/quiz");
   await page.getByRole("button", { name: "Skip and start" }).click();
+  await page.getByRole("button", { name: "Skip this one" }).click();
   await page.getByLabel("Feeling weaker").check();
   await page.getByRole("button", { name: "Next" }).click();
   for (let i = 2; i <= 8; i++) {

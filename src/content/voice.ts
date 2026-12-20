@@ -1,21 +1,76 @@
 /**
- * Menowave's playful midlife voice (Suzi approved Dec 20 2026). No tired cliches (keys in the fridge,
- * walking into a room and forgetting why). Keep it about HER.
+ * Menowave's playful midlife voice (Suzi, Dec 20 2026): "if you know, you know" humor, a little edgy is
+ * fine. No tired cliches (keys in the fridge, forgetting why you walked into a room, reading glasses
+ * on your head). Keep it about HER. Lines rotate (Duolingo-style) so a joke is never the same twice
+ * in a row.
  */
-export const VOICE = {
-  doneForToday: "Huzzah! Make like a baby and head out.",
-  firstCheckin: "First one done! Your future self just did a happy dance. Carefully. Mind the knees. 🎉",
-  sevenDays: "7 days straight. That's more regular than your period's been all year. 🎉",
-  backAfterGap: "You're back! Like a stubborn hot flash, you keep coming back. Except we're thrilled about it.",
-  restDay: "Rest day logged. Lying down officially counts as a hobby now.",
+export const POOLS = {
+  doneForToday: [
+    "Huzzah! Make like a baby and head out.",
+    "That's a wrap. Your hormones may be chaotic, but you? Consistent.",
+    "Mic drop. Hot flash optional.",
+    "All done! Now go do absolutely nothing, guilt-free.",
+    "Showing up like it's your job. Except this one you actually like.",
+    "Done and dusted. Go put your feet up, queen.",
+  ],
+  actionDone: [
+    "Boom. Another one in the bag. ✓",
+    "Nailed it. Even your knees are impressed.",
+    "Done! That's what we call momentum, baby.",
+    "Yes ma'am! ✓",
+    "Look at you go. Your mood swings could never.",
+    "Checked off. Somewhere, a hormone just sighed in defeat.",
+  ],
+  backAfterGap: [
+    "You're back! Like a stubborn hot flash, you keep coming back. Except we're thrilled about it.",
+    "Welcome back! No guilt, no lecture. Life's been lifing. Let's go.",
+    "There she is! We saved your seat.",
+    "You came back. Honestly, that's the whole secret.",
+    "Missed you! Your Take Back Target did too. It told us.",
+  ],
+  restDay: [
+    "Rest day logged. Lying down officially counts as a hobby now.",
+    "Rest is productive. We'll fight anyone who says otherwise.",
+    "Rest day! Your couch called. It missed you.",
+    "Recharging. Even superheroes take naps.",
+  ],
 } as const;
+
+export type PoolKey = keyof typeof POOLS;
+
+/** Fixed lines for streak milestones (each one only happens once). */
+export const MILESTONES: Record<number, string> = {
+  1: "First one done! Your future self just did a happy dance. Carefully. Mind the knees. 🎉",
+  7: "7 days straight. That's more regular than your period's been all year. 🎉",
+  14: "Two weeks! That's longer than most New Year's resolutions have ever lasted. 🎉",
+  30: "30 days! You've officially outlasted every diet you tried in your 20s. 🎉",
+  60: "60 days. You didn't just show up. You took it back. 👑",
+};
 
 export function milestoneCheer(milestone: number | null | undefined): string | null {
   if (!milestone) return null;
-  if (milestone === 1) return VOICE.firstCheckin;
-  if (milestone === 7) return VOICE.sevenDays;
-  return `${milestone} days of showing up. That's momentum. 🎉`;
+  return MILESTONES[milestone] ?? `${milestone} days of showing up. That's momentum. 🎉`;
 }
 
-/** Days away (since her last check-in) before we greet her with the "you're back" line. */
+const dayNumber = (localDate: string) => Math.floor(Date.parse(`${localDate}T00:00:00Z`) / 86_400_000);
+
+/**
+ * Server-side pick for once-a-day moments: steps through the pool one line per day, so tomorrow is
+ * never the same line as today. `salt` offsets pools so they don't all move in lockstep.
+ */
+export function lineForDay(pool: PoolKey, localDate: string, salt = 0): string {
+  const lines = POOLS[pool];
+  const i = (((dayNumber(localDate) + salt) % lines.length) + lines.length) % lines.length;
+  return lines[i];
+}
+
+/** Client-side pick for repeated moments: random, but never the line she saw last time. */
+export function nextLine(pool: PoolKey, lastIndex: number | null, rand = Math.random): { line: string; index: number } {
+  const lines = POOLS[pool];
+  let i = Math.floor(rand() * lines.length);
+  if (lines.length > 1 && i === lastIndex) i = (i + 1) % lines.length;
+  return { line: lines[i], index: i };
+}
+
+/** Days away (since her last check-in) before we greet her with a "you're back" line. */
 export const BACK_AFTER_DAYS = 3;

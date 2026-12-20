@@ -7,6 +7,7 @@ import { loadDraft, saveDraft, type Draft } from "@/lib/draft";
 import { Button, Hint } from "@/components/ui";
 import { FocusIcon } from "@/components/icons";
 import { BreatherScreen } from "@/components/breather";
+import { STAGES, type StageKey } from "@/content/stage";
 import { BREATHERS, breatherAfter } from "@/content/validation";
 
 const EXCLUSIVE: { status: "none" | "not_applicable" | "prefer_not"; label: string }[] = [
@@ -37,6 +38,9 @@ export function QuizFlow({ showSample }: { showSample: boolean }) {
 
   if (draft.step === 0 && draft.name === undefined && !draft.finished) {
     return <NameStep onDone={(name) => { const next = { ...draft, name }; setDraft(next); saveDraft(next); }} />;
+  }
+  if (draft.step === 0 && draft.stage === undefined && !draft.finished) {
+    return <StageStep name={draft.name ?? null} onDone={(stage) => { const next = { ...draft, stage }; setDraft(next); saveDraft(next); window.scrollTo({ top: 0 }); }} />;
   }
 
   if (breather !== null) {
@@ -158,6 +162,32 @@ export function QuizFlow({ showSample }: { showSample: boolean }) {
           </Button>
         </div>
       )}
+    </div>
+  );
+}
+
+function StageStep({ name, onDone }: { name: string | null; onDone: (stage: StageKey | null) => void }) {
+  return (
+    <div className="flex flex-col gap-5 pt-6">
+      <p aria-hidden className="text-[2rem]">🧭</p>
+      <h1 className="text-[1.7rem]">{name ? `${name}, where` : "Where"} are you in your midlife journey?</h1>
+      <p className="text-muted">There&apos;s no wrong answer. &ldquo;No idea&rdquo; is one of the most common ones.</p>
+      <div className="flex flex-col gap-3">
+        {STAGES.map((s) => (
+          <button
+            key={s.key}
+            type="button"
+            onClick={() => onDone(s.key)}
+            className="flex min-h-14 items-center gap-3 rounded-2xl border-2 border-line bg-white px-4 py-3 text-left font-medium hover:border-berry focus-visible:border-berry"
+          >
+            <span aria-hidden className="text-[1.4rem]">{s.emoji}</span>
+            {s.label}
+          </button>
+        ))}
+      </div>
+      <button type="button" onClick={() => onDone(null)} className="min-h-12 text-[0.95rem] font-medium text-berry underline">
+        Skip this one
+      </button>
     </div>
   );
 }

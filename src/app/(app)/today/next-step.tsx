@@ -1,18 +1,54 @@
 "use client";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toggleActionDone, restDayCheckin, type CheckinResult } from "@/server/actions/momentum";
 
-import { milestoneCheer } from "@/content/voice";
+import { milestoneCheer, nextLine } from "@/content/voice";
 
-const milestoneText = (r: CheckinResult | null) => milestoneCheer(r?.milestone);
+const LAST_KEY = "mm.line.actionDone";
+
+/** Milestone line if she hit one, otherwise a rotating cheer that's never the same as last time. */
+function cheerFor(r: CheckinResult): string | null {
+  if (!r.done) return null;
+  const m = milestoneCheer(r.milestone);
+  if (m) return m;
+  let last: number | null = null;
+  try { const raw = localStorage.getItem(LAST_KEY); last = raw === null ? null : Number(raw); } catch {}
+  const { line, index } = nextLine("actionDone", last);
+  try { localStorage.setItem(LAST_KEY, String(index)); } catch {}
+  return line;
+}
+
+const CHEER_EVENT = "mm:cheer";
+
+/**
+ * Shows the cheer after "I did it". Lives at a stable spot on Today so it survives the refresh that
+ * swaps the next-step card (otherwise the celebration could vanish the instant it appears).
+ */
+export function CheerToast() {
+  const [cheer, setCheer] = useState<string | null>(null);
+  useEffect(() => {
+    const on = (e: Event) => setCheer((e as CustomEvent<string>).detail);
+    window.addEventListener(CHEER_EVENT, on);
+    return () => window.removeEventListener(CHEER_EVENT, on);
+  }, []);
+  useEffect(() => {
+    if (!cheer) return;
+    const t = setTimeout(() => setCheer(null), 9000);
+    return () => clearTimeout(t);
+  }, [cheer]);
+  return (
+    <div role="status" aria-live="polite">
+      {cheer && <p className="rounded-2xl bg-sea p-4 text-center text-[1.05rem] font-semibold shadow-[0_8px_24px_-16px_rgba(43,38,54,0.5)]">{cheer}</p>}
+    </div>
+  );
+}
 
 /** The one big button: "I did it". Also offers the quiet rest-day option. */
 export function DoneButton({ actionId, label }: { actionId: string; label: string }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  const [cheer, setCheer] = useState<string | null>(null);
   return (
     <div className="flex flex-col gap-3">
       <button
@@ -23,7 +59,8 @@ export function DoneButton({ actionId, label }: { actionId: string; label: strin
           start(async () => {
             const r = await toggleActionDone(actionId);
             if (!r.ok) return setError(r.error ?? "Something went wrong. Please try again.");
-            setCheer(milestoneText(r));
+            const line = cheerFor(r);
+            if (line) window.dispatchEvent(new CustomEvent(CHEER_EVENT, { detail: line }));
             router.refresh();
           })
         }
@@ -32,7 +69,6 @@ export function DoneButton({ actionId, label }: { actionId: string; label: strin
         {pending ? "Saving…" : "I did it ✓"}
       </button>
       {error && <p role="alert" className="text-berry-dark">{error}</p>}
-      {cheer && <p role="status" className="rounded-2xl bg-sea p-3 text-center font-semibold">{cheer}</p>}
     </div>
   );
 }
