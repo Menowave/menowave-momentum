@@ -1,6 +1,6 @@
 /**
  * The nine Take Back Focuses, their Expert Fix and the two suggested Actions each.
- * Source: build handoff v1.0 sections 6 and Appendix A. Everything marked DRAFT needs founder/expert approval.
+ * Source: build handoff v1.0 sections 6 and Appendix A. The 18 Actions were approved by Jen on Dec 20 2026; items still marked DRAFT need founder/expert approval.
  * Legacy fixCopy is deliberately NOT used (it contains unapproved claims).
  */
 export type FocusKey =

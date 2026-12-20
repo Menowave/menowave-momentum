@@ -1,6 +1,6 @@
 /**
  * Versioned quiz config. v1 = exact legacy wording (Appendix A), kept for regression only.
- * v2 = shortened DRAFT (handoff section 5), used in staging until Jen and Suzi approve it.
+ * v2 = shortened quiz (handoff section 5). Wording approved by Jen and Suzi on Dec 20 2026.
  * Item ids are stable: never renumber or reuse an id. Add new items with new ids.
  */
 import type { FocusKey } from "./focuses";
@@ -23,8 +23,8 @@ const cat = (key: FocusKey, question: string, labels: string[]): QuizCategory =>
 });
 
 export const QUIZ_V2: QuizVersion = {
-  version: "v2-draft-2026-12-19",
-  status: "draft",
+  version: "v2-2026-12-20",
+  status: "approved",
   categories: [
     cat("fitness", "How has your body been moving lately?", ["Feeling weaker", "Changes in body shape", "Stiffness or aches", "More tired with activity", "Slower recovery", "Balance concerns", "Pelvic floor concerns"]),
     cat("nervous", "How calm or overwhelmed have you been feeling?", ["Feeling on edge", "Difficulty winding down", "Brain fog", "Irritability", "Feeling overwhelmed", "Feeling unlike yourself"]),

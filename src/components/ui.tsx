@@ -4,7 +4,7 @@ import type { ComponentProps, ReactNode } from "react";
 const base =
   "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 py-3 text-[1rem] font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed";
 const variants = {
-  primary: "bg-berry text-white hover:bg-berry-dark",
+  primary: "bg-berry text-white shadow-[0_10px_24px_-12px_rgba(142,47,85,0.7)] hover:bg-berry-dark",
   secondary: "bg-white text-plum border-2 border-plum/15 hover:border-berry hover:text-berry",
   ghost: "text-berry underline underline-offset-4 hover:text-berry-dark px-2",
 };
@@ -20,8 +20,8 @@ export function ButtonLink({ variant = "primary", className = "", ...props }: Co
 }
 
 export function Card({ tone = "white", className = "", children }: { tone?: "white" | "mist" | "sea" | "blush"; className?: string; children: ReactNode }) {
-  const tones = { white: "bg-white border border-line", mist: "bg-mist", sea: "bg-sea", blush: "bg-blush" };
-  return <div className={`rounded-3xl p-5 ${tones[tone]} ${className}`}>{children}</div>;
+  const tones = { white: "bg-white border border-line/70 shadow-[0_6px_24px_-16px_rgba(43,38,54,0.25)]", mist: "bg-mist", sea: "bg-sea", blush: "bg-blush" };
+  return <div className={`rounded-[1.75rem] p-5 sm:p-6 ${tones[tone]} ${className}`}>{children}</div>;
 }
 
 /** Short explicit instruction shown next to a control (handoff section 2). */
@@ -32,7 +32,7 @@ export function Hint({ children }: { children: ReactNode }) {
 export function PageTitle({ eyebrow, title, children }: { eyebrow?: string; title: string; children?: ReactNode }) {
   return (
     <header className="mb-6">
-      {eyebrow && <p className="mb-1 text-[0.9rem] font-semibold uppercase tracking-wide text-berry">{eyebrow}</p>}
+      {eyebrow && <p className="mb-2 text-[0.8rem] font-semibold uppercase tracking-[0.12em] text-berry">{eyebrow}</p>}
       <h1 className="text-[1.7rem] sm:text-[1.9rem]">{title}</h1>
       {children && <div className="mt-2 text-muted">{children}</div>}
     </header>

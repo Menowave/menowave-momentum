@@ -1,7 +1,7 @@
 /**
  * Expert roster. Source: "Menowave Expert Bios" Google Doc (read Dec 19 2026).
  * Credentials are copied from that doc only. Never add credentials that aren't in an approved source.
- * `photo` is null until founders upload an approved headshot; the UI shows a neutral initials placeholder.
+ * `photo` is a square 640px WebP in public/experts/ (interim photos until January shoots); null shows initials.
  */
 export type Expert = {
   slug: string;
@@ -22,7 +22,7 @@ export const EXPERTS: Expert[] = [
     role: "Co-founder · Health educator & personal trainer",
     bio: "Suzi Barrett, aka Suzi B, is a health educator, ACE-certified personal trainer, habits coach, and speaker on a mission to redefine how women over 35 approach strength and longevity. Her signature framework: training with your hormones to do less and achieve more.",
     links: [{ label: "menowave.org", url: "https://menowave.org" }],
-    photo: null,
+    photo: "/experts/suzi-barrett.webp",
     reviewNote: "Bio doc lists ACE certification; confirm the short credential line.",
   },
   {
@@ -32,7 +32,7 @@ export const EXPERTS: Expert[] = [
     role: "Co-founder · Registered dietitian & therapist",
     bio: "Jennifer Gilliland is a registered dietitian, licensed therapist, certified diabetes educator, and menopause practitioner who blends clinical medical nutrition therapy with deep emotional healing. She helps women break free from negative self-talk, prioritize self-love, and reclaim their health.",
     links: [{ label: "menowave.org", url: "https://menowave.org" }],
-    photo: null,
+    photo: "/experts/jennifer-gilliland.webp",
   },
   {
     slug: "katie-rossler",
@@ -41,7 +41,7 @@ export const EXPERTS: Expert[] = [
     role: "Relationship strategist & couples counselor",
     bio: "Katie Rössler is a relationship strategist and couples counselor with twenty years of experience working with hundreds of couples. Her core truth: midlife doesn't break relationships, it reveals what was always missing. She hosts the podcast Relationship Reset.",
     links: [{ label: "katierossler.com", url: "https://katierossler.com" }],
-    photo: null,
+    photo: "/experts/katie-rossler.webp",
   },
   {
     slug: "stacy-rocklein",
@@ -50,7 +50,7 @@ export const EXPERTS: Expert[] = [
     role: "Relationship coach, speaker & author",
     bio: "Stacy Rocklein is a relationship coach, speaker, and author on a mission to eradicate loneliness. She helps people build, sustain, repair, and nourish their relationships, including the one with themselves. Her book is Forgive Without an Apology.",
     links: [{ label: "stacyrocklein.com", url: "https://stacyrocklein.com" }],
-    photo: null,
+    photo: "/experts/stacy-rocklein.webp",
   },
   {
     slug: "heather-moreno",
@@ -77,7 +77,7 @@ export const EXPERTS: Expert[] = [
     role: "Physical therapist & creator of LYT Yoga",
     bio: "Lara Heimann is a practicing physical therapist and yoga teacher of 30 years. She created the LYT Yoga Method, which blends physiology, kinesiology and functional movement, and hosts the Redefining Movement podcast.",
     links: [{ label: "lytyoga.com", url: "https://lytyoga.com" }],
-    photo: null,
+    photo: "/experts/lara-heimann.webp",
   },
   {
     slug: "michelle-dwyer",
@@ -86,7 +86,7 @@ export const EXPERTS: Expert[] = [
     role: "Holistic health coach & nutrition consultant",
     bio: "Michelle Dwyer is a holistic health coach and certified nutrition consultant specializing in blood sugar regulation, digestive well-being and lifestyle balance. She founded Whole Life Nourishment.",
     links: [{ label: "healthcoachmichelle.com", url: "https://healthcoachmichelle.com" }],
-    photo: null,
+    photo: "/experts/michelle-dwyer.webp",
   },
   {
     slug: "tracy-collum",
@@ -114,7 +114,7 @@ export const EXPERTS: Expert[] = [
     role: "Nurse practitioner · Co-founder, Rixa Health",
     bio: "Mia Scott is a nurse practitioner and co-founder of Rixa Health, a virtual practice focused on metabolic and hormone health. She is an MSCP-certified menopause practitioner and co-hosts the podcast Health Without The System.",
     links: [{ label: "rixahealth.com", url: "https://rixahealth.com" }],
-    photo: null,
+    photo: "/experts/mia-scott.webp",
     reviewNote: "Bio doc says 'root-cause approach'; the app avoids root-cause claims, so it's left out here. Confirm credential line.",
   },
   {
@@ -134,7 +134,7 @@ export const EXPERTS: Expert[] = [
     role: "Founder, Elevate Finances",
     bio: "Dalene Higgins is the founder of Elevate Finances and host of the Wealthy After 40 podcast, where she helps Gen X women get clear on their retirement number and build a realistic plan to reach it.",
     links: [{ label: "elevatefinances.us", url: "https://elevatefinances.us" }],
-    photo: null,
+    photo: "/experts/dalene-higgins.webp",
   },
   {
     slug: "marisa-jacobson",
@@ -143,7 +143,7 @@ export const EXPERTS: Expert[] = [
     role: "Health & wellness coach · Menopause coaching specialist",
     bio: "Marisa Jacobson is a board-certified health and wellness coach and Menopause Coaching Specialist with 14 years of experience in nutrition. She helps busy women put themselves back on the list and get their energy back.",
     links: [{ label: "empowerhwcoach.com", url: "https://empowerhwcoach.com" }],
-    photo: null,
+    photo: "/experts/marisa-jacobson.webp",
   },
 ];
 

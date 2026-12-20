@@ -1,26 +1,18 @@
 import { EXPERTS, initials, type Expert } from "@/content/experts";
 
-/**
- * PLACEHOLDER mark. The approved thick teal/purple/pink three-stroke favicon and wordmark
- * must replace this before launch (drop files into public/brand/ and swap here).
- */
+/** Official Menowave three-wave mark (public/brand/menowave-mark.png, from the founders' favicon file). */
 export function WaveMark({ size = 32 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden>
-      <path d="M3 10c4-4 8-4 13 0s9 4 13 0" stroke="#65D3DF" strokeWidth="4" fill="none" strokeLinecap="round" />
-      <path d="M3 17c4-4 8-4 13 0s9 4 13 0" stroke="#9089B2" strokeWidth="4" fill="none" strokeLinecap="round" />
-      <path d="M3 24c4-4 8-4 13 0s9 4 13 0" stroke="#C85878" strokeWidth="4" fill="none" strokeLinecap="round" />
-    </svg>
-  );
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src="/brand/menowave-mark.png" alt="" width={size} height={size} style={{ width: size, height: size }} />;
 }
 
 export function Wordmark() {
   return (
-    <span className="flex items-center gap-2">
-      <WaveMark />
-      <span className="font-display text-[1.05rem] font-semibold leading-tight">
+    <span className="flex items-center gap-2.5">
+      <WaveMark size={34} />
+      <span className="font-display text-[1rem] font-semibold leading-tight tracking-[-0.01em]">
         Menopause Momentum
-        <span className="block text-[0.75rem] font-medium text-muted">by Menowave</span>
+        <span className="block text-[0.7rem] font-medium uppercase tracking-[0.14em] text-muted">by Menowave</span>
       </span>
     </span>
   );
@@ -55,15 +47,21 @@ export function FounderPhotos() {
   const jen = EXPERTS.find((e) => e.slug === "jennifer-gilliland")!;
   const suzi = EXPERTS.find((e) => e.slug === "suzi-barrett")!;
   return (
-    <figure className="flex items-end justify-center gap-4">
-      {[jen, suzi].map((p) => (
-        <div key={p.slug} className="flex flex-col items-center gap-2">
-          <div className="flex h-36 w-32 items-center justify-center rounded-3xl bg-sea text-center text-[0.8rem] text-muted">
-            {p.photo ? null : <span className="px-2">Photo of {p.name.split(" ")[0]} coming soon</span>}
+    <figure className="flex items-start justify-center gap-4">
+      {[jen, suzi].map((p) => {
+        const first = p.slug === "jennifer-gilliland" ? "Jen" : "Suzi";
+        return (
+          <div key={p.slug} className="flex flex-col items-center gap-2">
+            {p.photo ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={p.photo} alt={`${p.name}, Menowave co-founder`} width={144} height={168} className="h-42 w-36 rounded-3xl object-cover shadow-[0_8px_24px_-12px_rgba(43,38,54,0.35)]" />
+            ) : (
+              <div className="flex h-42 w-36 items-center justify-center rounded-3xl bg-sea px-2 text-center text-[0.8rem] text-muted">Photo of {first} coming soon</div>
+            )}
+            <figcaption className="text-[0.95rem] font-medium">{first}</figcaption>
           </div>
-          <figcaption className="text-[0.9rem] font-medium">{p.name.split(" ")[0] === "Jennifer" ? "Jen" : "Suzi"}</figcaption>
-        </div>
-      ))}
+        );
+      })}
     </figure>
   );
 }

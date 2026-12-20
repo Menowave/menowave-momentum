@@ -7,8 +7,8 @@ import { NavLink } from "./nav-link";
 export function BetaBanner() {
   if (!env.syntheticOnly) return null;
   return (
-    <div role="note" className="bg-mist px-4 py-2 text-center text-[0.85rem] text-plum">
-      <strong>Beta preview.</strong> Please use sample answers, not your own health information.
+    <div role="note" className="bg-mist px-4 py-1.5 text-center text-[0.8rem] text-plum">
+      <strong className="font-semibold">Beta preview.</strong> Please use sample answers, not your own health information.
     </div>
   );
 }
@@ -17,11 +17,11 @@ export function PublicShell({ children, signedIn = false }: { children: ReactNod
   return (
     <>
       <BetaBanner />
-      <header className="mx-auto flex w-full max-w-xl items-center justify-between px-5 py-4">
+      <header className="mx-auto flex w-full max-w-xl items-center justify-between gap-3 px-5 pb-3 pt-4">
         <Link href="/" aria-label="Menopause Momentum home">
           <Wordmark />
         </Link>
-        <Link href={signedIn ? "/today" : "/signin"} className="min-h-12 px-2 py-3 font-medium text-berry underline-offset-4 hover:underline">
+        <Link href={signedIn ? "/today" : "/signin"} className="min-h-12 shrink-0 whitespace-nowrap px-2 py-3 font-medium text-berry underline-offset-4 hover:underline">
           {signedIn ? "My Momentum" : "Sign in"}
         </Link>
       </header>
@@ -37,7 +37,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <>
       <BetaBanner />
-      <header className="mx-auto flex w-full max-w-xl items-center justify-between px-5 py-4">
+      <header className="mx-auto flex w-full max-w-xl items-center justify-between gap-3 px-5 pb-3 pt-4">
         <Link href="/today" aria-label="Today">
           <Wordmark />
         </Link>
