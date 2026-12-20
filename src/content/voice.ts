@@ -12,6 +12,9 @@ export const POOLS = {
     "All done! Now go do absolutely nothing, guilt-free.",
     "Showing up like it's your job. Except this one you actually like.",
     "Done and dusted. Go put your feet up, queen.",
+    // Suzi-approved Dec 20 2026 (inspired by the group's "how has menopause changed you" thread).
+    "Nobody hands out medals for midlife, so here's a tiny one from us. 🏅",
+    "Some days you feel invisible, but we saw that, and it counts.",
   ],
   actionDone: [
     "Boom. Another one in the bag. ✓",
@@ -20,6 +23,8 @@ export const POOLS = {
     "Yes ma'am! ✓",
     "Look at you go. Your mood swings could never.",
     "Checked off. Somewhere, a hormone just sighed in defeat.",
+    "Some days your body feels like a stranger, and you just did something kind for her anyway.",
+    "Midlife keeps rearranging the furniture, and you keep showing up anyway.",
   ],
   backAfterGap: [
     "You're back! Like a stubborn hot flash, you keep coming back. Except we're thrilled about it.",
