@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description: "Midlife is your Take Back Season. Find what matters most to you right now.",
   robots: { index: false, follow: false }, // staging/beta
   applicationName: "Menopause Momentum",
-  appleWebApp: { capable: true, title: "Momentum", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "Menopause Momentum", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#faf5f0" };
