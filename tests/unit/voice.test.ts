@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { POOLS, lineForDay, nextLine, milestoneCheer, type PoolKey } from "@/content/voice";
+import { BREATHERS } from "@/content/validation";
 
-const BANNED = [/fridge/i, /walk(ed)? into a room/i, /reading glasses/i, /\bfocus\b/i, /\bfix\b/i];
+const BANNED = [/fridge/i, /walk(ed)? into (a|the) (room|kitchen)/i, /reading glasses/i, /\bfocus\b/i, /\bfix\b/i];
 
 describe("voice", () => {
   it("never repeats a daily line two days running", () => {
@@ -20,5 +21,9 @@ describe("voice", () => {
   it("avoids the cliches and words Suzi ruled out", () => {
     const all = [...Object.values(POOLS).flat(), ...[1, 7, 14, 30, 60].map((m) => milestoneCheer(m)!)];
     for (const line of all) for (const b of BANNED) expect(line).not.toMatch(b);
+  });
+  it("calm screens follow Jen's rules (no stock lines, no 'crazy')", () => {
+    const stock = [/not alone/i, /deserve/i, /crazy/i, /we see you/i, ...BANNED];
+    for (const b of BREATHERS) for (const t of [b.eyebrow, b.title, b.body, b.cta]) for (const r of stock) expect(t).not.toMatch(r);
   });
 });

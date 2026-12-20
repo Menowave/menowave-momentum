@@ -8,6 +8,7 @@ import { expertBySlug, displayName } from "@/content/experts";
 import { ButtonLink, Card, Lock, StagingFlag } from "@/components/ui";
 import { ExpertAvatar } from "@/components/brand";
 import { MarkFixSeen } from "./seen";
+import { HelpNow } from "@/components/help-now";
 
 export const metadata: Metadata = { title: "Momentum Guide" };
 
@@ -87,6 +88,9 @@ export default async function FixViewer({ params }: PageProps<"/guide/[focus]">)
       )}
 
       <ButtonLink href="/today">I&apos;m done. What&apos;s next?</ButtonLink>
+
+      {/* The one place the 988/911 crisis line shows (Suzi, Dec 20 2026). Results also show it if her answers call for it. */}
+      {focus.key === "nervous" && <HelpNow />}
     </article>
   );
 }

@@ -1,6 +1,7 @@
 /**
  * Calm "you're in the right place" screens shown between quiz questions (after every 2).
- * Teach her what no one taught her: a headline and one short line (Suzi, Dec 20 2026). Plain education, no diagnosis, no promises.
+ * Teach her what no one taught her (Suzi, Dec 20 2026). Plain education, no diagnosis, no promises.
+ * Jen's rules: warm full sentences (no choppy fragments), real moments over symptom lists, "we" = Menowave.
  * DRAFT wording: needs the Menowave clinical review before launch.
  */
 export type Breather = { eyebrow: string; title: string; body: string; cta: string; tone: "sea" | "mist" | "blush" };
@@ -9,23 +10,25 @@ export const BREATHERS: Breather[] = [
   {
     eyebrow: "Take a breath",
     title: "Not sure what's happening to your body? You're in the right place.",
-    body: "You're not imagining it. And you're not alone.",
+    // Jen, change request #1 (Dec 20 2026).
+    body: "Maybe you're doing everything that used to work and your body just isn't responding, or you've caught yourself looking at old photos and missing the woman in them.",
     cta: "That's me",
     tone: "sea",
   },
   {
-    eyebrow: "You're not crazy",
-    title: "Night sweats. Brain fog. Rage out of nowhere.",
-    body: "Not the wrong blankets. Hormones. Now you know.",
+    // Jen, change request #3 (Dec 20 2026). "Crazy" can feel dismissive.
+    eyebrow: "You're not imagining this",
+    title: "Up at 3 a.m. soaked in sweat, then snapping at the people you love by lunch?",
+    body: "It's not the blankets or a bad week. It's your hormones, and once you understand what's happening, you can actually do something about it.",
     cta: "Tell me more",
     tone: "mist",
   },
   {
     eyebrow: "What no one told you",
     title: "Menopause is just one day.",
-    // Suzi's favorite (Dec 20 2026): keep this message intact.
-    body: "It's the day you've gone 12 months without a period. The years before are perimenopause, the years after are postmenopause. That can be 30+ years of your life. You deserve support for every one of them.",
-    cta: "Mind blown. Next",
+    // Suzi's favorite (Dec 20 2026): keep the headline. Paragraph + button from Jen, change request #4.
+    body: "Technically, menopause is the day you reach 12 months without a period. The years leading up to it are perimenopause, and everything after is postmenopause, so this season of life can stretch across 30 years or more. That's far too long to just grit your teeth and push through on your own, which is exactly why we built this.",
+    cta: "I had no idea, keep going",
     tone: "blush",
   },
   {

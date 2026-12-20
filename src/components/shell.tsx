@@ -64,8 +64,8 @@ function Footer() {
   return (
     <footer className="mx-auto w-full max-w-xl px-5 pb-8 text-[0.85rem] text-muted">
       <p>
-        Menopause Momentum is education and support, not medical care or a diagnosis.{" "}
-        <Link href="/help" className="text-berry underline">Need help now?</Link>
+        {/* Crisis line lives on the Calm guide (Suzi, Dec 20 2026), not on every screen. */}
+        Menopause Momentum is education and support, not medical care or a diagnosis.
       </p>
     </footer>
   );

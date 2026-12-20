@@ -11,7 +11,7 @@ import type { Viewer } from "@/server/viewer";
 export const BETA = {
   code: "msg-4990d583",
   days: 14,
-  cap: 15,
+  cap: 20,
   note: "beta-invite",
   cookie: "mm_beta",
 } as const;
