@@ -26,12 +26,12 @@ export default function SaveOnboarding() {
         if (!r.ok) return setError(r.error);
         clearDraft();
         if (handoff) discardParkedQuiz(handoff).catch(() => {});
-        return router.replace(d.focus ? "/onboarding/profile" : "/results");
+        return router.replace(d.focus ? "/today" : "/results");
       }
       if (handoff) {
         const r = await claimQuiz(handoff, tz);
         if (!r.ok) return setError(r.error);
-        return router.replace(r.focus ? "/onboarding/profile" : "/results");
+        return router.replace(r.focus ? "/today" : "/results");
       }
       router.replace("/results");
     })();

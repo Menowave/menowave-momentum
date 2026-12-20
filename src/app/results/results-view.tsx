@@ -19,7 +19,7 @@ function concernSentence(labels: string[]) {
   return `You mentioned ${pick.join(" and ")}${labels.length > 2 ? ", and more" : ""}.`;
 }
 
-export function ResultsView({ signedIn, serverRanked, hasProfileName, firstName }: { signedIn: boolean; serverRanked: FocusKey[]; hasProfileName: boolean; firstName: string | null }) {
+export function ResultsView({ signedIn, serverRanked, firstName }: { signedIn: boolean; serverRanked: FocusKey[]; firstName: string | null }) {
   const router = useRouter();
   const [draft, setDraft] = useState<Draft | null>(null);
   const [choice, setChoice] = useState<FocusKey | null>(null);
@@ -40,7 +40,7 @@ export function ResultsView({ signedIn, serverRanked, hasProfileName, firstName 
   if (!fromDraft && serverRanked.length === 0) {
     return (
       <div className="py-10 text-center">
-        <h1 className="text-[1.6rem]">Let&apos;s find your focus first</h1>
+        <h1 className="text-[1.6rem]">Let&apos;s find your Take Back Target first</h1>
         <p className="mt-2 text-muted">Your results appear here after the quiz.</p>
         <Link href="/quiz" className="mt-6 inline-flex min-h-12 items-center rounded-full bg-berry px-6 font-semibold text-white">Start the quiz</Link>
       </div>
@@ -78,7 +78,7 @@ export function ResultsView({ signedIn, serverRanked, hasProfileName, firstName 
       const r = await saveAssessment({ responses: fromDraft ? draft.responses : null, focus: choice, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone, firstName: draft.name ?? null });
       if (!r.ok) return setError(r.error);
       clearDraft();
-      router.push(hasProfileName ? "/focus?new=1" : "/onboarding/profile");
+      router.push("/today");
     });
   };
 
@@ -135,7 +135,7 @@ export function ResultsView({ signedIn, serverRanked, hasProfileName, firstName 
 
       <div className="flex flex-col gap-2">
         <Button onClick={submit} disabled={pending}>
-          {pending ? "Saving…" : signedIn ? "Make this my focus" : "Save my results"}
+          {pending ? "Saving…" : signedIn ? "This is my Take Back Target" : "Save my results"}
         </Button>
         {!signedIn && <Hint>Next, enter your email so your results are saved. No card needed.</Hint>}
         <p className="text-[0.85rem] text-muted">These results reflect what you shared. They aren&apos;t a diagnosis or a measure of severity.</p>

@@ -10,9 +10,12 @@ import { phaseState, PHASE_LENGTH_DAYS } from "@/lib/domain/phase";
 import { localHour } from "@/lib/domain/dates";
 import { frequencyText } from "@/lib/domain/cadence";
 import { freqOf } from "@/server/momentum";
-import { ButtonLink, Card, Hint, Lock } from "@/components/ui";
-import { SkinnyWave } from "@/components/brand";
-import { ActionCircle, RestDayButton } from "./checkin";
+import { ButtonLink, Card, Lock } from "@/components/ui";
+import { ActionCircle } from "./checkin";
+import { DoneButton, RestDayLink } from "./next-step";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { ensureStarterActions } from "@/server/starter";
 
 export const metadata: Metadata = { title: "Today" };
 
@@ -20,9 +23,9 @@ function greeting(hour: number) {
   return hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
 }
 
-export default async function Today({ searchParams }: PageProps<"/today">) {
+export default async function Today() {
   const v = await requireOnboarded();
-  const { setup } = await searchParams;
+  if (await ensureStarterActions(v)) redirect("/today"); // first visit for this target: Actions are set up for her
   const m = await loadMomentum(v);
   const focus = FOCUSES[v.cycle.focus];
   const lead = expertBySlug(focus.lead)!;
@@ -30,9 +33,15 @@ export default async function Today({ searchParams }: PageProps<"/today">) {
   const phase = phaseState(v.cycle.startedOn, v.today, m.lastCheckin);
   const active = m.items.filter((a) => a.status === "active");
   const paused = m.items.filter((a) => a.status === "paused");
-  const hasPersonal = m.items.some((a) => a.kind === "personal");
-  const hasExpert = m.items.some((a) => a.kind === "expert" && !a.locked);
-  const fixOpened = v.unlockedFixes.includes(v.cycle.focus) || plus;
+  const jar = await cookies();
+  const fixSeen = jar.get(`mm_fix_seen_${focus.key}`)?.value === "1";
+  const doable = active.filter((a) => !a.locked);
+  const due = doable.filter((a) => !a.progress.doneToday && !(a.frequency_type === "weekly" && a.progress.weeklyGoalMet));
+  const restedToday = m.todayKind === "rest";
+  const next = !fixSeen ? "fix" : due.length && !restedToday ? "action" : "done";
+  const steps = (fixSeen ? 0 : 1) + doable.length;
+  const stepNo = next === "fix" ? 1 : (fixSeen ? 0 : 1) + (doable.length - due.length) + 1;
+  const action = due[0];
 
   return (
     <div className="flex flex-col gap-5">
@@ -45,126 +54,97 @@ export default async function Today({ searchParams }: PageProps<"/today">) {
           <FocusIcon focus={focus.key} size={32} />
           <span>{focus.title} · Day {phase.displayDay} of {PHASE_LENGTH_DAYS}</span>
         </p>
-        <SkinnyWave className="mt-2 h-3 w-28 text-teal" />
       </header>
-
-      {setup && <p role="status" className="rounded-2xl bg-sea p-4 font-medium">Your Actions are saved. Tap the circle when you&apos;re done.</p>}
-
-      {phase.inactive && (
-        <Card tone="mist">
-          <h2 className="text-[1.15rem]">Welcome back. We&apos;re glad you&apos;re here.</h2>
-          <p className="mt-1">Pick up where you left off, or choose a focus that fits your life right now.</p>
-          <div className="mt-3 flex flex-wrap gap-3">
-            <Link href="/focus" className="min-h-12 py-3 font-semibold text-berry underline">Review my focus</Link>
-          </div>
-        </Card>
-      )}
 
       {phase.reachedSixty && (
         <Card tone="sea">
-          <h2 className="text-[1.15rem]">It&apos;s been {phase.day} days since you started {focus.shortLabel}.</h2>
-          <p className="mt-1">That&apos;s worth celebrating. Life changes fast. Want to see what needs your attention now?</p>
-          <Link href="/focus" className="mt-2 inline-block min-h-12 py-3 font-semibold text-berry underline">See my options</Link>
+          <p className="font-semibold">{phase.day} days of showing up for yourself. 🎉</p>
+          <Link href="/focus/change" className="mt-1 inline-block min-h-12 py-3 font-semibold text-berry underline">Choose my next Take Back Target</Link>
         </Card>
       )}
 
-      <section aria-labelledby="streak-h" className="flex items-center justify-between rounded-3xl bg-mist p-5">
-        <div>
-          <h2 id="streak-h" className="text-[1rem] font-medium text-muted">Showing up streak</h2>
-          <p className="font-display text-[2rem] font-semibold leading-none">
-            {m.streak.current} <span className="text-[1rem] font-medium">{m.streak.current === 1 ? "day" : "days"}</span>
+      <section aria-labelledby="next-h" className="rounded-[1.75rem] bg-gradient-to-b from-sea to-white p-6 shadow-[0_10px_30px_-18px_rgba(43,38,54,0.4)]">
+        {next !== "done" && (
+          <p className="text-[0.8rem] font-semibold uppercase tracking-[0.12em] text-berry">
+            Your next step{steps > 1 ? ` · ${Math.min(stepNo, steps)} of ${steps} today` : ""}
           </p>
-          {plus && m.streak.freezesBanked > 0 && <p className="mt-1 text-[0.85rem] text-muted">1 streak freeze saved for a busy day</p>}
-          {plus && m.streak.frozenDays.length > 0 && <p className="mt-1 text-[0.85rem] text-muted">A freeze covered a missed day. No shame, just momentum.</p>}
-        </div>
-        <p className="max-w-[10rem] text-right text-[0.85rem] text-muted">
-          {m.streak.checkedInToday ? "You showed up today." : "One check-in a day counts. Rest days too."}
-        </p>
+        )}
+        {next === "fix" && (
+          <>
+            <h2 id="next-h" className="mt-2 text-[1.45rem] leading-snug">{fixVerb(focus.fix)} your Expert Fix: {focus.fix.title}</h2>
+            <p className="mt-2 text-muted">This is where taking it back starts. It only takes a few minutes.</p>
+            <ButtonLink href={`/fix/${focus.key}`} className="mt-5 w-full">{fixVerb(focus.fix)} it now</ButtonLink>
+          </>
+        )}
+        {next === "action" && action && (
+          <>
+            <h2 id="next-h" className="mt-2 text-[1.45rem] leading-snug">
+              {action.label}
+              {action.target_value ? ` · ${Number(action.target_value).toLocaleString()} ${action.target_unit ?? ""}` : ""}
+            </h2>
+            {action.howTo && <p className="mt-2 text-muted">{action.howTo}</p>}
+            <p className="mt-2 text-[0.95rem] text-muted">When you&apos;ve done it, tap the button.</p>
+            <div className="mt-5"><DoneButton actionId={action.id} label={action.label} /></div>
+            {!m.streak.checkedInToday && <div className="mt-1"><RestDayLink /></div>}
+          </>
+        )}
+        {next === "done" && (
+          <>
+            <p aria-hidden className="text-[2rem]">🎉</p>
+            <h2 id="next-h" className="mt-1 text-[1.45rem]">You&apos;re done for today.</h2>
+            <p className="mt-2 text-muted">You showed up for yourself. Come back tomorrow and do it again.</p>
+            {plus && <Link href="/journal" className="mt-3 inline-flex min-h-12 items-center font-semibold text-berry underline">Want to jot down how you feel? (optional)</Link>}
+          </>
+        )}
       </section>
 
-      <section aria-labelledby="actions-h" className="flex flex-col gap-3">
-        <div>
-          <h2 id="actions-h" className="text-[1.3rem]">My Momentum</h2>
-          {!m.familiar && active.length > 0 && <Hint>Tap the circle when you&apos;re done. Tap it again to undo.</Hint>}
-        </div>
+      <p className="text-center text-[0.95rem] text-muted">
+        {m.streak.current > 0 ? `🔥 ${m.streak.current} ${m.streak.current === 1 ? "day" : "days"} of showing up` : "🔥 Your streak starts today"}
+        {plus && m.streak.freezesBanked > 0 ? " · 1 freeze saved" : ""}
+      </p>
 
-        {!hasPersonal && (
-          <Card tone="blush">
-            <h3 className="text-[1.1rem]">Make it yours</h3>
-            <p className="mt-1">Type one small thing you&apos;d love to do for yourself.</p>
-            <ButtonLink href="/momentum/setup" className="mt-3">Set up my Action</ButtonLink>
-          </Card>
-        )}
-
-        {active.map((a) => (
-          <div key={a.id} className={`flex items-center gap-4 rounded-3xl border p-4 ${a.locked ? "border-dashed border-line bg-mist/50" : "border-line"}`}>
-            {a.locked ? (
-              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-2 border-line text-muted"><Lock /></span>
-            ) : (
-              <ActionCircle id={a.id} label={a.label} done={a.progress.doneToday} />
-            )}
-            <div className="min-w-0 flex-1">
-              <p className="text-[0.8rem] font-semibold uppercase tracking-wide text-muted">{a.kind === "personal" ? "My personal Action" : `From ${shortName(lead)}`}</p>
-              <p className="font-medium">
-                {a.label}
-                {a.target_value ? ` · ${Number(a.target_value).toLocaleString()} ${a.target_unit ?? ""}` : ""}
-              </p>
-              <p className="text-[0.9rem] text-muted">
-                {frequencyText(freqOf(a))} · {a.progress.label}
-                {a.progress.weeklyGoalMet && a.frequency_type === "weekly" ? " · goal met" : ""}
-              </p>
+      <details className="group rounded-[1.5rem] border border-line/70 bg-white p-4">
+        <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between font-semibold">
+          See all my Actions
+          <span aria-hidden className="text-muted transition-transform group-open:rotate-180">⌄</span>
+        </summary>
+        <div className="mt-3 flex flex-col gap-3">
+          {active.map((a) => (
+            <div key={a.id} className={`flex items-center gap-4 rounded-3xl border p-4 ${a.locked ? "border-dashed border-line bg-mist/50" : "border-line"}`}>
               {a.locked ? (
-                <Link href="/upgrade" className="text-[0.9rem] font-semibold text-berry underline">Part of Plus. Your history is saved.</Link>
+                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-2 border-line text-muted"><Lock /></span>
               ) : (
-                <Link href={`/actions/${a.id}`} className="inline-flex min-h-10 items-center text-[0.9rem] font-semibold text-berry underline">
-                  {m.familiar ? "Edit" : "Edit this Action"}
-                </Link>
+                <ActionCircle id={a.id} label={a.label} done={a.progress.doneToday} />
               )}
+              <div className="min-w-0 flex-1">
+                <p className="font-medium">{a.label}</p>
+                <p className="text-[0.9rem] text-muted">{frequencyText(freqOf(a))} · {a.progress.label}</p>
+                {a.locked ? (
+                  <Link href="/upgrade" className="text-[0.9rem] font-semibold text-berry underline">Part of Plus. Your history is saved.</Link>
+                ) : (
+                  <Link href={`/actions/${a.id}`} className="inline-flex min-h-10 items-center text-[0.9rem] font-semibold text-berry underline">Change this Action</Link>
+                )}
+              </div>
             </div>
-          </div>
-        ))}
-
-        {paused.length > 0 && (
-          <p className="text-[0.9rem] text-muted">
-            Paused: {paused.map((p, i) => (
-              <span key={p.id}>
-                {i > 0 && ", "}
-                <Link href={`/actions/${p.id}`} className="text-berry underline">{p.label}</Link>
-              </span>
-            ))}
-          </p>
-        )}
-
-        {!m.streak.checkedInToday && active.length > 0 && <RestDayButton />}
-
-        {plus && !hasExpert && (
-          <Card tone="sea">
-            <p>Add {shortName(lead)}&apos;s 2 suggested Actions for {focus.shortLabel}.</p>
-            <ButtonLink href="/momentum/setup" variant="secondary" className="mt-3">Add expert Actions</ButtonLink>
-          </Card>
-        )}
-
-        {!plus && (
-          <Card tone="mist">
-            <p className="flex items-center gap-2 font-semibold"><Lock /> 2 expert Actions from {lead.name}</p>
-            <ul className="mt-2 list-disc pl-6 text-muted">
-              {focus.actions.map((t) => <li key={t.key}>{t.label}</li>)}
-            </ul>
-            <Link href="/upgrade?from=actions" className="mt-2 inline-block min-h-12 py-3 font-semibold text-berry underline">See what Plus adds</Link>
-          </Card>
-        )}
-      </section>
-
-      <section aria-labelledby="fix-h">
-        <Card tone="sea">
-          <h2 id="fix-h" className="text-[0.9rem] font-semibold uppercase tracking-wide text-muted">Your Expert Fix</h2>
-          <p className="mt-1 font-display text-[1.2rem] font-semibold">{focus.fix.title}</p>
-          <p className="text-muted">with {lead.name}</p>
-          <ButtonLink href={`/fix/${focus.key}`} variant={fixOpened ? "secondary" : "primary"} className="mt-3">
-            {fixVerb(focus.fix)} my Expert Fix
-          </ButtonLink>
-        </Card>
-      </section>
+          ))}
+          {paused.length > 0 && (
+            <p className="text-[0.9rem] text-muted">
+              Paused: {paused.map((p, i) => (
+                <span key={p.id}>
+                  {i > 0 && ", "}
+                  <Link href={`/actions/${p.id}`} className="text-berry underline">{p.label}</Link>
+                </span>
+              ))}
+            </p>
+          )}
+          <Link href={`/fix/${focus.key}`} className="min-h-10 py-2 font-medium text-berry underline">{fixVerb(focus.fix)} my Expert Fix again</Link>
+          {!plus && (
+            <Link href="/upgrade?from=actions" className="min-h-10 py-2 font-medium text-berry underline">
+              Get {shortName(lead)}&apos;s full plan with Plus
+            </Link>
+          )}
+        </div>
+      </details>
     </div>
   );
 }

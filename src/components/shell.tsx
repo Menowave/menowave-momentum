@@ -48,7 +48,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 backdrop-blur pb-[env(safe-area-inset-bottom)]">
         <ul className="mx-auto grid max-w-xl grid-cols-4">
           <li><NavLink href="/today" label="Today" icon="today" /></li>
-          <li><NavLink href="/focus" label="My Focus" icon="focus" /></li>
+          <li><NavLink href="/focus" label="My Target" icon="focus" /></li>
           <li><NavLink href="/journal" label="Journal" icon="journal" /></li>
           <li><NavLink href="/account" label="Account" icon="account" /></li>
         </ul>

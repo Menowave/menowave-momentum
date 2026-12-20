@@ -38,7 +38,7 @@ export default async function Welcome({ searchParams }: PageProps<"/">) {
           </p>
         </div>
         <ButtonLink href={viewer ? "/today" : "/quiz"} className="w-full sm:w-auto sm:px-10">
-          {viewer ? "Go to My Momentum" : "Find My Focus"}
+          {viewer ? "Go to my next step" : "I'm ready to feel like me again"}
         </ButtonLink>
         <p className="-mt-2 text-[0.9rem] text-muted">2 minutes · Free · No card needed</p>
       </section>
@@ -59,7 +59,7 @@ export default async function Welcome({ searchParams }: PageProps<"/">) {
         <h2 id="how-heading" className="text-center text-[1.3rem]">As easy as 1, 2, 3</h2>
         <ol className="mt-5 grid gap-3">
           {[
-            ["🎯", "One focus", "The one thing you want back first. Not everything at once."],
+            ["🎯", "One Take Back Target", "The one thing you want back first. Not everything at once."],
             ["🗓️", "Two months", "60 days to feel the difference small steps make."],
             ["✅", "Three simple Actions", "A few minutes a day. Tap the circle and you're done."],
           ].map(([n, t, d]) => (
@@ -93,7 +93,7 @@ export default async function Welcome({ searchParams }: PageProps<"/">) {
 
       <div className="mt-8 flex flex-col items-center gap-3">
         <ButtonLink href={viewer ? "/today" : "/quiz"} className="w-full sm:w-auto sm:px-10">
-          {viewer ? "Go to My Momentum" : "Find My Focus"}
+          {viewer ? "Go to my next step" : "I'm ready to feel like me again"}
         </ButtonLink>
         <p className="text-[0.85rem] text-muted">The quiz is educational, not a diagnosis.</p>
       </div>

@@ -25,7 +25,7 @@ export default async function Upgrade({ searchParams }: PageProps<"/upgrade">) {
   return (
     <div className="flex flex-col gap-5">
       <PageTitle eyebrow="Menopause Momentum Plus" title={focus ? `${focus.outcomeCta}, with the full plan.` : "Get the full plan."}>
-        Do less. Achieve more. One focus, two months, three simple Actions.
+        Do less. Achieve more. One target, two months, three simple Actions.
       </PageTitle>
       {canceled && <p role="status" className="rounded-2xl bg-sea p-3">No problem. You weren&apos;t charged.</p>}
       {error === "not-configured" && <StagingFlag>Stripe test mode isn&apos;t connected yet, so checkout is turned off.</StagingFlag>}
@@ -37,7 +37,7 @@ export default async function Upgrade({ searchParams }: PageProps<"/upgrade">) {
             focus ? `2 Actions designed by ${focus.lead === "suzi-barrett" ? "Suzi" : "your lead expert"}, editable to fit your life` : "2 expert-designed Actions, editable to fit your life",
             "Your private journal for symptoms, mood, energy and sleep",
             "Streak freezes and milestones",
-            "Change your focus or retake the quiz any time",
+            "Change your Take Back Target or retake the quiz any time",
           ].map((t) => (
             <li key={t} className="flex gap-2">
               <span aria-hidden className="text-berry">✓</span> {t}

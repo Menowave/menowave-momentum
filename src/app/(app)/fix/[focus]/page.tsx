@@ -7,6 +7,7 @@ import { FOCUSES, isFocusKey } from "@/content/focuses";
 import { expertBySlug, displayName } from "@/content/experts";
 import { ButtonLink, Card, Lock, StagingFlag } from "@/components/ui";
 import { ExpertAvatar } from "@/components/brand";
+import { MarkFixSeen } from "./seen";
 
 export const metadata: Metadata = { title: "Expert Fix" };
 
@@ -27,7 +28,7 @@ export default async function FixViewer({ params }: PageProps<"/fix/[focus]">) {
           <p className="mt-2">
             {access.reason === "free-used"
               ? "Your free account includes one Expert Fix, and you've already opened yours. Plus unlocks all the Fixes matched to your results."
-              : "This Fix isn't one of your matched results yet. Retake the quiz or change your focus to see it."}
+              : "This Fix isn't one of your matched results yet. Retake the quiz or change your Take Back Target to see it."}
           </p>
           <ButtonLink href="/upgrade?from=fix" className="mt-4">See Plus</ButtonLink>
         </Card>
@@ -38,6 +39,7 @@ export default async function FixViewer({ params }: PageProps<"/fix/[focus]">) {
 
   return (
     <article className="flex flex-col gap-5">
+      <MarkFixSeen focus={focus.key} />
       <header>
         <p className="text-[0.85rem] font-semibold uppercase tracking-wide text-berry">Expert Fix · {focus.title}</p>
         <h1 className="mt-1 text-[1.7rem]">{focus.fix.title}</h1>
@@ -84,8 +86,7 @@ export default async function FixViewer({ params }: PageProps<"/fix/[focus]">) {
         <StagingFlag>Captions aren&apos;t confirmed for this video yet.</StagingFlag>
       )}
 
-      <ButtonLink href="/momentum/setup">Make it yours</ButtonLink>
-      <Link href="/today" className="min-h-12 py-3 text-center font-medium text-berry underline">Back to Today</Link>
+      <ButtonLink href="/today">I&apos;m done. What&apos;s next?</ButtonLink>
     </article>
   );
 }

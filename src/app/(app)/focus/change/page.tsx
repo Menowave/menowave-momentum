@@ -5,7 +5,7 @@ import { hasPlusFeatures } from "@/lib/domain/entitlements";
 import { chooseFocus } from "@/server/actions/onboarding";
 import { Button, Hint, PageTitle } from "@/components/ui";
 
-export const metadata: Metadata = { title: "Change my focus" };
+export const metadata: Metadata = { title: "Change my Take Back Target" };
 
 export default async function ChangeFocus({ searchParams }: PageProps<"/focus/change">) {
   const v = await requireOnboarded();
@@ -33,7 +33,7 @@ export default async function ChangeFocus({ searchParams }: PageProps<"/focus/ch
           </label>
         ))}
       </div>
-      <Button type="submit">Yes, switch my focus</Button>
+      <Button type="submit">Yes, switch my target</Button>
     </form>
   );
 }

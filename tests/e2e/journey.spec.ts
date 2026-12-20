@@ -31,7 +31,7 @@ test("free member: quiz → results → sign up → Fix → Action → check-in;
 
   await page.goto("/");
   await shot(page, "01-welcome");
-  await page.getByRole("link", { name: "Find My Focus" }).first().click();
+  await page.getByRole("link", { name: "I'm ready to feel like me again" }).first().click();
   await page.getByLabel("First name").fill("Dana");
   await page.getByRole("button", { name: "Start my quiz" }).click();
 
@@ -70,28 +70,24 @@ test("free member: quiz → results → sign up → Fix → Action → check-in;
   await page.getByLabel("6-digit code").fill(await latestCode(email));
   await page.getByRole("button", { name: "Continue" }).click();
 
-  await expect(page.getByRole("heading", { name: "Your results are saved." })).toBeVisible();
-  await page.getByLabel("What should we call you?").fill("Dana");
-  await page.getByRole("button", { name: "Continue" }).click();
-
-  await expect(page.getByRole("heading", { name: "Take Back Your Rest" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "You're in good hands" })).toBeVisible();
-  await shot(page, "04-focus-team");
-  await page.getByRole("link", { name: "Read my Expert Fix" }).click();
+  // No choices after she picks her target: straight to one next step.
+  await expect(page.getByRole("heading", { name: /Good (morning|afternoon|evening), Dana\./ })).toBeVisible();
+  await expect(page.getByText(/Your next step · 1 of 2 today/)).toBeVisible();
+  await shot(page, "04-today-start");
+  await page.getByRole("link", { name: "Read it now" }).click();
   await expect(page.getByRole("heading", { name: "Perimenopause Sleep Guide" })).toBeVisible();
   await shot(page, "05-fix");
-  await page.getByRole("link", { name: "Make it yours" }).click();
+  await page.getByRole("link", { name: "I'm done. What's next?" }).click();
 
-  await page.locator('input[name="personal_label"]').fill("Walk outside for 10 minutes");
-  await shot(page, "06-setup-free");
-  await page.getByRole("button", { name: "Save my Actions" }).click();
-  await expect(page.getByRole("heading", { name: /Good (morning|afternoon|evening), Dana\./ })).toBeVisible();
-  await page.getByRole("button", { name: /Mark done today: Walk outside/ }).click();
-  await expect(page.getByText("Your first check-in. You showed up for yourself.")).toBeVisible();
-  await shot(page, "07-today-checked-in");
-  await page.getByRole("button", { name: "Close" }).click();
+  // Her Action was set up for her (the lead expert's first suggestion).
+  await expect(page.getByRole("heading", { name: /Log my sleep within 30 minutes of waking/ })).toBeVisible();
+  await shot(page, "06-today-action");
+  await page.getByRole("button", { name: /I did it/ }).click();
+  await expect(page.getByText("Your first check-in. You showed up for yourself. 🎉")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "You're done for today." })).toBeVisible();
+  await shot(page, "07-today-done");
   await page.reload();
-  await expect(page.getByText("1 day", { exact: true })).toBeVisible();
+  await expect(page.getByText(/1 day of showing up/)).toBeVisible();
 
   // Free can't open a second Fix
   await page.goto("/fix/fitness");
@@ -108,12 +104,9 @@ test("free member: quiz → results → sign up → Fix → Action → check-in;
   const uid = users.users.find((u) => u.email === email)!.id;
   await admin.from("memberships").insert({ user_id: uid, tier: "plus", source: "comp", status: "active" });
 
-  await page.goto("/momentum/setup");
-  await expect(page.getByRole("heading", { name: /Suggested by Dr. Funke/ })).toBeVisible();
-  await expect(page.locator('input[name="personal_label"]')).toHaveValue("Walk outside for 10 minutes"); // personal Action unchanged
-  await shot(page, "10-setup-plus");
-  await page.getByRole("button", { name: "Save my Actions" }).click();
-  await expect(page.getByRole("button", { name: /Mark done today: Log my sleep/ })).toBeVisible();
+  // Plus: the expert's other Action appears as her next step, no setup screen.
+  await page.goto("/today");
+  await expect(page.getByRole("heading", { name: /60-second calming practice at bedtime/ })).toBeVisible();
   await shot(page, "11-today-plus");
 
   await page.goto("/journal");
@@ -177,10 +170,8 @@ test("email link opened in a different browser (like Gmail's in-app browser) kee
   const other = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const p2 = await other.newPage();
   await p2.goto(await latestLink(email));
-  await expect(p2.getByRole("heading", { name: "Your results are saved." })).toBeVisible();
-  await p2.getByLabel("What should we call you?").fill("Robin");
-  await p2.getByRole("button", { name: "Continue" }).click();
-  await expect(p2.getByRole("heading", { name: "Take Back Your Strength" })).toBeVisible();
+  await expect(p2.getByText(/Take Back Your Strength · Day 1 of 60/)).toBeVisible();
+  await expect(p2.getByText(/Your next step/)).toBeVisible();
 
   // The parked copy is gone once claimed.
   const { count } = await admin.from("quiz_handoffs").select("id", { count: "exact", head: true });

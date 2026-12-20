@@ -75,7 +75,7 @@ async function startFocus(focus: string, assessmentId: string | null): Promise<S
 
   // Free: can change her first choice until she has opened her free Fix. Plus: any time.
   if (viewer.cycle && !hasPlusFeatures(viewer.tier) && viewer.unlockedFixes.length > 0) {
-    return { ok: false, error: "Changing your focus is part of Plus." };
+    return { ok: false, error: "Changing your Take Back Target is part of Plus." };
   }
   if (viewer.cycle) {
     await sb.from("focus_cycles").update({ ended_at: new Date().toISOString() }).eq("id", viewer.cycle.id);
@@ -93,7 +93,7 @@ async function startFocus(focus: string, assessmentId: string | null): Promise<S
     assessment_id: assessmentId,
     started_on: localDate(new Date(), viewer.timezone),
   });
-  if (error) return { ok: false, error: "We couldn't save your focus. Please try again." };
+  if (error) return { ok: false, error: "We couldn't save your Take Back Target. Please try again." };
   return { ok: true };
 }
 
@@ -107,7 +107,7 @@ export async function chooseFocus(formData: FormData) {
   const r = await startFocus(focus, null);
   if (!r.ok) redirect(`/focus/change?error=${encodeURIComponent(r.error)}`);
   revalidatePath("/", "layout");
-  redirect("/focus?new=1");
+  redirect("/today");
 }
 
 export async function saveProfileBasics(formData: FormData) {
@@ -126,7 +126,7 @@ export async function saveProfileBasics(formData: FormData) {
     })
     .eq("id", viewer.userId);
   revalidatePath("/", "layout");
-  redirect(viewer.cycle ? "/focus?new=1" : "/results");
+  redirect(viewer.cycle ? "/today" : "/results");
 }
 
 const HANDOFF_TTL_MS = 2 * 60 * 60 * 1000;
