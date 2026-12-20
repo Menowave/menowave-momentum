@@ -31,7 +31,7 @@ test("free member: quiz → results → sign up → Fix → Action → check-in;
 
   await page.goto("/");
   await shot(page, "01-welcome");
-  await page.getByRole("link", { name: "Find My Focus" }).click();
+  await page.getByRole("link", { name: "Find My Focus" }).first().click();
   await page.getByLabel("First name").fill("Dana");
   await page.getByRole("button", { name: "Start my quiz" }).click();
 

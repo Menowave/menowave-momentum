@@ -55,8 +55,8 @@ export default async function Upgrade({ searchParams }: PageProps<"/upgrade">) {
       </Card>
 
       <Card tone="mist">
-        <h2 className="text-[1.15rem]">Want a real expert in your corner?</h2>
-        <p className="mt-1">Get answers and live support from the Menowave team in The Club by Menowave. Plus is included with your membership.</p>
+        <h2 className="text-[1.15rem]">Want to feel supported every step of the way?</h2>
+        <p className="mt-1">Live calls, real answers and women who get it, in The Club by Menowave. Plus is included with your membership.</p>
         <Link href="/account/access" className="mt-1 inline-block min-h-12 py-3 font-semibold text-berry underline">Already a member? Activate access</Link>
         <StagingFlag>Club checkout link goes here once the approved Skool checkout URL is confirmed.</StagingFlag>
       </Card>

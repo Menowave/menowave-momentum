@@ -18,7 +18,7 @@ export default async function Experts({ searchParams }: PageProps<"/experts">) {
   const list = EXPERTS.filter((e) => !query || [e.name, e.role, e.credentials ?? "", ...focusesFor(e.slug)].join(" ").toLowerCase().includes(query));
   return (
     <PublicShell signedIn={!!v}>
-      <PageTitle title="Meet the Menowave experts">The next wave of women&apos;s care is here.</PageTitle>
+      <PageTitle title="The women behind your plan">Every step in your plan comes from one of them.</PageTitle>
       <form role="search" className="mb-5 flex gap-2">
         <label className="sr-only" htmlFor="q">Search experts</label>
         <input id="q" name="q" defaultValue={query} placeholder="Search by name or topic, e.g. sleep" className="min-h-12 flex-1 rounded-2xl border-2 border-line px-4" />

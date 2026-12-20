@@ -25,7 +25,7 @@ export default async function MyFocus({ searchParams }: PageProps<"/focus">) {
     <div className="flex flex-col gap-5">
       <FocusIcon focus={focus.key} size={56} />
       <PageTitle eyebrow="Your Take Back Focus" title={focus.title}>
-        {isNew ? "Great choice. Here's your team and your first step." : `Day ${phase.displayDay} of ${PHASE_LENGTH_DAYS}.`}
+        {isNew ? "Great choice. Your first step is right below." : `Day ${phase.displayDay} of ${PHASE_LENGTH_DAYS}.`}
       </PageTitle>
 
       <Card tone="sea">

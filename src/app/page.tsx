@@ -1,57 +1,70 @@
 import Link from "next/link";
 import { PublicShell } from "@/components/shell";
 import { ButtonLink } from "@/components/ui";
-import { TeamMosaic } from "@/components/brand";
+import { ExpertAvatar, WaveMark } from "@/components/brand";
 import { EXPERTS } from "@/content/experts";
 import { getViewer } from "@/server/viewer";
+
+/** Her after-state, in her words. Desires, never promises (no outcome claims). */
+const WANTS: [string, string][] = [
+  ["😴", "Sleep through the night and wake up ready"],
+  ["💪", "Feel strong and capable in your body"],
+  ["🌿", "Feel calm, clear and in control"],
+  ["⚡", "Have energy for the people and things you love"],
+];
+
+const HEADLINE = "Feel like yourself again.";
 
 export default async function Welcome({ searchParams }: PageProps<"/">) {
   const viewer = await getViewer();
   const { deleted } = await searchParams;
+  const faces = EXPERTS.filter((e) => e.slug !== "stephanie-rimka").slice(0, 6);
   return (
     <PublicShell signedIn={!!viewer}>
       {deleted && (
         <p role="status" className="mb-4 rounded-2xl bg-sea p-4">Your account and data have been deleted.</p>
       )}
-      <section className="relative -mx-5 flex flex-col items-center gap-7 overflow-hidden px-5 pb-10 pt-6 text-center">
-        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(120%_70%_at_50%_0%,var(--color-sea)_0%,#ffffff_60%),radial-gradient(60%_40%_at_100%_100%,var(--color-blush)_0%,transparent_70%)]" />
-        <TeamMosaic />
+
+      <section className="relative -mx-5 flex flex-col items-center gap-6 overflow-hidden px-5 pb-10 pt-8 text-center">
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(90%_60%_at_15%_0%,var(--color-sea)_0%,transparent_70%),radial-gradient(80%_55%_at_95%_10%,var(--color-blush)_0%,transparent_70%),linear-gradient(to_bottom,transparent_70%,#ffffff_100%)]" />
+        <span className="rounded-full bg-white/80 p-4 shadow-[0_12px_32px_-16px_rgba(43,38,54,0.4)]">
+          <WaveMark size={56} />
+        </span>
         <div>
-          <h1 className="text-[2rem] leading-[1.12] sm:text-[2.3rem]">Midlife is your Take Back Season.</h1>
+          <p className="text-[0.8rem] font-semibold uppercase tracking-[0.14em] text-berry">Midlife is your Take Back Season</p>
+          <h1 className="mt-3 text-[2.2rem] leading-[1.08] sm:text-[2.5rem]">{HEADLINE}</h1>
           <p className="mx-auto mt-4 max-w-md text-[1.1rem]">
-            Find what matters most to you right now. Get your personalized results and your first Expert Fix free.
+            More energy. Better sleep. A body that feels like yours. Choose the one thing you want back most, and we&apos;ll help you take it back, one small step at a time.
           </p>
-          <p className="mt-3 font-medium text-berry">You&apos;re not crazy. You don&apos;t have to figure menopause out alone.</p>
         </div>
         <ButtonLink href={viewer ? "/today" : "/quiz"} className="w-full sm:w-auto sm:px-10">
           {viewer ? "Go to My Momentum" : "Find My Focus"}
         </ButtonLink>
-        <p className="-mt-2 text-[0.9rem] text-muted">
-          About 2 minutes. No card needed. This quiz is educational, not a diagnosis.
-        </p>
+        <p className="-mt-2 text-[0.9rem] text-muted">2 minutes · Free · No card needed</p>
       </section>
 
-      <section aria-labelledby="team-heading" className="mt-2 rounded-[1.75rem] bg-mist px-5 py-6 text-center">
-        <p aria-hidden className="text-[1.6rem]">🌊</p>
-        <h2 id="team-heading" className="mt-1 text-[1.25rem]">You&apos;re not doing this alone</h2>
-        <p className="mt-2 text-[0.98rem] text-muted">
-          {EXPERTS.length} Menowave experts: dietitians, nurse practitioners, a sleep physician, trainers, counselors and coaches, matched to what you want to take back.
-        </p>
-        <Link href="/experts" className="mt-3 inline-flex min-h-12 items-center font-medium text-berry underline underline-offset-4">
-          Meet all {EXPERTS.length} experts
-        </Link>
+      <section aria-labelledby="want-heading">
+        <h2 id="want-heading" className="text-center text-[1.3rem]">What do you want to take back?</h2>
+        <ul className="mt-5 grid gap-3">
+          {WANTS.map(([icon, text]) => (
+            <li key={text} className="flex items-center gap-4 rounded-[1.5rem] border border-line/70 bg-white p-4 text-left shadow-[0_6px_24px_-18px_rgba(43,38,54,0.35)]">
+              <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-sea text-[1.3rem]">{icon}</span>
+              <span className="font-medium">{text}</span>
+            </li>
+          ))}
+        </ul>
       </section>
 
-      <section aria-labelledby="how-heading" className="mt-8">
-        <h2 id="how-heading" className="text-center text-[1.25rem]">As easy as 1, 2, 3</h2>
+      <section aria-labelledby="how-heading" className="mt-10">
+        <h2 id="how-heading" className="text-center text-[1.3rem]">As easy as 1, 2, 3</h2>
         <ol className="mt-5 grid gap-3">
           {[
-            ["🎯", "1 · One focus", "Pick the one thing you want to take back first."],
-            ["🗓️", "2 · Two months", "Give it 60 days. Small steps, done often, add up."],
-            ["✅", "3 · Three simple Actions", "Tap the circle when you're done. That's it."],
+            ["🎯", "One focus", "The one thing you want back first. Not everything at once."],
+            ["🗓️", "Two months", "60 days to feel the difference small steps make."],
+            ["✅", "Three simple Actions", "A few minutes a day. Tap the circle and you're done."],
           ].map(([n, t, d]) => (
-            <li key={n} className="flex items-start gap-4 rounded-[1.5rem] border border-line/70 bg-white p-4 text-left">
-              <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-sea text-[1.3rem]">{n}</span>
+            <li key={t} className="flex items-start gap-4 rounded-[1.5rem] bg-mist p-4 text-left">
+              <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white text-[1.3rem]">{n}</span>
               <span>
                 <span className="block font-display font-semibold">{t}</span>
                 <span className="block text-[0.95rem] text-muted">{d}</span>
@@ -60,6 +73,30 @@ export default async function Welcome({ searchParams }: PageProps<"/">) {
           ))}
         </ol>
       </section>
+
+      <section aria-labelledby="proof-heading" className="mt-10 text-center">
+        <div aria-hidden className="flex justify-center -space-x-3">
+          {faces.map((e) => (
+            <span key={e.slug} className="rounded-full ring-4 ring-white">
+              <ExpertAvatar expert={e} size={48} />
+            </span>
+          ))}
+        </div>
+        <h2 id="proof-heading" className="mt-4 text-[1.2rem]">Every step is designed by women who get it</h2>
+        <p className="mx-auto mt-2 max-w-md text-[0.98rem] text-muted">
+          Your plan comes from {EXPERTS.length} Menowave menopause experts, so the small things you do each day are the ones that count.
+        </p>
+        <Link href="/experts" className="mt-2 inline-flex min-h-12 items-center font-medium text-berry underline underline-offset-4">
+          Meet the women behind your plan
+        </Link>
+      </section>
+
+      <div className="mt-8 flex flex-col items-center gap-3">
+        <ButtonLink href={viewer ? "/today" : "/quiz"} className="w-full sm:w-auto sm:px-10">
+          {viewer ? "Go to My Momentum" : "Find My Focus"}
+        </ButtonLink>
+        <p className="text-[0.85rem] text-muted">The quiz is educational, not a diagnosis.</p>
+      </div>
     </PublicShell>
   );
 }
