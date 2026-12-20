@@ -47,6 +47,27 @@ export const POOLS = {
 
 export type PoolKey = keyof typeof POOLS;
 
+/**
+ * Plain, warm celebrations (Suzi, Dec 20 2026): most days she sees one of these. The joke lines in
+ * POOLS only show about once every few days, so they stay a treat.
+ */
+export const SIMPLE: Record<PoolKey, readonly string[]> = {
+  doneForToday: [
+    "Huzzah! Done for today. 🎉",
+    "Done for today! Nice work.",
+    "Celebrate! You did it today. 🎉",
+    "That's a wrap for today. Well done.",
+    "All done for today. We're proud of you. 💜",
+    "Nice work today! See you tomorrow.",
+  ],
+  actionDone: ["Nice work! ✓", "Huzzah! ✓", "Done! 🎉", "Good job! ✓", "Celebrate! 🎉", "Way to go! ✓", "Yes! That's one done. ✓"],
+  backAfterGap: ["Welcome back! Let's pick up right where you left off.", "So good to see you again. Let's go!", "Welcome back! We saved your seat."],
+  restDay: ["Rest day logged. Enjoy it. 💜", "Rest is part of the plan. Enjoy it.", "Rest day! See you tomorrow."],
+};
+
+/** A joke shows roughly one day in three (Suzi: "maybe the jokes just once every few days"). */
+export const JOKE_EVERY_DAYS = 3;
+
 /** Fixed lines for streak milestones (each one only happens once). */
 export const MILESTONES: Record<number, string> = {
   1: "First one done! Your future self just did a happy dance. Carefully. Mind the knees. 🎉",
@@ -67,15 +88,21 @@ const dayNumber = (localDate: string) => Math.floor(Date.parse(`${localDate}T00:
  * Server-side pick for once-a-day moments: steps through the pool one line per day, so tomorrow is
  * never the same line as today. `salt` offsets pools so they don't all move in lockstep.
  */
+export function isJokeDay(localDate: string, salt = 0): boolean {
+  return (((dayNumber(localDate) + salt) % JOKE_EVERY_DAYS) + JOKE_EVERY_DAYS) % JOKE_EVERY_DAYS === 0;
+}
+
 export function lineForDay(pool: PoolKey, localDate: string, salt = 0): string {
-  const lines = POOLS[pool];
-  const i = (((dayNumber(localDate) + salt) % lines.length) + lines.length) % lines.length;
-  return lines[i];
+  const joke = isJokeDay(localDate, salt);
+  const lines = joke ? POOLS[pool] : SIMPLE[pool];
+  // Joke days advance through the joke pool one step per joke day, so jokes don't skip around.
+  const n = joke ? Math.floor((dayNumber(localDate) + salt) / JOKE_EVERY_DAYS) : dayNumber(localDate) + salt;
+  return lines[((n % lines.length) + lines.length) % lines.length];
 }
 
 /** Client-side pick for repeated moments: random, but never the line she saw last time. */
-export function nextLine(pool: PoolKey, lastIndex: number | null, rand = Math.random): { line: string; index: number } {
-  const lines = POOLS[pool];
+export function nextLine(pool: PoolKey, lastIndex: number | null, rand = Math.random, joke = false): { line: string; index: number } {
+  const lines = joke ? POOLS[pool] : SIMPLE[pool];
   let i = Math.floor(rand() * lines.length);
   if (lines.length > 1 && i === lastIndex) i = (i + 1) % lines.length;
   return { line: lines[i], index: i };

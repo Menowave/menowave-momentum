@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { POOLS } from "../../src/content/voice";
+import { POOLS, SIMPLE } from "../../src/content/voice";
 import { BREATHERS } from "../../src/content/validation";
 import { createClient } from "@supabase/supabase-js";
 import { readFileSync, mkdirSync } from "node:fs";
@@ -118,7 +118,7 @@ test("free member: quiz → results → sign up → Momentum Guide → Action �
   await shot(page, "06-today-action");
   await page.getByRole("button", { name: /I did it/ }).click();
   await expect(page.getByText("First one done! Your future self just did a happy dance. Carefully. Mind the knees. 🎉")).toBeVisible();
-  await expect(page.locator("#next-h")).toHaveText(new RegExp(POOLS.doneForToday.map(escapeRe).join("|")));
+  await expect(page.locator("#next-h")).toHaveText(new RegExp([...POOLS.doneForToday, ...SIMPLE.doneForToday].map(escapeRe).join("|")));
   await shot(page, "07-today-done");
   await page.reload();
   await expect(page.getByText(/1 day of showing up/)).toBeVisible();
