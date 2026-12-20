@@ -37,9 +37,9 @@ test("free member: quiz → results → sign up → Momentum Guide → Action �
   const email = `tester-${Date.now()}@example.test`;
 
   await page.goto("/");
-  // First visit: the "Mmm. So good." moment plays once, then gets out of her way.
-  await expect(page.getByText("So good.")).toBeVisible();
-  await shot(page, "00-mmm");
+  // First visit: the name flows into the logo once, then gets out of her way.
+  await expect(page.locator("#mm-intro")).toBeVisible();
+  await shot(page, "00-intro");
   await expect(page.locator("#mm-intro")).toHaveCount(0, { timeout: 5000 });
   await shot(page, "01-welcome");
   await page.getByRole("link", { name: "I'm ready to feel like me again" }).first().click();
@@ -51,6 +51,7 @@ test("free member: quiz → results → sign up → Momentum Guide → Action �
   await page.getByRole("button", { name: "Start my quiz" }).click();
   await expect(page.getByRole("heading", { name: "Dana, where are you in your midlife journey?" })).toBeVisible();
   await shot(page, "01b-stage");
+  await expect(page.getByRole("button", { name: /My periods are regular/ })).toBeVisible();
   await page.getByRole("button", { name: /Honestly\? No idea\./ }).click();
 
   // Q1 fitness: tap two
@@ -63,7 +64,7 @@ test("free member: quiz → results → sign up → Momentum Guide → Action �
   await page.getByLabel("Prefer not to answer").check();
   await page.getByRole("button", { name: "Next" }).click();
   // Calm validation screen every 2 questions
-  await expect(page.getByRole("heading", { name: "If you're not sure what's happening to your body, you're in the right place." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Not sure what's happening to your body? You're in the right place." })).toBeVisible();
   await shot(page, "02b-breather");
   await keepGoing(page);
   // Q3 sleep: four of six

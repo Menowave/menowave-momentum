@@ -1,6 +1,6 @@
 /**
  * Calm "you're in the right place" screens shown between quiz questions (after every 2).
- * Teach her what no one taught her, in a few words. Plain education, no diagnosis, no promises.
+ * Teach her what no one taught her: a headline and one short line (Suzi, Dec 20 2026). Plain education, no diagnosis, no promises.
  * DRAFT wording: needs the Menowave clinical review before launch.
  */
 export type Breather = { eyebrow: string; title: string; body: string; tone: "sea" | "mist" | "blush" };
@@ -8,26 +8,27 @@ export type Breather = { eyebrow: string; title: string; body: string; tone: "se
 export const BREATHERS: Breather[] = [
   {
     eyebrow: "Take a breath",
-    title: "If you're not sure what's happening to your body, you're in the right place.",
-    body: "Perimenopause is the years before your periods stop. It often starts in your 40s, sometimes sooner, and can last several years. Most women are never told. If any of this sounds familiar, you're not imagining it.",
+    title: "Not sure what's happening to your body? You're in the right place.",
+    body: "You're not imagining it. And you're not alone.",
     tone: "sea",
   },
   {
     eyebrow: "You're not crazy",
-    title: "Night sweats. Brain fog. Rage out of nowhere. Achy joints.",
-    body: "Dozens of everyday symptoms can be linked to shifting hormones. Wrong blankets? Probably not. You're not falling apart. Your body is changing, and that can be understood.",
+    title: "Night sweats. Brain fog. Rage out of nowhere.",
+    body: "Not the wrong blankets. Hormones. Now you know.",
     tone: "mist",
   },
   {
     eyebrow: "What no one told you",
     title: "Menopause is just one day.",
-    body: "It's the day you've gone 12 months without a period. The years before are perimenopause, and the years after are postmenopause. All together, that can be 30+ years of your life. You deserve support for every one of them.",
+    // Suzi's favorite (Dec 20 2026): keep this message intact.
+    body: "It's the day you've gone 12 months without a period. The years before are perimenopause, the years after are postmenopause. That can be 30+ years of your life. You deserve support for every one of them.",
     tone: "blush",
   },
   {
     eyebrow: "Almost there",
     title: "No more pushing through.",
-    body: "This is your Take Back Season. Take back your energy, your sleep, your body, your brain, your time, your life. One small Action at a time.",
+    body: "This is your Take Back Season.",
     tone: "sea",
   },
 ];

@@ -9,6 +9,8 @@ export const metadata: Metadata = {
   title: { default: "Menopause Momentum by Menowave", template: "%s · Menopause Momentum" },
   description: "Midlife is your Take Back Season. Find what matters most to you right now.",
   robots: { index: false, follow: false }, // staging/beta
+  applicationName: "Menopause Momentum",
+  appleWebApp: { capable: true, title: "Momentum", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#ffffff" };

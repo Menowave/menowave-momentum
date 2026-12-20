@@ -1,6 +1,7 @@
 /** "Where are you in your midlife journey?" (Suzi, Dec 20 2026). Health-related: stored only on her assessment. */
 export const STAGES = [
-  { key: "peri", emoji: "🌊", label: "I still get periods, but things are changing" },
+  { key: "regular", emoji: "📅", label: "My periods are regular" },
+  { key: "peri", emoji: "🌊", label: "My periods are changing or irregular" },
   { key: "post", emoji: "🌅", label: "No period for 12 months or more" },
   { key: "other", emoji: "🩺", label: "My periods stopped for another reason (like surgery or an IUD)" },
   { key: "not_sure", emoji: "🤷‍♀️", label: "Honestly? No idea." },
