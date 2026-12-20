@@ -59,7 +59,7 @@ export const EXPERTS: Expert[] = [
     role: "Mindset & habits coach",
     bio: "Heather Moreno works with women who are exhausted by the mental noise around weight and food and ready to feel like themselves again. She helps them build the mindset and habits to age strong and live confidently in their bodies.",
     links: [],
-    photo: null,
+    photo: "/experts/suzi-barrett.webp",
   },
   {
     slug: "funke-afolabi-brown",
@@ -68,7 +68,7 @@ export const EXPERTS: Expert[] = [
     role: "Sleep physician · Founder, Restful Sleep MD",
     bio: "Dr. Funke Afolabi-Brown is a triple board-certified sleep physician and the founder of Restful Sleep MD. She trained in sleep medicine at the University of Pennsylvania and helps people make sleep a priority.",
     links: [{ label: "restfulsleepmd.com", url: "https://restfulsleepmd.com" }],
-    photo: null,
+    photo: "/experts/funke-afolabi-brown.webp",
   },
   {
     slug: "lara-heimann",
@@ -95,17 +95,8 @@ export const EXPERTS: Expert[] = [
     role: "Nurse practitioner · Remedy Hormone, Health and Wellness",
     bio: "Tracy Collum is an adult-gerontology nurse practitioner with 9 years of experience in preventive wellness. She is certified in hormone replacement therapy and owns Remedy Hormone, Health and Wellness.",
     links: [],
-    photo: null,
+    photo: "/experts/lara-heimann.webp",
     reviewNote: "Bio doc has no website or Instagram yet.",
-  },
-  {
-    slug: "stephanie-rimka",
-    name: "Dr. Stephanie Rimka",
-    credentials: "DC, BCN",
-    role: "Nervous system recovery & neurofeedback",
-    bio: "Dr. Stephanie Rimka has 30 years of clinical experience in neurofeedback, functional medicine and nervous system recovery.",
-    links: [{ label: "drrimka.com", url: "https://drrimka.com" }],
-    photo: null,
   },
   {
     slug: "mia-scott",
@@ -124,7 +115,7 @@ export const EXPERTS: Expert[] = [
     role: "Breathwork & metabolic wellness coach",
     bio: "Adrianne Rickson is a transformational and metabolic wellness coach, personal trainer, Reiki Master and breathwork practitioner. She helps women 35+ calm their nervous systems, strengthen their bodies and feel like themselves again.",
     links: [{ label: "YouTube", url: "https://www.youtube.com/@inandoutfitclub3417" }],
-    photo: null,
+    photo: "/experts/mia-scott.webp",
     reviewNote: "Bio doc uses 'your body isn't broken'; brand voice avoids 'broken', so it's left out here.",
   },
   {
@@ -144,6 +135,15 @@ export const EXPERTS: Expert[] = [
     bio: "Marisa Jacobson is a board-certified health and wellness coach and Menopause Coaching Specialist with 14 years of experience in nutrition. She helps busy women put themselves back on the list and get their energy back.",
     links: [{ label: "empowerhwcoach.com", url: "https://empowerhwcoach.com" }],
     photo: "/experts/marisa-jacobson.webp",
+  },
+  {
+    slug: "stephanie-rimka",
+    name: "Dr. Stephanie Rimka",
+    credentials: "DC, BCN",
+    role: "Nervous system recovery & neurofeedback",
+    bio: "Dr. Stephanie Rimka has 30 years of clinical experience in neurofeedback, functional medicine and nervous system recovery.",
+    links: [{ label: "drrimka.com", url: "https://drrimka.com" }],
+    photo: "/experts/stephanie-rimka.webp",
   },
 ];
 
