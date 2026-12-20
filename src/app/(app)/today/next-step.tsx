@@ -3,10 +3,9 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toggleActionDone, restDayCheckin, type CheckinResult } from "@/server/actions/momentum";
 
-function milestoneText(r: CheckinResult | null) {
-  if (!r?.milestone) return null;
-  return r.milestone === 1 ? "Your first check-in. You showed up for yourself. 🎉" : `${r.milestone} days of showing up. That's momentum. 🎉`;
-}
+import { milestoneCheer } from "@/content/voice";
+
+const milestoneText = (r: CheckinResult | null) => milestoneCheer(r?.milestone);
 
 /** The one big button: "I did it". Also offers the quiet rest-day option. */
 export function DoneButton({ actionId, label }: { actionId: string; label: string }) {

@@ -1,11 +1,11 @@
 "use client";
 import { useOptimistic, useState, useTransition } from "react";
+import { milestoneCheer } from "@/content/voice";
 import { toggleActionDone, restDayCheckin, type CheckinResult } from "@/server/actions/momentum";
 
 function Celebrate({ result, onClose }: { result: CheckinResult; onClose: () => void }) {
   if (!result.milestone) return null;
-  const text =
-    result.milestone === 1 ? "Your first check-in. You showed up for yourself." : `${result.milestone} days of showing up. That's momentum.`;
+  const text = milestoneCheer(result.milestone);
   return (
     <div role="status" className="fixed inset-x-4 bottom-24 z-50 mx-auto max-w-md rounded-3xl bg-plum p-5 text-white shadow-xl">
       <p className="font-display text-[1.2rem] font-semibold">{text}</p>

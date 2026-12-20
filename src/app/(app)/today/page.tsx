@@ -17,6 +17,8 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { ensureStarterActions } from "@/server/starter";
 import { createFirstAction } from "@/server/actions/momentum";
+import { VOICE, BACK_AFTER_DAYS } from "@/content/voice";
+import { daysBetween } from "@/lib/domain/dates";
 
 export const metadata: Metadata = { title: "Today" };
 
@@ -44,6 +46,7 @@ export default async function Today() {
   const steps = (fixSeen ? 0 : 1) + (needsOwn ? 1 : 0) + doable.length;
   const stepNo = next === "fix" ? 1 : next === "write" ? (fixSeen ? 1 : 2) : (fixSeen ? 0 : 1) + (doable.length - due.length) + 1;
   const action = due[0];
+  const back = !!m.lastCheckin && !m.streak.checkedInToday && daysBetween(m.lastCheckin, v.today) >= BACK_AFTER_DAYS;
 
   return (
     <div className="flex flex-col gap-5">
@@ -56,6 +59,7 @@ export default async function Today() {
           <FocusIcon focus={focus.key} size={32} />
           <span>{focus.title} · Day {phase.displayDay} of {PHASE_LENGTH_DAYS}</span>
         </p>
+        {back && <p className="mt-3 rounded-2xl bg-blush p-3 font-medium">{VOICE.backAfterGap}</p>}
       </header>
 
       {phase.reachedSixty && (
@@ -92,7 +96,7 @@ export default async function Today() {
               <input type="hidden" name="frequency_type" value="daily" />
               <label htmlFor="own-label" className="font-medium">{plus ? "My own Action" : "My first Action"}</label>
               <input id="own-label" name="label" required maxLength={120} placeholder={`e.g. ${focus.exampleAction}`} className="min-h-12 rounded-2xl border-2 border-line bg-white px-4 focus:border-berry" />
-              <p className="text-[0.9rem] text-muted">Small is perfect. You can change it any time.</p>
+              <p className="text-[0.9rem] text-muted">Small is perfect. Habits you pick yourself tend to stick best.</p>
               <button type="submit" className="mt-3 min-h-14 w-full rounded-full bg-berry px-6 font-semibold text-white shadow-[0_10px_24px_-12px_rgba(140,45,85,0.7)]">
                 {plus ? "Add my Action" : "Start my first Action"}
               </button>
@@ -120,8 +124,8 @@ export default async function Today() {
         {next === "done" && (
           <>
             <p aria-hidden className="text-[2rem]">🎉</p>
-            <h2 id="next-h" className="mt-1 text-[1.45rem]">Huzzah! Make like a baby and head out.</h2>
-            <p className="mt-2 text-muted">You showed up for yourself. Come back tomorrow and do it again.</p>
+            <h2 id="next-h" className="mt-1 text-[1.45rem]">{VOICE.doneForToday}</h2>
+            <p className="mt-2 text-muted">{restedToday ? VOICE.restDay : "You showed up for yourself. Come back tomorrow and do it again."}</p>
             {plus && <Link href="/journal" className="mt-3 inline-flex min-h-12 items-center font-semibold text-berry underline">Want to jot down how you feel? (optional)</Link>}
           </>
         )}

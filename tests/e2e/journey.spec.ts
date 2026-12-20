@@ -101,7 +101,7 @@ test("free member: quiz → results → sign up → Fix → Action → check-in;
   await expect(page.getByRole("heading", { name: "Lights out by 10:30" })).toBeVisible();
   await shot(page, "06-today-action");
   await page.getByRole("button", { name: /I did it/ }).click();
-  await expect(page.getByText("Your first check-in. You showed up for yourself. 🎉")).toBeVisible();
+  await expect(page.getByText("First one done! Your future self just did a happy dance. Carefully. Mind the knees. 🎉")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Huzzah! Make like a baby and head out." })).toBeVisible();
   await shot(page, "07-today-done");
   await page.reload();

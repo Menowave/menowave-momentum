@@ -23,6 +23,9 @@ export default async function MyFocus() {
       <PageTitle eyebrow="Your Take Back Target" title={focus.title}>
         {`Day ${phase.displayDay} of ${PHASE_LENGTH_DAYS}. ${focus.outcomeCta}.`}
       </PageTitle>
+      <p className="rounded-2xl bg-sea p-4 text-[0.95rem]">
+        🧠 Why 60 days? Research shows new habits take about 2 months to stick. So that&apos;s how long you get with each Take Back Target.
+      </p>
 
       <ButtonLink href="/today" className="w-full">Go to my next step</ButtonLink>
 
