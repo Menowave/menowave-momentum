@@ -65,3 +65,29 @@ export function FounderPhotos() {
     </figure>
   );
 }
+
+/** All the Menowave women together: rows of portraits, gently offset like a group photo. */
+export function TeamMosaic({ experts = EXPERTS, size = 64 }: { experts?: Expert[]; size?: number }) {
+  const rows: Expert[][] = [];
+  const pattern = [5, 4, 5];
+  let i = 0;
+  for (const n of pattern) {
+    if (i >= experts.length) break;
+    rows.push(experts.slice(i, i + n));
+    i += n;
+  }
+  if (i < experts.length) rows.push(experts.slice(i));
+  return (
+    <div aria-hidden className="flex flex-col items-center" style={{ gap: size * -0.12 }}>
+      {rows.map((row, r) => (
+        <div key={r} className="flex justify-center" style={{ marginTop: r ? -size * 0.14 : 0 }}>
+          {row.map((e) => (
+            <span key={e.slug} className="-mx-1 rounded-full bg-white p-[3px] shadow-[0_6px_16px_-8px_rgba(43,38,54,0.45)]">
+              <ExpertAvatar expert={e} size={size} />
+            </span>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}

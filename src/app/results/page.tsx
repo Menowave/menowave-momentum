@@ -9,7 +9,7 @@ export default async function ResultsPage() {
   const v = await getViewer();
   return (
     <PublicShell signedIn={!!v}>
-      <ResultsView signedIn={!!v} serverRanked={v?.rankedFocuses ?? []} hasProfileName={!!v?.firstName} />
+      <ResultsView signedIn={!!v} serverRanked={v?.rankedFocuses ?? []} hasProfileName={!!v?.firstName} firstName={v?.firstName ?? null} />
     </PublicShell>
   );
 }

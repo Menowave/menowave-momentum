@@ -3,6 +3,7 @@ import Link from "next/link";
 import { requireOnboarded } from "@/server/viewer";
 import { loadMomentum } from "@/server/momentum";
 import { FOCUSES, fixVerb } from "@/content/focuses";
+import { FocusIcon } from "@/components/icons";
 import { expertBySlug, shortName } from "@/content/experts";
 import { hasPlusFeatures } from "@/lib/domain/entitlements";
 import { phaseState, PHASE_LENGTH_DAYS } from "@/lib/domain/phase";
@@ -40,8 +41,9 @@ export default async function Today({ searchParams }: PageProps<"/today">) {
           {greeting(localHour(new Date(), v.timezone))}
           {v.firstName ? `, ${v.firstName}` : ""}.
         </h1>
-        <p className="mt-1 text-muted">
-          {focus.title} · Day {phase.displayDay} of {PHASE_LENGTH_DAYS}
+        <p className="mt-2 flex items-center gap-2 text-muted">
+          <FocusIcon focus={focus.key} size={32} />
+          <span>{focus.title} · Day {phase.displayDay} of {PHASE_LENGTH_DAYS}</span>
         </p>
         <SkinnyWave className="mt-2 h-3 w-28 text-teal" />
       </header>

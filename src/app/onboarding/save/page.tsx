@@ -22,7 +22,7 @@ export default function SaveOnboarding() {
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
     (async () => {
       if (d.finished) {
-        const r = await saveAssessment({ responses: d.responses, focus: d.focus, timezone: tz });
+        const r = await saveAssessment({ responses: d.responses, focus: d.focus, timezone: tz, firstName: d.name ?? null });
         if (!r.ok) return setError(r.error);
         clearDraft();
         if (handoff) discardParkedQuiz(handoff).catch(() => {});

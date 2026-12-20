@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireOnboarded } from "@/server/viewer";
 import { FOCUSES, fixVerb } from "@/content/focuses";
+import { FocusIcon } from "@/components/icons";
 import { hasPlusFeatures } from "@/lib/domain/entitlements";
 import { phaseState, PHASE_LENGTH_DAYS } from "@/lib/domain/phase";
 import { ButtonLink, Card, Hint, PageTitle } from "@/components/ui";
@@ -22,6 +23,7 @@ export default async function MyFocus({ searchParams }: PageProps<"/focus">) {
 
   return (
     <div className="flex flex-col gap-5">
+      <FocusIcon focus={focus.key} size={56} />
       <PageTitle eyebrow="Your Take Back Focus" title={focus.title}>
         {isNew ? "Great choice. Here's your team and your first step." : `Day ${phase.displayDay} of ${PHASE_LENGTH_DAYS}.`}
       </PageTitle>

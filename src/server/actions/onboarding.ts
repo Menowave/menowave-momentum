@@ -17,7 +17,7 @@ export type SaveResult = { ok: true } | { ok: false; error: string };
  * Saves a finished quiz and (optionally) her chosen focus. Ranking is recomputed here from the
  * sanitized answers; the browser's ranking is never trusted.
  */
-export async function saveAssessment(input: { responses: unknown; focus: string | null; timezone: string }): Promise<SaveResult> {
+export async function saveAssessment(input: { responses: unknown; focus: string | null; timezone: string; firstName?: string | null }): Promise<SaveResult> {
   const viewer = await requireViewer();
   const sb = await supabaseServer();
   const responses = sanitizeResponses(CURRENT_QUIZ, input.responses);
@@ -25,6 +25,10 @@ export async function saveAssessment(input: { responses: unknown; focus: string 
 
   if (isValidTimeZone(input.timezone)) {
     await sb.from("profiles").update({ timezone: input.timezone }).eq("id", viewer.userId);
+  }
+  const firstName = typeof input.firstName === "string" ? input.firstName.trim().slice(0, 40) : "";
+  if (firstName && !viewer.firstName) {
+    await sb.from("profiles").update({ first_name: firstName }).eq("id", viewer.userId);
   }
 
   // No new answers (she's choosing from results already saved): don't overwrite them with an empty quiz.

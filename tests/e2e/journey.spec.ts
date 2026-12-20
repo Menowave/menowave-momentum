@@ -32,6 +32,8 @@ test("free member: quiz → results → sign up → Fix → Action → check-in;
   await page.goto("/");
   await shot(page, "01-welcome");
   await page.getByRole("link", { name: "Find My Focus" }).click();
+  await page.getByLabel("First name").fill("Dana");
+  await page.getByRole("button", { name: "Start my quiz" }).click();
 
   // Q1 fitness: tap two
   await expect(page.getByRole("heading", { name: "How has your body been moving lately?" })).toBeVisible();
@@ -49,7 +51,7 @@ test("free member: quiz → results → sign up → Fix → Action → check-in;
   for (let i = 4; i <= 8; i++) await page.getByRole("button", { name: "Skip for now" }).click();
   await page.getByRole("button", { name: "See my results" }).click();
 
-  await expect(page.getByRole("heading", { name: "Here's where to start." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Dana, you're in the right place." })).toBeVisible();
   const cards = page.getByRole("radio");
   await expect(cards).toHaveCount(2); // sleep (67) then fitness (29); nothing invented
   await expect(page.getByText("You mentioned night sweats and waking during the night, and more.")).toBeVisible();
@@ -160,6 +162,7 @@ async function latestLink(email: string) {
 test("email link opened in a different browser (like Gmail's in-app browser) keeps her quiz and choice", async ({ page, browser }) => {
   const email = `link-${Date.now()}@example.test`;
   await page.goto("/quiz");
+  await page.getByRole("button", { name: "Skip and start" }).click();
   await page.getByLabel("Feeling weaker").check();
   await page.getByRole("button", { name: "Next" }).click();
   for (let i = 2; i <= 8; i++) await page.getByRole("button", { name: "Skip for now" }).click();

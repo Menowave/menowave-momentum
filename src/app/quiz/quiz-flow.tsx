@@ -5,6 +5,7 @@ import { CURRENT_QUIZ } from "@/content/quiz";
 import type { CategoryAnswer } from "@/lib/domain/scoring";
 import { loadDraft, saveDraft, type Draft } from "@/lib/draft";
 import { Button, Hint } from "@/components/ui";
+import { FocusIcon } from "@/components/icons";
 
 const EXCLUSIVE: { status: "none" | "not_applicable" | "prefer_not"; label: string }[] = [
   { status: "none", label: "None of these" },
@@ -30,6 +31,10 @@ export function QuizFlow({ showSample }: { showSample: boolean }) {
   }, [draft?.step]);
 
   if (!draft) return <p className="py-10 text-center text-muted">Loading your quiz…</p>;
+
+  if (draft.step === 0 && draft.name === undefined && !draft.finished) {
+    return <NameStep onDone={(name) => { const next = { ...draft, name }; setDraft(next); saveDraft(next); }} />;
+  }
 
   const category = CURRENT_QUIZ.categories[draft.step];
   const answer: CategoryAnswer = draft.responses[category.key] ?? { status: "not_answered" };
@@ -63,7 +68,7 @@ export function QuizFlow({ showSample }: { showSample: boolean }) {
       const n = [3, 1, 4, 2, 0, 3, 1, 2, 0][i];
       responses[c.key] = n ? { status: "answered", selected: c.items.slice(0, n).map((x) => x.id) } : { status: "none" };
     });
-    update({ step: total - 1, responses, focus: null, finished: true });
+    update({ ...draft, step: total - 1, responses, focus: null, finished: true });
     router.push("/results");
   };
 
@@ -85,7 +90,8 @@ export function QuizFlow({ showSample }: { showSample: boolean }) {
 
       <fieldset>
         <legend className="w-full">
-          <p className="text-[0.95rem] font-medium text-berry">In the past month, have you noticed…</p>
+          <FocusIcon focus={category.key} size={48} />
+          <p className="mt-3 text-[0.95rem] font-medium text-berry">In the past month, have you noticed…</p>
           <h1 ref={headingRef} tabIndex={-1} className="mt-1 text-[1.6rem] outline-none">
             {category.question}
           </h1>
@@ -145,5 +151,34 @@ export function QuizFlow({ showSample }: { showSample: boolean }) {
         </div>
       )}
     </div>
+  );
+}
+
+function NameStep({ onDone }: { onDone: (name: string | null) => void }) {
+  const [name, setName] = useState("");
+  return (
+    <form
+      className="flex flex-col gap-5 pt-6"
+      onSubmit={(e) => {
+        e.preventDefault();
+        onDone(name.trim().slice(0, 40) || null);
+      }}
+    >
+      <p aria-hidden className="text-[2rem]">👋</p>
+      <h1 className="text-[1.7rem]">First, what should we call you?</h1>
+      <p className="text-muted">Just your first name, so your results feel like yours. You can skip this.</p>
+      <label className="flex flex-col gap-1">
+        <span className="font-medium">First name</span>
+        <input
+          name="first_name"
+          autoComplete="given-name"
+          maxLength={40}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          className="min-h-12 rounded-2xl border-2 border-line px-4 text-[1rem] focus:border-berry"
+        />
+      </label>
+      <Button type="submit">{name.trim() ? "Start my quiz" : "Skip and start"}</Button>
+    </form>
   );
 }

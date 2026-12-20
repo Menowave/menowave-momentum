@@ -4,12 +4,13 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { CURRENT_QUIZ } from "@/content/quiz";
 import { FOCUSES, FOCUS_ORDER, type FocusKey } from "@/content/focuses";
-import { expertBySlug } from "@/content/experts";
+import { expertBySlug, type Expert } from "@/content/experts";
 import { needsSafetyResources, rankResponses, selectedLabels, type RankedResult } from "@/lib/domain/scoring";
 import { loadDraft, saveDraft, clearDraft, type Draft } from "@/lib/draft";
 import { parkQuiz, saveAssessment } from "@/server/actions/onboarding";
 import { Button, Hint } from "@/components/ui";
-import { ExpertAvatar } from "@/components/brand";
+import { ExpertAvatar, TeamMosaic } from "@/components/brand";
+import { FocusIcon } from "@/components/icons";
 import { HelpNow } from "@/components/help-now";
 
 function concernSentence(labels: string[]) {
@@ -18,7 +19,7 @@ function concernSentence(labels: string[]) {
   return `You mentioned ${pick.join(" and ")}${labels.length > 2 ? ", and more" : ""}.`;
 }
 
-export function ResultsView({ signedIn, serverRanked, hasProfileName }: { signedIn: boolean; serverRanked: FocusKey[]; hasProfileName: boolean }) {
+export function ResultsView({ signedIn, serverRanked, hasProfileName, firstName }: { signedIn: boolean; serverRanked: FocusKey[]; hasProfileName: boolean; firstName: string | null }) {
   const router = useRouter();
   const [draft, setDraft] = useState<Draft | null>(null);
   const [choice, setChoice] = useState<FocusKey | null>(null);
@@ -49,6 +50,16 @@ export function ResultsView({ signedIn, serverRanked, hasProfileName }: { signed
   const ranked: RankedResult[] = fromDraft ? rankResponses(CURRENT_QUIZ, draft.responses) : serverRanked.map((focus) => ({ focus, score: 0, selected: [] }));
   const options: FocusKey[] = ranked.length ? ranked.map((r) => r.focus) : FOCUS_ORDER;
   const safety = fromDraft && needsSafetyResources(draft.responses);
+  const name = firstName ?? draft.name ?? null;
+  // The experts behind her results: each result's lead, then their supporting team.
+  const team: Expert[] = [];
+  for (const key of options.slice(0, 3)) {
+    for (const slug of [FOCUSES[key].lead, ...FOCUSES[key].supporting]) {
+      const e = expertBySlug(slug);
+      if (e && slug !== "stephanie-rimka" && !team.includes(e)) team.push(e);
+    }
+  }
+  team.splice(5);
 
   const submit = () => {
     if (!choice) return setError("Choose the area that matters most to you right now.");
@@ -64,7 +75,7 @@ export function ResultsView({ signedIn, serverRanked, hasProfileName }: { signed
       return;
     }
     start(async () => {
-      const r = await saveAssessment({ responses: fromDraft ? draft.responses : null, focus: choice, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone });
+      const r = await saveAssessment({ responses: fromDraft ? draft.responses : null, focus: choice, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone, firstName: draft.name ?? null });
       if (!r.ok) return setError(r.error);
       clearDraft();
       router.push(hasProfileName ? "/focus?new=1" : "/onboarding/profile");
@@ -74,19 +85,16 @@ export function ResultsView({ signedIn, serverRanked, hasProfileName }: { signed
   return (
     <div className="flex flex-col gap-6 pt-2">
       {safety && <HelpNow compact />}
-      <header>
-        <p className="text-[0.9rem] font-semibold uppercase tracking-wide text-berry">Your results</p>
-        {ranked.length ? (
-          <>
-            <h1 className="mt-1 text-[1.7rem]">Here&apos;s where to start.</h1>
-            <p className="mt-2 text-[1.05rem]">You don&apos;t have to tackle everything at once.</p>
-          </>
-        ) : (
-          <>
-            <h1 className="mt-1 text-[1.7rem]">Choose where you&apos;d like to start.</h1>
-            <p className="mt-2 text-[1.05rem]">Your answers didn&apos;t point to one area, and that&apos;s OK. Pick what you&apos;d most like to take back.</p>
-          </>
-        )}
+      <header className="relative -mx-5 overflow-hidden px-5 pb-2 pt-4 text-center">
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(120%_80%_at_50%_0%,var(--color-sea)_0%,#ffffff_70%)]" />
+        <TeamMosaic experts={team} size={56} />
+        <p className="mt-5 text-[0.8rem] font-semibold uppercase tracking-[0.12em] text-berry">Your results</p>
+        <h1 className="mt-2 text-[1.8rem] leading-tight">{name ? `${name}, you're in the right place.` : "You're in the right place."}</h1>
+        <p className="mx-auto mt-3 max-w-md text-[1.05rem]">
+          {ranked.length
+            ? "What you're feeling is real, and you don't have to tackle everything at once. Here's where to start."
+            : "Your answers didn't point to one area, and that's OK. Pick what you'd most like to take back."}
+        </p>
       </header>
 
       <fieldset>
@@ -104,8 +112,11 @@ export function ResultsView({ signedIn, serverRanked, hasProfileName }: { signed
                 <div className="flex items-start gap-3">
                   <input type="radio" name="focus" value={key} checked={on} onChange={() => setChoice(key)} className="mt-1.5 h-6 w-6 shrink-0 accent-berry" />
                   <div>
-                    {ranked.length > 0 && <p className="text-[0.85rem] font-semibold text-muted">#{i + 1} for you</p>}
-                    <h2 className="text-[1.25rem]">{f.title}</h2>
+                    <div className="flex items-center gap-3">
+                      <FocusIcon focus={key} size={40} />
+                      {ranked.length > 0 && <p className="text-[0.85rem] font-semibold text-muted">#{i + 1} for you</p>}
+                    </div>
+                    <h2 className="mt-2 text-[1.25rem]">{f.title}</h2>
                     {sentence && <p className="mt-1">{sentence}</p>}
                     <p className="mt-1 text-muted">{f.outcomeCta}.</p>
                     <p className="mt-3 flex items-center gap-2 text-[0.9rem]">
