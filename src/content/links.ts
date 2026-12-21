@@ -11,4 +11,9 @@ export const SUPPORT_EMAIL = "info@menowave.org";
 export const LEGAL = {
   privacy: "https://menowave.org/privacy",
   terms: "https://menowave.org/terms",
+  // TODO(Suzi): swap in the Consumer Health Data Privacy Notice URL once it's live (points to the Privacy Policy until then).
+  healthNotice: "https://menowave.org/privacy",
 } as const;
+
+/** Bump this whenever the Health Data Notice changes, so we know which version she agreed to. */
+export const HEALTH_CONSENT_VERSION = "health-notice-2026-12-21";

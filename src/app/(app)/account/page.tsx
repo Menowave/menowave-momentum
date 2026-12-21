@@ -109,7 +109,8 @@ export default async function Account({ searchParams }: PageProps<"/account">) {
         <p className="mt-2">Questions? Email <a href={`mailto:${SUPPORT_EMAIL}`} className="font-medium text-berry underline">{SUPPORT_EMAIL}</a></p>
         <p className="mt-2 text-[0.95rem]">
           <a href={LEGAL.privacy} className="font-medium text-berry underline">Privacy Policy</a> ·{" "}
-          <a href={LEGAL.terms} className="font-medium text-berry underline">Terms</a>
+          <a href={LEGAL.terms} className="font-medium text-berry underline">Terms</a> ·{" "}
+          <a href={LEGAL.healthNotice} className="font-medium text-berry underline">Health Data Notice</a>
         </p>
       </Card>
 

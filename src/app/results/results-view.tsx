@@ -68,14 +68,14 @@ export function ResultsView({ signedIn, serverRanked, firstName }: { signedIn: b
       saveDraft({ ...draft, focus: choice });
       start(async () => {
         // Also park it on the server, so signing in from another browser keeps her answers.
-        const id = await parkQuiz({ responses: draft.responses, focus: choice, stage: draft.stage }).catch(() => null);
+        const id = await parkQuiz({ responses: draft.responses, focus: choice, stage: draft.stage, consent: draft.consent }).catch(() => null);
         const next = id ? `/onboarding/save?h=${id}` : "/onboarding/save";
         router.push(`/signin?next=${encodeURIComponent(next)}`);
       });
       return;
     }
     start(async () => {
-      const r = await saveAssessment({ responses: fromDraft ? draft.responses : null, focus: choice, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone, firstName: draft.name ?? null, stage: fromDraft ? draft.stage : undefined });
+      const r = await saveAssessment({ responses: fromDraft ? draft.responses : null, focus: choice, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone, firstName: draft.name ?? null, stage: fromDraft ? draft.stage : undefined, consent: fromDraft ? draft.consent : undefined });
       if (!r.ok) return setError(r.error);
       clearDraft();
       router.push("/today");

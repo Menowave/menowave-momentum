@@ -49,6 +49,8 @@ test("free member: quiz → results → sign up → Momentum Guide → Action �
   await expect(page.locator("#mm-intro")).toHaveCount(0);
   await page.getByRole("link", { name: "I'm ready to feel like me again" }).first().click();
   await page.getByLabel("First name").fill("Dana");
+  await expect(page.getByRole("button", { name: "Start my quiz" })).toBeDisabled(); // consent is required first
+  await page.getByRole("checkbox", { name: /Consumer Health Data Privacy Notice/ }).check();
   await page.getByRole("button", { name: "Start my quiz" }).click();
   await expect(page.getByRole("heading", { name: "Dana, where are you in your midlife journey?" })).toBeVisible();
   await shot(page, "01b-stage");
@@ -214,6 +216,7 @@ async function latestLink(email: string) {
 test("email link opened in a different browser (like Gmail's in-app browser) keeps her quiz and choice", async ({ page, browser }) => {
   const email = `link-${Date.now()}@example.test`;
   await page.goto("/quiz");
+  await page.getByRole("checkbox", { name: /Consumer Health Data Privacy Notice/ }).check();
   await page.getByRole("button", { name: "Skip and start" }).click();
   await page.getByRole("button", { name: "Skip this one" }).click();
   await page.getByLabel("Feeling weaker").check();
@@ -263,6 +266,7 @@ test("private beta: Free first, day-3 check-in, Plus through Jan 31 once, day 7,
   await expect(page.getByRole("heading", { name: "You're one of our first testers." })).toBeVisible();
   await shot(page, "16-beta-invite");
   await page.getByRole("link", { name: "I'm ready to feel like me again" }).click();
+  await page.getByRole("checkbox", { name: /Consumer Health Data Privacy Notice/ }).check();
   await page.getByRole("button", { name: "Skip and start" }).click();
   await page.getByRole("button", { name: "Skip this one" }).click();
   await page.getByLabel("Feeling weaker").check();
@@ -286,6 +290,8 @@ test("private beta: Free first, day-3 check-in, Plus through Jan 31 once, day 7,
   const uid = user.id;
   const { data: fresh } = await admin.auth.admin.getUserById(uid);
   expect(fresh.user!.app_metadata.beta_invite).toBeTruthy();
+  // Her health-data consent is on record with the notice version and time.
+  expect(fresh.user!.app_metadata.health_consent).toMatchObject({ version: "health-notice-2026-12-21" });
   const { count: none } = await admin.from("memberships").select("id", { count: "exact", head: true }).eq("user_id", uid);
   expect(none).toBe(0);
   const backdate = (days: number) =>

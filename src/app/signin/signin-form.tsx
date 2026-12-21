@@ -73,8 +73,9 @@ export function SignInForm({ next, linkError }: { next: string; linkError: boole
           {error && <p role="alert" className="rounded-xl bg-blush p-3 font-medium text-berry-dark">{error}</p>}
           <Button type="submit" disabled={busy}>{busy ? "Sending…" : "Send my code"}</Button>
           <p className="text-center text-[0.85rem] text-muted">
-            By continuing you agree to our <a href={LEGAL.terms} className="text-berry underline">Terms</a> and{" "}
-            <a href={LEGAL.privacy} className="text-berry underline">Privacy Policy</a>.
+            By continuing you agree to our <a href={LEGAL.terms} className="text-berry underline">Terms</a>,{" "}
+            <a href={LEGAL.privacy} className="text-berry underline">Privacy Policy</a> and{" "}
+            <a href={LEGAL.healthNotice} className="text-berry underline">Health Data Notice</a>.
           </p>
           <Hint>We&apos;ll only email you about your account unless you choose otherwise. Your quiz answers are never emailed.</Hint>
         </form>

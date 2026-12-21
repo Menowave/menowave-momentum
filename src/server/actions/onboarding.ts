@@ -11,6 +11,23 @@ import { rankResponses, sanitizeResponses } from "@/lib/domain/scoring";
 import { isValidTimeZone, localDate } from "@/lib/domain/dates";
 import { hasPlusFeatures } from "@/lib/domain/entitlements";
 import { env } from "@/lib/env";
+import { HEALTH_CONSENT_VERSION } from "@/content/links";
+
+type Consent = { at: string; version: string };
+const validConsent = (c: unknown): c is Consent =>
+  !!c && typeof c === "object" && (c as Consent).version === HEALTH_CONSENT_VERSION && !Number.isNaN(Date.parse((c as Consent).at));
+const CONSENT_ERROR = "Please agree to the Health Data Notice at the start of the quiz first.";
+
+/** Records which Health Data Notice she agreed to, and when (server-only app_metadata; she can't edit it). */
+async function recordConsent(userId: string, c: Consent) {
+  const admin = supabaseAdmin();
+  const { data } = await admin.auth.admin.getUserById(userId);
+  const meta = data.user?.app_metadata ?? {};
+  const prev = meta.health_consent as Consent | undefined;
+  if (prev?.version === c.version) return;
+  const { error } = await admin.auth.admin.updateUserById(userId, { app_metadata: { ...meta, health_consent: { at: c.at, version: c.version, recorded_at: new Date().toISOString() } } });
+  if (error) console.error("recordConsent", error.message);
+}
 
 export type SaveResult = { ok: true } | { ok: false; error: string };
 
@@ -18,7 +35,7 @@ export type SaveResult = { ok: true } | { ok: false; error: string };
  * Saves a finished quiz and (optionally) her chosen focus. Ranking is recomputed here from the
  * sanitized answers; the browser's ranking is never trusted.
  */
-export async function saveAssessment(input: { responses: unknown; focus: string | null; timezone: string; firstName?: string | null; stage?: unknown }): Promise<SaveResult> {
+export async function saveAssessment(input: { responses: unknown; focus: string | null; timezone: string; firstName?: string | null; stage?: unknown; consent?: unknown }): Promise<SaveResult> {
   const viewer = await requireViewer();
   const sb = await supabaseServer();
   const responses = sanitizeResponses(CURRENT_QUIZ, input.responses);
@@ -40,6 +57,10 @@ export async function saveAssessment(input: { responses: unknown; focus: string 
     if (r.ok) revalidatePath("/", "layout");
     return r;
   }
+
+  // Health answers are only stored with her recorded consent.
+  if (!validConsent(input.consent)) return { ok: false, error: CONSENT_ERROR };
+  await recordConsent(viewer.userId, input.consent);
 
   const row = {
     user_id: viewer.userId,
@@ -141,16 +162,16 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
  * under an unguessable id that travels in the sign-in link. This lets her finish signing in from a
  * different browser (phones often open email links in Gmail's or Outlook's in-app browser).
  */
-export async function parkQuiz(input: { responses: unknown; focus: string | null; stage?: unknown }): Promise<string | null> {
+export async function parkQuiz(input: { responses: unknown; focus: string | null; stage?: unknown; consent?: unknown }): Promise<string | null> {
   const responses = sanitizeResponses(CURRENT_QUIZ, input.responses);
-  if (Object.keys(responses).length === 0) return null;
+  if (Object.keys(responses).length === 0 || !validConsent(input.consent)) return null;
   const focus = input.focus && isFocusKey(input.focus) ? input.focus : null;
   const admin = supabaseAdmin();
   await admin.from("quiz_handoffs").delete().lt("created_at", new Date(Date.now() - HANDOFF_TTL_MS).toISOString());
   const { data, error } = await admin
     .from("quiz_handoffs")
     // Stage rides along inside the parked JSON (no extra column needed); it's stripped again on claim.
-    .insert({ quiz_version: CURRENT_QUIZ.version, responses: isStageKey(input.stage) ? { ...responses, __stage: input.stage } : responses, focus })
+    .insert({ quiz_version: CURRENT_QUIZ.version, responses: { ...responses, ...(isStageKey(input.stage) ? { __stage: input.stage } : {}), __consent: input.consent }, focus })
     .select("id")
     .single();
   return error || !data ? null : data.id;
@@ -171,8 +192,8 @@ export async function claimQuiz(id: string, timezone: string): Promise<SaveResul
   if (!data || data.quiz_version !== CURRENT_QUIZ.version) {
     return { ok: false, error: "We couldn't find your quiz answers. Please take the quiz again." };
   }
-  const stage = (data.responses as Record<string, unknown> | null)?.__stage;
-  const r = await saveAssessment({ responses: data.responses, focus: data.focus, timezone, stage });
+  const parked = (data.responses as Record<string, unknown> | null) ?? {};
+  const r = await saveAssessment({ responses: data.responses, focus: data.focus, timezone, stage: parked.__stage, consent: parked.__consent });
   return r.ok ? { ok: true, focus: data.focus } : r;
 }
 

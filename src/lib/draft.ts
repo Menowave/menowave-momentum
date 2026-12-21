@@ -9,7 +9,8 @@ import type { StageKey } from "@/content/stage";
  */
 const KEY = `mm.quiz.${CURRENT_QUIZ.version}`;
 /** name/stage: undefined = not asked yet, null = she skipped it. */
-export type Draft = { step: number; responses: QuizResponses; focus: string | null; finished: boolean; name?: string | null; stage?: StageKey | null };
+export type Consent = { at: string; version: string };
+export type Draft = { step: number; responses: QuizResponses; focus: string | null; finished: boolean; name?: string | null; stage?: StageKey | null; consent?: Consent };
 
 export function loadDraft(): Draft {
   try {

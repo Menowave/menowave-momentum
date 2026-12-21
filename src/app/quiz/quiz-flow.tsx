@@ -9,6 +9,7 @@ import { FocusIcon } from "@/components/icons";
 import { BreatherScreen } from "@/components/breather";
 import { STAGES, type StageKey } from "@/content/stage";
 import { BREATHERS, breatherAfter } from "@/content/validation";
+import { HEALTH_CONSENT_VERSION, LEGAL } from "@/content/links";
 
 const EXCLUSIVE: { status: "none" | "not_applicable" | "prefer_not"; label: string }[] = [
   { status: "none", label: "None of these" },
@@ -36,8 +37,19 @@ export function QuizFlow({ showSample }: { showSample: boolean }) {
 
   if (!draft) return <p className="py-10 text-center text-muted">Loading your quiz…</p>;
 
-  if (draft.step === 0 && draft.name === undefined && !draft.finished) {
-    return <NameStep onDone={(name) => { const next = { ...draft, name }; setDraft(next); saveDraft(next); }} />;
+  // Required health-data consent before any quiz question (Suzi, Dec 21 2026). Older drafts without it ask again.
+  if (!draft.consent || draft.consent.version !== HEALTH_CONSENT_VERSION || (draft.step === 0 && draft.name === undefined && !draft.finished)) {
+    return (
+      <NameStep
+        initialName={draft.name ?? ""}
+        onDone={(name) => {
+          const next = { ...draft, name, consent: { at: new Date().toISOString(), version: HEALTH_CONSENT_VERSION } };
+          setDraft(next);
+          saveDraft(next);
+          if (next.finished) router.push("/results");
+        }}
+      />
+    );
   }
   if (draft.step === 0 && draft.stage === undefined && !draft.finished) {
     return <StageStep name={draft.name ?? null} onDone={(stage) => { const next = { ...draft, stage }; setDraft(next); saveDraft(next); window.scrollTo({ top: 0 }); }} />;
@@ -192,8 +204,9 @@ function StageStep({ name, onDone }: { name: string | null; onDone: (stage: Stag
   );
 }
 
-function NameStep({ onDone }: { onDone: (name: string | null) => void }) {
-  const [name, setName] = useState("");
+function NameStep({ onDone, initialName }: { onDone: (name: string | null) => void; initialName: string }) {
+  const [name, setName] = useState(initialName);
+  const [agreed, setAgreed] = useState(false);
   return (
     <form
       className="flex flex-col gap-5 pt-6"
@@ -216,7 +229,16 @@ function NameStep({ onDone }: { onDone: (name: string | null) => void }) {
           className="min-h-12 rounded-2xl border-2 border-line px-4 text-[1rem] focus:border-berry"
         />
       </label>
-      <Button type="submit">{name.trim() ? "Start my quiz" : "Skip and start"}</Button>
+      <label className="flex items-start gap-3 rounded-2xl bg-white/70 p-4 text-[0.95rem]">
+        <input type="checkbox" name="health_consent" required checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-1 h-6 w-6 shrink-0 accent-berry" />
+        <span>
+          I agree to the{" "}
+          <a href={LEGAL.healthNotice} target="_blank" rel="noopener noreferrer" className="font-medium text-berry underline">Consumer Health Data Privacy Notice</a>
+          , the <a href={LEGAL.privacy} target="_blank" rel="noopener noreferrer" className="font-medium text-berry underline">Privacy Policy</a> and the{" "}
+          <a href={LEGAL.terms} target="_blank" rel="noopener noreferrer" className="font-medium text-berry underline">Terms</a>.
+        </span>
+      </label>
+      <Button type="submit" disabled={!agreed}>{name.trim() ? "Start my quiz" : "Skip and start"}</Button>
     </form>
   );
 }
