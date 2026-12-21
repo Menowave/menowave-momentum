@@ -80,18 +80,41 @@ test("free member: quiz → results → sign up → Momentum Guide → Action �
   }
   await page.getByRole("button", { name: "See my results" }).click();
 
+  // Email is required; the marketing box is optional and never pre-ticked.
+  await expect(page.getByRole("heading", { name: "Dana, where should we send your results?" })).toBeVisible();
+  const emailBox = page.getByRole("checkbox", { name: /email me tips/ });
+  await expect(emailBox).not.toBeChecked();
+  await page.getByRole("button", { name: "See my results" }).click();
+  await expect(page.locator("p[role=alert]")).toContainText("valid email");
+  await page.getByRole("textbox", { name: "Email" }).fill(email);
+  await emailBox.check();
+  await shot(page, "02c-email");
+  await page.getByRole("button", { name: "See my results" }).click();
+
   await expect(page.getByRole("heading", { name: "Dana, you're in the right place." })).toBeVisible();
+  // Optional texts: a number without the box is refused; with the box it's saved with the exact wording.
+  const smsBox = page.getByRole("checkbox", { name: /text me reminders/ });
+  await expect(smsBox).not.toBeChecked();
+  await page.getByLabel("Mobile number").fill("(503) 555-0142");
   const cards = page.getByRole("radio");
   await expect(cards).toHaveCount(2); // sleep (67) then fitness (29); nothing invented
   await expect(page.getByText("You mentioned night sweats and waking during the night, and more.")).toBeVisible();
   await page.getByRole("button", { name: "Save my results" }).click();
   await expect(page.locator("p[role=alert]")).toContainText("Choose the area");
   await page.getByRole("radio").first().check();
+  await page.getByRole("button", { name: "Save my results" }).click();
+  await expect(page.locator("p[role=alert]")).toContainText("Tick the box");
+  await smsBox.check();
   await shot(page, "03-results");
   await page.getByRole("button", { name: "Save my results" }).click();
 
-  // Sign up with email code
-  await page.getByLabel("Email").fill(email);
+  // Sign up with email code: the quiz email is already filled in.
+  await expect(page.getByRole("textbox", { name: "Email" })).toHaveValue(email);
+  const { data: lead } = await admin.from("leads").select("*").eq("email", email).single();
+  expect(lead).toMatchObject({ first_name: "Dana", phone: "+15035550142", email_opt_in: true, sms_opt_in: true, health_consent_version: "health-notice-2026-12-21" });
+  expect(lead.sms_opt_in_text).toContain("Reply STOP to cancel");
+  expect(JSON.stringify(lead)).not.toMatch(/night sweats|sleep|fitness/i);
+  await page.getByRole("textbox", { name: "Email" }).fill(email);
   await page.getByRole("button", { name: "Send my code" }).click();
   await page.getByLabel("6-digit code").fill("000000");
   await page.getByRole("button", { name: "Continue" }).click();
@@ -216,8 +239,9 @@ async function latestLink(email: string) {
 test("email link opened in a different browser (like Gmail's in-app browser) keeps her quiz and choice", async ({ page, browser }) => {
   const email = `link-${Date.now()}@example.test`;
   await page.goto("/quiz");
+  await page.getByLabel("First name").fill("Lee");
   await page.getByRole("checkbox", { name: /Consumer Health Data Privacy Notice/ }).check();
-  await page.getByRole("button", { name: "Skip and start" }).click();
+  await page.getByRole("button", { name: "Start my quiz" }).click();
   await page.getByRole("button", { name: "Skip this one" }).click();
   await page.getByLabel("Feeling weaker").check();
   await page.getByRole("button", { name: "Next" }).click();
@@ -226,9 +250,11 @@ test("email link opened in a different browser (like Gmail's in-app browser) kee
     if (i % 2 === 0) await keepGoing(page);
   }
   await page.getByRole("button", { name: "See my results" }).click();
+  await page.getByRole("textbox", { name: "Email" }).fill(email);
+  await page.getByRole("button", { name: "See my results" }).click();
   await page.getByRole("radio").first().check();
   await page.getByRole("button", { name: "Save my results" }).click();
-  await page.getByLabel("Email").fill(email);
+  await page.getByRole("textbox", { name: "Email" }).fill(email);
   await page.getByRole("button", { name: "Send my code" }).click();
   await expect(page.getByLabel("6-digit code")).toBeVisible();
 
@@ -266,8 +292,9 @@ test("private beta: Free first, day-3 check-in, Plus through Jan 31 once, day 7,
   await expect(page.getByRole("heading", { name: "You're one of our first testers." })).toBeVisible();
   await shot(page, "16-beta-invite");
   await page.getByRole("link", { name: "I'm ready to feel like me again" }).click();
+  await page.getByLabel("First name").fill("Lee");
   await page.getByRole("checkbox", { name: /Consumer Health Data Privacy Notice/ }).check();
-  await page.getByRole("button", { name: "Skip and start" }).click();
+  await page.getByRole("button", { name: "Start my quiz" }).click();
   await page.getByRole("button", { name: "Skip this one" }).click();
   await page.getByLabel("Feeling weaker").check();
   await page.getByRole("button", { name: "Next" }).click();
@@ -276,9 +303,11 @@ test("private beta: Free first, day-3 check-in, Plus through Jan 31 once, day 7,
     if (i % 2 === 0) await keepGoing(page);
   }
   await page.getByRole("button", { name: "See my results" }).click();
+  await page.getByRole("textbox", { name: "Email" }).fill(email);
+  await page.getByRole("button", { name: "See my results" }).click();
   await page.getByRole("radio").first().check();
   await page.getByRole("button", { name: "Save my results" }).click();
-  await page.getByLabel("Email").fill(email);
+  await page.getByRole("textbox", { name: "Email" }).fill(email);
   await page.getByRole("button", { name: "Send my code" }).click();
   await page.getByLabel("6-digit code").fill(await latestCode(email));
   await page.getByRole("button", { name: "Continue" }).click();

@@ -53,6 +53,9 @@ export async function deleteAccount(formData: FormData) {
     const { stripe } = await import("@/server/stripe");
     for (const s of live) await stripe().subscriptions.cancel(s.stripe_subscription_id!);
   }
+  // Her contact and marketing-consent record goes too (kept apart from her account, keyed by email).
+  await admin.from("leads").delete().eq("user_id", v.userId);
+  if (v.email) await admin.from("leads").delete().eq("email", v.email.toLowerCase());
   await admin.from("admin_audit").insert({ actor: "self", action: "account_deleted", target_user: null, details: { canceled_subscriptions: live.length } });
   const sb = await supabaseServer();
   await sb.auth.signOut();

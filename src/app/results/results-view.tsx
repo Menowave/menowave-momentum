@@ -8,6 +8,9 @@ import { expertBySlug, type Expert } from "@/content/experts";
 import { needsSafetyResources, rankResponses, selectedLabels, type RankedResult } from "@/lib/domain/scoring";
 import { loadDraft, saveDraft, clearDraft, type Draft } from "@/lib/draft";
 import { parkQuiz, saveAssessment } from "@/server/actions/onboarding";
+import { captureLead } from "@/server/actions/leads";
+import { LEGAL } from "@/content/links";
+import { SMS_OPTIN } from "@/content/consents";
 import { Button, Hint } from "@/components/ui";
 import { ExpertAvatar, TeamMosaic } from "@/components/brand";
 import { FocusIcon } from "@/components/icons";
@@ -25,6 +28,8 @@ export function ResultsView({ signedIn, serverRanked, firstName }: { signedIn: b
   const [choice, setChoice] = useState<FocusKey | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const [phone, setPhone] = useState("");
+  const [smsOptIn, setSmsOptIn] = useState(false);
 
   useEffect(() => {
     const d = loadDraft();
@@ -32,11 +37,17 @@ export function ResultsView({ signedIn, serverRanked, firstName }: { signedIn: b
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setDraft(d);
     setChoice((d.focus as FocusKey) ?? null);
-  }, []);
+    if (d.finished && !d.email) router.replace("/quiz");
+  }, [router]);
 
   if (!draft) return <p className="py-10 text-center text-muted">Loading your results…</p>;
 
   const fromDraft = draft.finished;
+  // Older drafts finished before the quiz asked for email: send her back for that one step.
+  if (fromDraft && !draft.email) {
+    return <p className="py-10 text-center text-muted">Loading your results…</p>;
+  }
+  const askPhone = fromDraft && !!draft.email && !draft.smsSaved;
   if (!fromDraft && serverRanked.length === 0) {
     return (
       <div className="py-10 text-center">
@@ -61,12 +72,28 @@ export function ResultsView({ signedIn, serverRanked, firstName }: { signedIn: b
   }
   team.splice(5);
 
+  // Optional texts: saved only when she adds a number AND ticks the box (never required for her results).
+  const saveSms = async (): Promise<Draft | null> => {
+    if (!askPhone || (!phone.trim() && !smsOptIn)) return draft;
+    const r = await captureLead({ firstName: draft.name, email: draft.email, phone, smsOptIn, consent: draft.consent }).catch(() => ({ ok: false as const, error: "Something went wrong. Please try again." }));
+    if (!r.ok) {
+      setError(r.error);
+      return null;
+    }
+    const next = { ...draft, smsSaved: true };
+    saveDraft(next);
+    setDraft(next);
+    return next;
+  };
+
   const submit = () => {
     if (!choice) return setError("Choose the area that matters most to you right now.");
     setError(null);
     if (!signedIn) {
-      saveDraft({ ...draft, focus: choice });
       start(async () => {
+        const d = await saveSms();
+        if (!d) return;
+        saveDraft({ ...d, focus: choice });
         // Also park it on the server, so signing in from another browser keeps her answers.
         const id = await parkQuiz({ responses: draft.responses, focus: choice, stage: draft.stage, consent: draft.consent }).catch(() => null);
         const next = id ? `/onboarding/save?h=${id}` : "/onboarding/save";
@@ -75,6 +102,7 @@ export function ResultsView({ signedIn, serverRanked, firstName }: { signedIn: b
       return;
     }
     start(async () => {
+      if (!(await saveSms())) return;
       const r = await saveAssessment({ responses: fromDraft ? draft.responses : null, focus: choice, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone, firstName: draft.name ?? null, stage: fromDraft ? draft.stage : undefined, consent: fromDraft ? draft.consent : undefined });
       if (!r.ok) return setError(r.error);
       clearDraft();
@@ -131,13 +159,41 @@ export function ResultsView({ signedIn, serverRanked, firstName }: { signedIn: b
         </div>
       </fieldset>
 
+      {askPhone && (
+        <fieldset className="rounded-3xl bg-white/70 p-5">
+          <legend className="sr-only">Text messages (optional)</legend>
+          <p className="font-display text-[1.25rem] font-semibold">📱 Want a nudge by text? <span className="text-[0.9rem] font-normal text-muted">(Optional)</span></p>
+          <label className="mt-3 flex flex-col gap-1">
+            <span className="font-medium">Mobile number</span>
+            <input
+              type="tel"
+              name="phone"
+              autoComplete="tel-national"
+              inputMode="tel"
+              maxLength={20}
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              className="min-h-12 rounded-2xl border-2 border-line px-4 text-[1rem] focus:border-berry"
+            />
+          </label>
+          <label className="mt-3 flex items-start gap-3 text-[0.9rem]">
+            <input type="checkbox" name="sms_opt_in" checked={smsOptIn} onChange={(e) => setSmsOptIn(e.target.checked)} className="mt-1 h-6 w-6 shrink-0 accent-berry" />
+            <span>
+              {SMS_OPTIN.shown} See our{" "}
+              <a href={LEGAL.terms} target="_blank" rel="noopener noreferrer" className="text-berry underline">Terms</a> and{" "}
+              <a href={LEGAL.privacy} target="_blank" rel="noopener noreferrer" className="text-berry underline">Privacy Policy</a>.
+            </span>
+          </label>
+        </fieldset>
+      )}
+
       {error && <p role="alert" className="rounded-xl bg-blush p-3 font-medium text-berry-dark">{error}</p>}
 
       <div className="flex flex-col gap-2">
         <Button onClick={submit} disabled={pending}>
           {pending ? "Saving…" : signedIn ? "This is my Take Back Target" : "Save my results"}
         </Button>
-        {!signedIn && <Hint>Next, enter your email so your results are saved. No card needed.</Hint>}
+        {!signedIn && <Hint>Next, we&apos;ll email you a 6-digit code so your results are saved. No card needed.</Hint>}
         <p className="text-[0.85rem] text-muted">These results reflect what you shared. They aren&apos;t a diagnosis or a measure of severity.</p>
         <Link href="/quiz" className="min-h-12 py-3 text-center font-medium text-berry underline" onClick={() => saveDraft({ ...draft, step: 0, finished: false })}>
           Change my answers

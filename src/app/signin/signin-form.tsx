@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { loadDraft } from "@/lib/draft";
 import { useRouter } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
 import { supabaseBrowser } from "@/lib/supabase/browser";
@@ -14,6 +15,12 @@ export function SignInForm({ next, linkError }: { next: string; linkError: boole
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(linkError ? "That sign-in link expired or was already used. Enter your email for a new code." : null);
   const saving = next.startsWith("/onboarding");
+  // She already typed her email in the quiz; don't make her type it twice.
+  useEffect(() => {
+    const e = loadDraft().email;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (e) setEmail((cur) => cur || e);
+  }, []);
 
   const sendCode = async (e: React.FormEvent) => {
     e.preventDefault();

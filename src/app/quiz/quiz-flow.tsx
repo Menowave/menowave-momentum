@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { CURRENT_QUIZ } from "@/content/quiz";
 import type { CategoryAnswer } from "@/lib/domain/scoring";
@@ -10,6 +10,8 @@ import { BreatherScreen } from "@/components/breather";
 import { STAGES, type StageKey } from "@/content/stage";
 import { BREATHERS, breatherAfter } from "@/content/validation";
 import { HEALTH_CONSENT_VERSION, LEGAL } from "@/content/links";
+import { EMAIL_OPTIN, EMAIL_RE } from "@/content/consents";
+import { captureLead } from "@/server/actions/leads";
 
 const EXCLUSIVE: { status: "none" | "not_applicable" | "prefer_not"; label: string }[] = [
   { status: "none", label: "None of these" },
@@ -17,7 +19,7 @@ const EXCLUSIVE: { status: "none" | "not_applicable" | "prefer_not"; label: stri
   { status: "prefer_not", label: "Prefer not to answer" },
 ];
 
-export function QuizFlow({ showSample }: { showSample: boolean }) {
+export function QuizFlow({ showSample, accountEmail }: { showSample: boolean; accountEmail: string | null }) {
   const router = useRouter();
   const [draft, setDraft] = useState<Draft | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -38,7 +40,7 @@ export function QuizFlow({ showSample }: { showSample: boolean }) {
   if (!draft) return <p className="py-10 text-center text-muted">Loading your quiz…</p>;
 
   // Required health-data consent before any quiz question (Suzi, Dec 21 2026). Older drafts without it ask again.
-  if (!draft.consent || draft.consent.version !== HEALTH_CONSENT_VERSION || (draft.step === 0 && draft.name === undefined && !draft.finished)) {
+  if (!draft.consent || draft.consent.version !== HEALTH_CONSENT_VERSION || !draft.name) {
     return (
       <NameStep
         initialName={draft.name ?? ""}
@@ -47,6 +49,22 @@ export function QuizFlow({ showSample }: { showSample: boolean }) {
           setDraft(next);
           saveDraft(next);
           if (next.finished) router.push("/results");
+        }}
+      />
+    );
+  }
+  // Name, email and the required box are asked for in the quiz; marketing boxes are optional (Suzi, Dec 21 2026).
+  if (draft.finished && !draft.email) {
+    return (
+      <EmailStep
+        name={draft.name ?? ""}
+        initialEmail={accountEmail ?? ""}
+        consent={draft.consent}
+        onDone={(email, emailOptIn) => {
+          const next = { ...draft, email, emailOptIn };
+          setDraft(next);
+          saveDraft(next);
+          router.push("/results");
         }}
       />
     );
@@ -79,7 +97,8 @@ export function QuizFlow({ showSample }: { showSample: boolean }) {
     if (step < 0) return router.push("/");
     if (step >= total) {
       update({ ...draft, finished: true });
-      return router.push("/results");
+      window.scrollTo({ top: 0 });
+      return draft.email ? router.push("/results") : undefined;
     }
     update({ ...draft, step });
     if (delta > 0) setBreather(breatherAfter(draft.step + 1, total));
@@ -93,7 +112,7 @@ export function QuizFlow({ showSample }: { showSample: boolean }) {
       responses[c.key] = n ? { status: "answered", selected: c.items.slice(0, n).map((x) => x.id) } : { status: "none" };
     });
     update({ ...draft, step: total - 1, responses, focus: null, finished: true });
-    router.push("/results");
+    if (draft.email) router.push("/results");
   };
 
   const answered = answer.status !== "not_answered";
@@ -204,7 +223,7 @@ function StageStep({ name, onDone }: { name: string | null; onDone: (stage: Stag
   );
 }
 
-function NameStep({ onDone, initialName }: { onDone: (name: string | null) => void; initialName: string }) {
+function NameStep({ onDone, initialName }: { onDone: (name: string) => void; initialName: string }) {
   const [name, setName] = useState(initialName);
   const [agreed, setAgreed] = useState(false);
   return (
@@ -212,17 +231,18 @@ function NameStep({ onDone, initialName }: { onDone: (name: string | null) => vo
       className="flex flex-col gap-5 pt-6"
       onSubmit={(e) => {
         e.preventDefault();
-        onDone(name.trim().slice(0, 40) || null);
+        if (name.trim()) onDone(name.trim().slice(0, 40));
       }}
     >
       <p aria-hidden className="text-[2rem]">👋</p>
       <h1 className="text-[2.01rem]">First, what should we call you?</h1>
-      <p className="text-muted">Just your first name, so your results feel like yours. You can skip this.</p>
+      <p className="text-muted">Just your first name, so your results feel like yours.</p>
       <label className="flex flex-col gap-1">
         <span className="font-medium">First name</span>
         <input
           name="first_name"
           autoComplete="given-name"
+          required
           maxLength={40}
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -238,7 +258,56 @@ function NameStep({ onDone, initialName }: { onDone: (name: string | null) => vo
           <a href={LEGAL.terms} target="_blank" rel="noopener noreferrer" className="font-medium text-berry underline">Terms</a>.
         </span>
       </label>
-      <Button type="submit" disabled={!agreed}>{name.trim() ? "Start my quiz" : "Skip and start"}</Button>
+      <Button type="submit" disabled={!agreed || !name.trim()}>Start my quiz</Button>
+    </form>
+  );
+}
+
+function EmailStep({ name, initialEmail, consent, onDone }: { name: string; initialEmail: string; consent: Draft["consent"]; onDone: (email: string, emailOptIn: boolean) => void }) {
+  const [email, setEmail] = useState(initialEmail);
+  const [optIn, setOptIn] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  return (
+    <form
+      className="flex flex-col gap-5 pt-6"
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault();
+        const clean = email.trim();
+        if (!EMAIL_RE.test(clean)) return setError("Please enter a valid email address.");
+        setError(null);
+        start(async () => {
+          const r = await captureLead({ firstName: name, email: clean, emailOptIn: optIn, consent }).catch(() => ({ ok: false as const, error: "Something went wrong. Please try again." }));
+          if (!r.ok) return setError(r.error);
+          onDone(clean, optIn);
+        });
+      }}
+    >
+      <p aria-hidden className="text-[2rem]">💌</p>
+      <h1 className="text-[2.01rem]">{name ? `${name}, where` : "Where"} should we send your results?</h1>
+      <p className="text-muted">Your email also becomes your account, so your results are saved. No password, no card.</p>
+      <label className="flex flex-col gap-1">
+        <span className="font-medium">Email</span>
+        <input
+          type="email"
+          name="email"
+          autoComplete="email"
+          inputMode="email"
+          required
+          maxLength={200}
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          className="min-h-12 rounded-2xl border-2 border-line px-4 text-[1rem] focus:border-berry"
+        />
+      </label>
+      <label className="flex items-start gap-3 rounded-2xl bg-white/70 p-4 text-[0.95rem]">
+        <input type="checkbox" name="email_opt_in" checked={optIn} onChange={(e) => setOptIn(e.target.checked)} className="mt-1 h-6 w-6 shrink-0 accent-berry" />
+        <span>{EMAIL_OPTIN.text} <span className="text-muted">(Optional)</span></span>
+      </label>
+      {error && <p role="alert" className="rounded-xl bg-blush p-3 font-medium text-berry-dark">{error}</p>}
+      <Button type="submit" disabled={pending}>{pending ? "One moment…" : "See my results"}</Button>
+      <p className="text-center text-[0.85rem] text-muted">We never email your quiz answers.</p>
     </form>
   );
 }
