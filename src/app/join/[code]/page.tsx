@@ -4,7 +4,8 @@ import { PublicShell } from "@/components/shell";
 import { ButtonLink } from "@/components/ui";
 import { WaveMark } from "@/components/brand";
 import { getViewer } from "@/server/viewer";
-import { BETA, isBetaCode } from "@/server/beta";
+import Link from "next/link";
+import { BETA, betaOpen, isBetaCode } from "@/server/beta";
 import { BetaCookie } from "./set-cookie";
 
 export const metadata: Metadata = { title: "You're invited" };
@@ -14,6 +15,17 @@ export default async function Join({ params }: PageProps<"/join/[code]">) {
   const { code } = await params;
   if (!isBetaCode(code)) notFound();
   const v = await getViewer();
+  if (!betaOpen())
+    return (
+      <PublicShell signedIn={!!v}>
+        <section className="flex min-h-[60vh] flex-col items-center justify-center gap-4 text-center">
+          <p className="text-[0.75rem] font-medium uppercase tracking-[0.24em] text-rose">Private beta</p>
+          <h1 className="text-[2.2rem] leading-[1.1]">Our beta has closed. Thank you for wanting to help!</h1>
+          <p className="max-w-sm text-muted">You can still take the free quiz and start with the free version any time.</p>
+          <Link href="/" className="min-h-12 py-3 font-semibold text-berry underline">Go to Menopause Momentum</Link>
+        </section>
+      </PublicShell>
+    );
   return (
     <PublicShell signedIn={!!v}>
       <BetaCookie code={code} days={30} name={BETA.cookie} />

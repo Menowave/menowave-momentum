@@ -12,7 +12,12 @@ import type { Viewer } from "@/server/viewer";
 export const BETA = {
   code: "msg-4990d583",
   days: 14,
-  cap: 20,
+  /** No headcount limit (Suzi, Dec 21): the link closes by date instead. This is only a safety net if the link leaks publicly. */
+  cap: 300,
+  /** Link stops accepting new testers at the end of Dec 23 2026, US Pacific (testers start by Dec 23). */
+  joinUntil: "2026-12-24T08:00:00Z",
+  /** One extra day to finish signing up after opening the link. */
+  enrollUntil: "2026-12-25T08:00:00Z",
   note: "beta-invite",
   cookie: "mm_beta",
   /** Tester Plus ends at the end of Jan 31 2027, US Pacific (Suzi chose "everyone free until Jan 31"). */
@@ -35,6 +40,7 @@ export function betaPlusState(ms: MembershipLike[], now = Date.now()): { state: 
 }
 
 export const isBetaCode = (c: string | undefined) => !!c && c === BETA.code;
+export const betaOpen = (now = Date.now()) => now < Date.parse(BETA.joinUntil);
 
 const DAY = 86_400_000;
 
@@ -58,7 +64,7 @@ type BetaToday = { reload: boolean; survey: Survey | null };
 /**
  * Everything the beta needs on Today, in one pass:
  * 1. Invite cookie on this device -> mark her a tester (app_metadata.beta_invite = start time). Free for now.
- * 2. From day 4, or once she's answered the day-3 check-in, give 14 days of Plus once (capped).
+ * 2. From day 4, or once she's answered the day-3 check-in, give Plus through Jan 31 once.
  * 3. Day 3 and day 7 (counted from her beta start) -> check-in card.
  * Never breaks Today: any failure just means no beta extras.
  */
@@ -72,7 +78,7 @@ export async function betaToday(v: Viewer): Promise<BetaToday> {
     let start = user.app_metadata?.beta_invite as string | undefined;
     if (!start) {
       const jar = await cookies();
-      if (!isBetaCode(jar.get(BETA.cookie)?.value)) return none;
+      if (!isBetaCode(jar.get(BETA.cookie)?.value) || Date.now() >= Date.parse(BETA.enrollUntil)) return none;
       start = new Date().toISOString();
       const { error } = await admin.auth.admin.updateUserById(v.userId, { app_metadata: { ...user.app_metadata, beta_invite: start } });
       if (error) return none;
