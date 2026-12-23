@@ -8,3 +8,12 @@ export const env = {
   // The old NEXT_PUBLIC_BETA_SYNTHETIC_ONLY variable no longer turns the sample-answers banner on.
   syntheticOnly: false,
 };
+
+// Addresses this app is served at. Stripe sends a member back to the address she started on,
+// so a tester on the old vercel.app address stays signed in (sign-ins are kept per address).
+const APP_HOSTS = new Set(["app.menowave.org", "menowave-momentum.vercel.app", "localhost:3000", "127.0.0.1:3000"]);
+
+export function siteFor(req: Request): string {
+  const u = new URL(req.url);
+  return APP_HOSTS.has(u.host) ? u.origin : env.siteUrl;
+}

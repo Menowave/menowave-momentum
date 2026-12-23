@@ -2,12 +2,12 @@ import { NextResponse } from "next/server";
 import { getViewer } from "@/server/viewer";
 import { stripe, stripeConfigured } from "@/server/stripe";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { env } from "@/lib/env";
+import { siteFor } from "@/lib/env";
 import { BETA } from "@/server/beta";
 
 export async function POST(req: Request) {
   const viewer = await getViewer();
-  const site = env.siteUrl;
+  const site = siteFor(req);
   if (!viewer) return NextResponse.redirect(`${site}/signin?next=/upgrade`, 303);
   if (!stripeConfigured()) return NextResponse.redirect(`${site}/upgrade?error=not-configured`, 303);
 
