@@ -41,7 +41,12 @@ export default async function Journal({ searchParams }: PageProps<"/journal">) {
         </Card>
       )}
 
-      {saved && <p role="status" className="rounded-2xl bg-sea p-3 font-medium">Saved.</p>}
+      {saved && (
+        <div role="status" className="flex flex-col gap-3 rounded-2xl bg-sea p-4">
+          <p className="font-medium">Saved. Only you can see it. 💜</p>
+          <ButtonLink href="/momentum" className="w-full">Next step: see my progress →</ButtonLink>
+        </div>
+      )}
       {deleted && <p role="status" className="rounded-2xl bg-sea p-3 font-medium">Deleted.</p>}
       {error && <p role="alert" className="rounded-2xl bg-blush p-3 font-medium text-berry-dark">Please choose what you&apos;re logging and a number from 1 to 5.</p>}
 

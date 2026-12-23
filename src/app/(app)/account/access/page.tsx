@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { requireViewer } from "@/server/viewer";
 import { requestProgramAccess } from "@/server/actions/account";
-import { Button, Hint, PageTitle } from "@/components/ui";
+import { Button, Hint, PageTitle, ButtonLink } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Activate included access" };
 
@@ -13,6 +13,7 @@ export default async function Access({ searchParams }: PageProps<"/account/acces
       <div className="flex flex-col gap-4">
         <PageTitle title="Thanks, we've got it" />
         <p>We&apos;ll check your membership and turn on your included access, within 1 to 3 business days. You don&apos;t need to do anything else.</p>
+        <ButtonLink href="/today" className="w-full">Back to my next step</ButtonLink>
       </div>
     );
   return (

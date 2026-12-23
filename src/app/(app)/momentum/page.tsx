@@ -145,7 +145,15 @@ export default async function MyMomentum() {
         </ul>
       </section>
 
-      <ButtonLink href="/today" className="w-full">Go to my next step</ButtonLink>
+      {m.streak.checkedInToday ? (
+        plus ? (
+          <ButtonLink href="/journal" className="w-full">Next step: write in my journal →</ButtonLink>
+        ) : (
+          <ButtonLink href={`/guide/${v.cycle.focus}`} className="w-full">Next step: watch my Momentum Guide →</ButtonLink>
+        )
+      ) : (
+        <ButtonLink href="/today" className="w-full">Go to my next step</ButtonLink>
+      )}
     </div>
   );
 }
