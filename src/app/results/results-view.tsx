@@ -182,8 +182,8 @@ export function ResultsView({ signedIn, serverRanked, firstName, hasTarget }: { 
             <input type="checkbox" name="sms_opt_in" checked={smsOptIn} onChange={(e) => setSmsOptIn(e.target.checked)} className="mt-1 h-6 w-6 shrink-0 accent-berry" />
             <span>
               {SMS_OPTIN.shown} See our{" "}
-              <a href={LEGAL.terms} target="_blank" rel="noopener noreferrer" className="text-berry underline">Terms</a> and{" "}
-              <a href={LEGAL.privacy} target="_blank" rel="noopener noreferrer" className="text-berry underline">Privacy Policy</a>.
+              <a href={LEGAL.terms} className="text-berry underline">Terms</a> and{" "}
+              <a href={LEGAL.privacy} className="text-berry underline">Privacy Policy</a>.
             </span>
           </label>
         </fieldset>

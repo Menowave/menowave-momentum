@@ -87,3 +87,21 @@ test("link opened in another browser keeps the beta invite", async ({ page, brow
   await p3.getByRole("link", { name: "Send me a new code" }).click(); await p3.waitForURL(/signin/); console.log("retry url:", p3.url());
   expect(p3.url()).toContain("/signin?next=%2Fonboarding");
 });
+
+test("legal links open inside the app with a way back that keeps her place", async ({ page }) => {
+  await page.goto("/quiz");
+  await page.getByLabel("First name").fill("Jen");
+  await page.getByRole("checkbox", { name: /Consumer Health Data Privacy Notice/ }).check();
+  await page.getByRole("link", { name: "Privacy Policy" }).first().click();
+  await expect(page).toHaveURL(/\/legal\/privacy/);
+  await expect(page.locator("iframe[title='Privacy Policy']")).toHaveAttribute("src", /drive\.google\.com\/file\/d\/.+\/preview/);
+  await page.screenshot({ path: `${process.env.SHOTS_DIR ?? "/tmp"}/20-legal.png` });
+  await page.getByRole("button", { name: /Back to the app/ }).click();
+  await expect(page).toHaveURL(/\/quiz/);
+  await expect(page.getByLabel("First name")).toHaveValue("Jen");
+  await expect(page.getByRole("checkbox", { name: /Consumer Health Data Privacy Notice/ })).toBeChecked();
+  // Arriving straight from outside (no app history): Back goes home.
+  await page.goto("/legal/terms");
+  await page.getByRole("button", { name: /Back to the app/ }).click();
+  await expect(page).toHaveURL(/localhost:3000\/$/);
+});

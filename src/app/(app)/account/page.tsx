@@ -104,7 +104,7 @@ export default async function Account({ searchParams }: PageProps<"/account">) {
           <li><a href="/api/export" className="inline-flex min-h-12 items-center font-semibold text-berry underline">Download all my data</a></li>
           <li><Link href="/account/delete" className="inline-flex min-h-12 items-center font-semibold text-berry underline">Delete my account and data</Link></li>
           <li><Link href="/experts" className="inline-flex min-h-12 items-center font-semibold text-berry underline">Meet the experts</Link></li>
-          <li><Link href="/help" className="inline-flex min-h-12 items-center font-semibold text-berry underline">Get help now</Link></li>
+          <li><Link href="/help" className="inline-flex min-h-12 items-center font-semibold text-berry underline">Crisis resources (988 / 911)</Link></li>
         </ul>
         <p className="mt-2">Questions? Email <a href={`mailto:${SUPPORT_EMAIL}`} className="font-medium text-berry underline">{SUPPORT_EMAIL}</a></p>
         <p className="mt-2 text-[0.95rem]">

@@ -120,12 +120,9 @@ export function QuizFlow({ showSample, accountEmail }: { showSample: boolean; ac
   return (
     <div className="pt-2">
       <div className="mb-5">
-        <div className="mb-2 flex items-center justify-between text-[0.9rem] text-muted">
-          <span>
-            Question {draft.step + 1} of {total}
-          </span>
-          <span>Past month</span>
-        </div>
+        <p className="mb-2 text-[0.9rem] text-muted">
+          Question {draft.step + 1} of {total}
+        </p>
         <div className="h-2 overflow-hidden rounded-full bg-mist" role="progressbar" aria-valuemin={1} aria-valuemax={total} aria-valuenow={draft.step + 1} aria-label="Quiz progress">
           <div className="h-full rounded-full bg-teal transition-all" style={{ width: `${((draft.step + 1) / total) * 100}%` }} />
         </div>
@@ -134,8 +131,7 @@ export function QuizFlow({ showSample, accountEmail }: { showSample: boolean; ac
       <fieldset>
         <legend className="w-full">
           <FocusIcon focus={category.key} size={48} />
-          <p className="mt-3 text-[0.95rem] font-medium text-berry">In the past month, have you noticed…</p>
-          <h1 ref={headingRef} tabIndex={-1} className="mt-1 text-[1.89rem] outline-none">
+          <h1 ref={headingRef} tabIndex={-1} className="mt-3 text-[1.89rem] outline-none">
             {category.question}
           </h1>
           <div className="mt-2">
@@ -226,6 +222,20 @@ function StageStep({ name, onDone }: { name: string | null; onDone: (stage: Stag
 function NameStep({ onDone, initialName }: { onDone: (name: string) => void; initialName: string }) {
   const [name, setName] = useState(initialName);
   const [agreed, setAgreed] = useState(false);
+  // Survive a trip to the Privacy Policy and back (the page reloads in some in-app browsers).
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem("mm.namestep") ?? "null");
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      if (saved?.name && !initialName) setName(saved.name);
+      if (saved?.agreed) setAgreed(true);
+    } catch {}
+  }, [initialName]);
+  useEffect(() => {
+    try {
+      sessionStorage.setItem("mm.namestep", JSON.stringify({ name, agreed }));
+    } catch {}
+  }, [name, agreed]);
   return (
     <form
       className="flex flex-col gap-5 pt-6"
@@ -253,9 +263,9 @@ function NameStep({ onDone, initialName }: { onDone: (name: string) => void; ini
         <input type="checkbox" name="health_consent" required checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-1 h-6 w-6 shrink-0 accent-berry" />
         <span>
           I agree to the{" "}
-          <a href={LEGAL.healthNotice} target="_blank" rel="noopener noreferrer" className="font-medium text-berry underline">Consumer Health Data Privacy Notice</a>
-          , the <a href={LEGAL.privacy} target="_blank" rel="noopener noreferrer" className="font-medium text-berry underline">Privacy Policy</a> and the{" "}
-          <a href={LEGAL.terms} target="_blank" rel="noopener noreferrer" className="font-medium text-berry underline">Terms</a>.
+          <a href={LEGAL.healthNotice} className="font-medium text-berry underline">Consumer Health Data Privacy Notice</a>
+          , the <a href={LEGAL.privacy} className="font-medium text-berry underline">Privacy Policy</a> and the{" "}
+          <a href={LEGAL.terms} className="font-medium text-berry underline">Terms</a>.
         </span>
       </label>
       <Button type="submit" disabled={!agreed || !name.trim()}>Start my quiz</Button>

@@ -1,4 +1,4 @@
-import { LEGAL } from "@/content/links";
+import { LEGAL_DOCS } from "@/content/links";
 
 /**
  * Marketing consent wording (Suzi, Dec 21 2026). The exact text she ticked is saved with each opt-in,
@@ -20,7 +20,7 @@ export const SMS_OPTIN = {
   /** What the box shows (followed on screen by Terms and Privacy Policy links). */
   shown: SMS_SHOWN,
   /** What we record as agreed: the shown words plus the linked documents. */
-  text: `${SMS_SHOWN} See Terms (${LEGAL.terms}) and Privacy Policy (${LEGAL.privacy}).`,
+  text: `${SMS_SHOWN} See Terms (${LEGAL_DOCS.terms.web}) and Privacy Policy (${LEGAL_DOCS.privacy.web}).`,
 } as const;
 
 /** US mobile numbers only for now: returns +1XXXXXXXXXX, or null when it isn't a valid 10-digit US number. */

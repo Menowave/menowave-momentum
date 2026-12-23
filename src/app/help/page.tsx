@@ -5,13 +5,13 @@ import { HelpNow } from "@/components/help-now";
 import { PageTitle, StagingFlag } from "@/components/ui";
 import { getViewer } from "@/server/viewer";
 
-export const metadata: Metadata = { title: "Get help" };
+export const metadata: Metadata = { title: "Crisis resources" };
 
 export default async function Help() {
   const v = await getViewer();
   return (
     <PublicShell signedIn={!!v}>
-      <PageTitle title="Get help now" />
+      <PageTitle title="Crisis resources" />
       <div className="flex flex-col gap-5">
         <HelpNow />
         <section className="rounded-3xl bg-mist p-5">
