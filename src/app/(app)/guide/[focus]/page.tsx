@@ -55,7 +55,7 @@ export default async function FixViewer({ params }: PageProps<"/guide/[focus]">)
 
       <p className="text-[1.1rem]">{focus.fix.summary}</p>
 
-      {focus.fix.media.map((m) =>
+      {focus.fix.media.map((m, i) =>
         m.kind === "video" ? (
           <video key={m.url} controls playsInline preload="metadata" className="aspect-video w-full rounded-[1.75rem] bg-plum" aria-label={`${focus.fix.title} video`}>
             <source src={m.url} type="video/mp4" />
@@ -68,12 +68,18 @@ export default async function FixViewer({ params }: PageProps<"/guide/[focus]">)
             </p>
             <p className="mt-1 font-display text-[1.2rem] font-semibold">{m.label}</p>
             <p className="mt-1 text-[0.95rem] text-muted">
-              {m.kind === "pdf" ? "Opens in a new tab so you can read it or save it." : "Opens in a new tab. Find a quiet spot and give yourself a few minutes."}
+              {m.kind === "pdf" ? "Opens right here in the app, with a button to come back." : "Opens in a new tab. Find a quiet spot and give yourself a few minutes."}
             </p>
-            <a href={m.url} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-12 items-center justify-center rounded-full bg-berry px-6 py-3 font-semibold text-white hover:bg-berry-dark">
-              {m.kind === "pdf" ? "Open my guide" : "Start the practice"}
-              <span className="sr-only"> (opens in a new tab)</span>
-            </a>
+            {m.kind === "pdf" ? (
+              <Link href={`/guide/${key}/read/${i}`} className="mt-3 inline-flex min-h-12 items-center justify-center rounded-full bg-berry px-6 py-3 font-semibold text-white hover:bg-berry-dark">
+                Open my guide
+              </Link>
+            ) : (
+              <a href={m.url} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-12 items-center justify-center rounded-full bg-berry px-6 py-3 font-semibold text-white hover:bg-berry-dark">
+                Start the practice
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            )}
           </Card>
         ),
       )}

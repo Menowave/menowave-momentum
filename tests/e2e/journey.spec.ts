@@ -135,6 +135,12 @@ test("free member: quiz → results → sign up → Momentum Guide → Action �
   await page.getByRole("link", { name: "Read it now" }).click();
   await expect(page.getByRole("heading", { name: "Perimenopause Sleep Guide", exact: true })).toBeVisible();
   await shot(page, "05-fix");
+  // The PDF opens inside the app (no "you're leaving" warning): every page, then one tap back.
+  await page.getByRole("link", { name: "Open my guide" }).click();
+  await expect(page.getByRole("img", { name: /Perimenopause Sleep Guide, page 3 of 3/ })).toBeVisible({ timeout: 15000 });
+  await shot(page, "05b-guide-pdf");
+  await page.getByRole("link", { name: "← Back to my guide" }).click();
+  await expect(page.getByRole("heading", { name: "Perimenopause Sleep Guide", exact: true })).toBeVisible();
   await page.getByRole("link", { name: "I'm done. What's next?" }).click();
 
   // Free writes her own first Action as a guided step, with an example tied to her target.
