@@ -156,6 +156,8 @@ test("free member: quiz → results → sign up → Momentum Guide → Action �
   await page.getByRole("button", { name: "Got it" }).click();
   await page.reload();
   await expect(page.getByRole("heading", { name: "This is your progress tracker." })).toBeHidden();
+  // She did her Action and already watched her Guide: a clear finish, no circle of "next steps".
+  await expect(page.getByText("You're done for today. See you tomorrow! 💜")).toBeVisible();
 
   // Free sees her 2 expert Actions locked; tapping one explains the upgrade.
   await expect(page.getByRole("link", { name: "Edit Lights out by 10:30" })).toBeVisible();

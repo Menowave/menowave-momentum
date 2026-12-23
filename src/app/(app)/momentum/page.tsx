@@ -13,6 +13,8 @@ import { LockedActionSlot } from "@/components/locked-action";
 import { expertBySlug, shortName } from "@/content/experts";
 import { hasPlusFeatures } from "@/lib/domain/entitlements";
 import { MomentumWelcome } from "@/components/momentum-welcome";
+import { supabaseServer } from "@/lib/supabase/server";
+import { localDate } from "@/lib/domain/dates";
 
 export const metadata: Metadata = { title: "My Momentum" };
 
@@ -36,6 +38,16 @@ export default async function MyMomentum() {
   const focus = FOCUSES[v.cycle.focus];
   const lead = expertBySlug(focus.lead)!;
   const plus = hasPlusFeatures(v.tier);
+  // What's left today, so My Momentum never sends her round in a circle (Dec 23 2026).
+  let extraDone = false;
+  if (m.streak.checkedInToday) {
+    if (plus) {
+      const { data: last } = await (await supabaseServer()).from("journal_entries").select("occurred_at").eq("user_id", v.userId).order("occurred_at", { ascending: false }).limit(1).maybeSingle();
+      extraDone = !!last && localDate(new Date(last.occurred_at), v.timezone) === v.today;
+    } else {
+      extraDone = v.unlockedFixes.includes(v.cycle.focus);
+    }
+  }
   const phase = phaseState(v.cycle.startedOn, v.today, m.lastCheckin);
   const ws = weekStart(v.today);
   const week = Array.from({ length: 7 }, (_, i) => addDays(ws, i));
@@ -145,7 +157,11 @@ export default async function MyMomentum() {
         </ul>
       </section>
 
-      {m.streak.checkedInToday ? (
+      {m.streak.checkedInToday && extraDone ? (
+        <Card tone="sea" className="text-center">
+          <p className="font-display text-[1.6rem] leading-tight">You&apos;re done for today. See you tomorrow! 💜</p>
+        </Card>
+      ) : m.streak.checkedInToday ? (
         plus ? (
           <ButtonLink href="/journal" className="w-full">Next step: write in my journal →</ButtonLink>
         ) : (
