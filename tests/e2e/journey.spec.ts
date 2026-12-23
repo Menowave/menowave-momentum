@@ -152,10 +152,12 @@ test("free member: quiz → results → sign up → Momentum Guide → Action �
   await page.getByLabel("My first Action").fill("Lights out by 10:30");
   await page.getByRole("button", { name: "Start my first Action" }).click();
   await expect(page.getByRole("heading", { name: "Lights out by 10:30" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "My Momentum Guide", exact: true })).toBeVisible();
   await shot(page, "06-today-action");
   await page.getByRole("button", { name: /I did it/ }).click();
   await expect(page.getByText("First one done! Your future self just did a happy dance. Carefully. Mind the knees. 🎉")).toBeVisible();
   await expect(page.locator("#next-h")).toHaveText(new RegExp([...POOLS.doneForToday, ...SIMPLE.doneForToday].map(escapeRe).join("|")));
+  await expect(page.getByRole("link", { name: "My Momentum Guide", exact: true })).toBeVisible();
   await shot(page, "07-today-done");
   await page.reload();
   await expect(page.getByText(/1 day of showing up/)).toBeVisible();
@@ -205,13 +207,18 @@ test("free member: quiz → results → sign up → Momentum Guide → Action �
   await page.goto("/today");
   await expect(page.getByRole("heading", { name: /Log my sleep within 30 minutes of waking/ })).toBeVisible();
   await expect(page.getByRole("link", { name: "✏️ Make it yours" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "My Momentum Guide", exact: true })).toBeVisible();
   await shot(page, "11-today-plus");
 
   // My Momentum: a row of boxes per Action for this week.
-  await page.getByRole("link", { name: "My Momentum" }).click();
+  await page.getByRole("link", { name: "My Momentum", exact: true }).click();
   await expect(page.getByRole("heading", { name: "1 day of showing up" })).toBeVisible();
   await expect(page.getByRole("img", { name: /Lights out by 10:30, .*: done/ })).toHaveCount(1);
+  await expect(page.getByRole("link", { name: "My Momentum Guide", exact: true })).toBeVisible();
   await shot(page, "11b-my-momentum");
+  await page.getByRole("link", { name: "About my Take Back Target" }).click();
+  await page.getByRole("link", { name: "My Momentum Guide", exact: true }).click();
+  await expect(page).toHaveURL(/\/guide\//);
 
   await page.goto("/journal");
   // The sample-entries button is gone now that real answers are allowed (Dec 21 2026).

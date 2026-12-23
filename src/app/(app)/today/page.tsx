@@ -16,6 +16,7 @@ import { Waves } from "@/components/waves";
 import { LockedActionSlot } from "@/components/locked-action";
 import { CheerToast, DoneButton, RestDayLink } from "./next-step";
 import { PlusIntent } from "./plus-intent";
+import { GuideChip } from "@/components/guide-chip";
 import { INTENT_COOKIE } from "@/content/intent";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -71,6 +72,7 @@ export default async function Today() {
           <FocusIcon focus={focus.key} size={32} />
           <span>{focus.title} · Day {phase.displayDay} of {PHASE_LENGTH_DAYS}</span>
         </p>
+        {next !== "fix" && <div className="mt-3"><GuideChip focus={focus.key} /></div>}
         {back && <p className="mt-3 rounded-2xl bg-blush p-3 font-medium">{lineForDay("backAfterGap", v.today)}</p>}
       </header>
 

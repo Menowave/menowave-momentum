@@ -13,6 +13,7 @@ import { LockedActionSlot } from "@/components/locked-action";
 import { expertBySlug, shortName } from "@/content/experts";
 import { hasPlusFeatures } from "@/lib/domain/entitlements";
 import { MomentumWelcome } from "@/components/momentum-welcome";
+import { GuideChip } from "@/components/guide-chip";
 import { supabaseServer } from "@/lib/supabase/server";
 import { localDate } from "@/lib/domain/dates";
 
@@ -93,7 +94,10 @@ export default async function MyMomentum() {
         <div className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-mist" aria-hidden>
           <div className="h-full rounded-full bg-gradient-to-r from-[#65d3df] via-[#9089b2] to-[#c85878]" style={{ width: `${Math.max(pct, 3)}%` }} />
         </div>
-        <Link href="/focus" className="mt-3 inline-flex min-h-10 items-center text-[0.95rem] font-medium text-berry underline underline-offset-4">About my Take Back Target</Link>
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <GuideChip focus={v.cycle.focus} />
+          <Link href="/focus" className="inline-flex min-h-10 items-center text-[0.95rem] font-medium text-berry underline underline-offset-4">About my Take Back Target</Link>
+        </div>
       </Card>
 
       <section aria-labelledby="week-h" className="flex flex-col gap-4">

@@ -7,6 +7,7 @@ import { hasPlusFeatures } from "@/lib/domain/entitlements";
 import { phaseState, PHASE_LENGTH_DAYS } from "@/lib/domain/phase";
 import { ButtonLink, Hint, PageTitle } from "@/components/ui";
 import { TeamCard } from "@/components/team";
+import { GuideChip } from "@/components/guide-chip";
 
 export const metadata: Metadata = { title: "My Take Back Target" };
 
@@ -28,6 +29,7 @@ export default async function MyFocus() {
       </p>
 
       <ButtonLink href="/today" className="w-full">Go to my next step</ButtonLink>
+      <div className="-mt-2 flex justify-center"><GuideChip focus={focus.key} /></div>
 
       <TeamCard focus={focus} />
 
