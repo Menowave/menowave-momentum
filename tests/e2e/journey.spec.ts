@@ -58,7 +58,7 @@ test("free member: quiz → results → sign up → Momentum Guide → Action �
   await page.getByRole("button", { name: /Honestly\? No idea\./ }).click();
 
   // Q1 fitness: tap two
-  await expect(page.getByRole("heading", { name: "How has your body felt when you move in the past month?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "How does your body feel when you move these days?" })).toBeVisible();
   await page.getByLabel("Feeling weaker").check();
   await page.getByLabel("Stiffness or aches").check();
   await shot(page, "02-quiz");
