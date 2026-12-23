@@ -12,6 +12,7 @@ import { createFirstAction } from "@/server/actions/momentum";
 import { LockedActionSlot } from "@/components/locked-action";
 import { expertBySlug, shortName } from "@/content/experts";
 import { hasPlusFeatures } from "@/lib/domain/entitlements";
+import { MomentumWelcome } from "@/components/momentum-welcome";
 
 export const metadata: Metadata = { title: "My Momentum" };
 
@@ -64,6 +65,7 @@ export default async function MyMomentum() {
 
   return (
     <div className="flex flex-col gap-6">
+      <MomentumWelcome />
       <PageTitle eyebrow="My Momentum" title={m.streak.current > 0 ? `${m.streak.current} ${m.streak.current === 1 ? "day" : "days"} of showing up` : "Your streak starts today"}>
         {m.streak.longest > m.streak.current ? `Your best so far: ${m.streak.longest} days. 🔥` : "Every check-in counts, rest days too. 🔥"}
       </PageTitle>

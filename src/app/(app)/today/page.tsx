@@ -155,6 +155,7 @@ export default async function Today() {
             <p aria-hidden className="text-[2rem]">🎉</p>
             <h2 id="next-h" className="mt-1 text-[1.71rem]">{lineForDay("doneForToday", v.today)}</h2>
             <p className="mt-2 text-muted">{restedToday ? lineForDay("restDay", v.today, 1) : "Trust in yourself isn't a feeling you wait for. It's a rep, and you just did one! See you tomorrow."}</p>
+            <ButtonLink href="/momentum" className="mt-5 w-full">Next step: see my progress →</ButtonLink>
             {plus && <Link href="/journal" className="mt-3 inline-flex min-h-12 items-center font-semibold text-berry underline">Want to jot down how you feel? (optional)</Link>}
           </>
         )}

@@ -53,11 +53,11 @@ export type PoolKey = keyof typeof POOLS;
  */
 export const SIMPLE: Record<PoolKey, readonly string[]> = {
   doneForToday: [
-    "Huzzah! Done for today. 🎉",
+    "Huzzah! Done for today.",
     "Done for today! Nice work.",
-    "Celebrate! You did it today. 🎉",
+    "Celebrate! You did it today.",
     "That's a wrap for today. Well done.",
-    "All done for today. We're proud of you. 💜",
+    "All done for today. We're proud of you.",
     "Nice work today! See you tomorrow.",
   ],
   actionDone: ["Nice work! ✓", "Huzzah! ✓", "Done! 🎉", "Good job! ✓", "Celebrate! 🎉", "Way to go! ✓", "Yes! That's one done. ✓"],

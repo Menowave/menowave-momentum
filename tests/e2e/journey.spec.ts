@@ -148,8 +148,16 @@ test("free member: quiz → results → sign up → Momentum Guide → Action �
   await page.reload();
   await expect(page.getByText(/1 day of showing up/)).toBeVisible();
 
+  // Done card's one button goes to My Momentum, which says hello once (Suzi, Dec 23).
+  await page.getByRole("link", { name: "Next step: see my progress →" }).click();
+  await expect(page).toHaveURL(/\/momentum$/);
+  await expect(page.getByRole("heading", { name: "This is your progress tracker." })).toBeVisible();
+  await shot(page, "07a-momentum-welcome");
+  await page.getByRole("button", { name: "Got it" }).click();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "This is your progress tracker." })).toBeHidden();
+
   // Free sees her 2 expert Actions locked; tapping one explains the upgrade.
-  await page.goto("/momentum");
   await expect(page.getByRole("link", { name: "Edit Lights out by 10:30" })).toBeVisible();
   await page.getByRole("button", { name: /Action 2 from/ }).click();
   await expect(page.getByRole("heading", { name: "Dr. Funke picked 2 more Actions for your Target." })).toBeVisible();
@@ -267,6 +275,7 @@ test("email link opened in a different browser (like Gmail's in-app browser) kee
 
   // My Momentum offers to set up her first Action right there (no "Showed up" row).
   await p2.goto("/momentum");
+  await p2.getByRole("button", { name: "Got it" }).click();
   await expect(p2.getByText("Showed up")).toHaveCount(0);
   await p2.getByLabel("Set up your first Action").fill("Stretch for 5 minutes");
   await p2.getByRole("button", { name: "Start my first Action" }).click();

@@ -19,7 +19,7 @@ export function PublicShell({ children, signedIn = false, onSignIn = false }: { 
   return (
     <>
       <BetaBanner />
-      <header className="mx-auto flex w-full max-w-xl items-center justify-between gap-3 px-5 pb-3 pt-4">
+      <header className="mx-auto flex w-full max-w-xl items-center justify-between gap-3 px-5 pb-3 pt-6">
         <Link href="/" aria-label="Menopause Momentum home">
           <Wordmark />
         </Link>
@@ -41,7 +41,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <>
       <BetaBanner />
-      <header className="mx-auto flex w-full max-w-xl items-center justify-between gap-3 px-5 pb-3 pt-4">
+      <header className="mx-auto flex w-full max-w-xl items-center justify-between gap-3 px-5 pb-3 pt-6">
         <Link href="/today" aria-label="Today">
           <Wordmark />
         </Link>
