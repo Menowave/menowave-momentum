@@ -90,7 +90,7 @@ export default async function Today() {
 
       {survey && (
         <Link href={`/feedback/${survey}`} className="flex items-center justify-between gap-3 rounded-[1.5rem] bg-gradient-to-r from-[#d87b95] to-[#b0476b] px-5 py-4 font-semibold text-white shadow-[0_14px_30px_-16px_rgba(176,71,107,0.7)]">
-          <span>{survey === "day3" ? "Day 3 check-in: how's it going?" : "Day 7 check-in: 2 minutes, last one!"}<span className="block text-[0.85rem] font-normal opacity-95">A few quick questions for our beta testers</span></span>
+          <span>{survey === "day3" ? "Day 3 check-in: how's it going?" : "Day 5 check-in: 3 minutes, last one!"}<span className="block text-[0.85rem] font-normal opacity-95">A few quick questions for our beta testers</span></span>
           <span aria-hidden>→</span>
         </Link>
       )}

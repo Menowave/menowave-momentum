@@ -280,7 +280,7 @@ test("email link opened in a different browser (like Gmail's in-app browser) kee
   await other.close();
 });
 
-test("private beta: Free first, day-3 check-in, Plus through Jan 31 once, day 7, then Keep Plus", async ({ page }) => {
+test("private beta: Free first, day-3 check-in, Plus through Jan 31 once, day 5, then Keep Plus", async ({ page }) => {
   // A wrong code is a plain 404.
   await page.goto("/join/not-the-code");
   // Streaming pages send 200 before notFound() renders, so check the content.
@@ -327,7 +327,7 @@ test("private beta: Free first, day-3 check-in, Plus through Jan 31 once, day 7,
     admin.auth.admin.updateUserById(uid, { app_metadata: { ...fresh.user!.app_metadata, beta_invite: new Date(Date.now() - days * 86_400_000).toISOString() } });
 
   // Day 3: the Free check-in appears; answering it unlocks Plus.
-  await backdate(3);
+  await backdate(2);
   await page.goto("/today");
   await page.getByRole("link", { name: /Day 3 check-in/ }).click();
   await expect(page.getByRole("heading", { name: "How's it going so far?" })).toBeVisible();
@@ -354,10 +354,10 @@ test("private beta: Free first, day-3 check-in, Plus through Jan 31 once, day 7,
   const { count } = await admin.from("memberships").select("id", { count: "exact", head: true }).eq("user_id", uid);
   expect(count).toBe(1);
 
-  // Day 7: the Plus check-in appears.
-  await backdate(7);
+  // Day 5: the Plus check-in appears.
+  await backdate(4);
   await page.goto("/today");
-  await expect(page.getByRole("link", { name: /Day 7 check-in/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Day 5 check-in/ })).toBeVisible();
   const { data: fb } = await admin.from("beta_feedback").select("survey, answers").eq("user_id", uid);
   expect(fb).toHaveLength(1);
   expect(fb![0].answers).toMatchObject({ easy: "4", guide: "Yes", keepFree: "Sample: yes, it's simple" });

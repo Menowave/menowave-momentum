@@ -1,4 +1,4 @@
-/** Beta check-ins (Suzi, Dec 20 2026): day 3 (Free) and day 7 (Plus; key "day14" kept for the DB). 6 to 8 questions, about 2 minutes. */
+/** Beta check-ins (Suzi, Dec 20 2026): day 3 (Free) and day 5 (Plus; key "day14" kept for the DB). 6 to 8 questions, about 2 minutes. */
 export type Question =
   | { id: string; kind: "scale"; label: string; min: number; max: number; low: string; high: string }
   | { id: string; kind: "choice"; label: string; options: string[] }
@@ -18,7 +18,7 @@ export const SURVEYS: Record<"day3" | "day14", { title: string; intro: string; q
     ],
   },
   day14: {
-    title: "One week in. How is it really going?",
+    title: "A few days in. How is it really going?",
     intro: "8 quick questions about Plus. Thank you for helping us. Your Plus stays free through January 31.",
     questions: [
       { id: "recommend", kind: "scale", label: "How likely are you to recommend it to a friend?", min: 0, max: 10, low: "Not at all", high: "Absolutely" },

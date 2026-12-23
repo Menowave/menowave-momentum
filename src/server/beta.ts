@@ -53,10 +53,14 @@ export function keepPlusPrompt(ms: MembershipLike[], now = Date.now()): { state:
   if (b.state === "active" && new Date(b.until).getTime() - now > 7 * DAY) return null;
   return { state: b.state, untilLabel: untilLabel(b.until) };
 }
-/** Plus starts on day 4 (or right after the day-3 check-in), so testers see Free first (Suzi, Dec 20 2026). */
-export const PLUS_FROM_DAY = 4;
-/** Check-ins: day 3 covers Free, day 7 covers Plus. The final one is stored as "day14" (DB key kept, no new SQL). */
-export const CHECKIN_DAYS = { day3: 3, day14: 7 } as const;
+/**
+ * Ages are FULL days since her beta start, so age 0 = calendar day 1.
+ * Shortened Dec 23 2026 (Suzi: all answers in by Mon Dec 28): day-3 check-in on calendar day 3 (age 2),
+ * Plus right after it or on calendar day 4 (age 3), final check-in on calendar day 5 (age 4).
+ */
+export const PLUS_FROM_DAY = 3;
+/** Check-ins: day 3 covers Free, day 5 covers Plus. The final one is stored as "day14" (DB key kept, no new SQL). */
+export const CHECKIN_DAYS = { day3: 2, day14: 4 } as const;
 
 /** Marks a signed-in member as a tester (once) when she opens the invite link while signed in. */
 export async function enrollBeta(userId: string): Promise<void> {
@@ -79,7 +83,7 @@ type BetaToday = { reload: boolean; survey: Survey | null };
  * Everything the beta needs on Today, in one pass:
  * 1. Invite cookie on this device -> mark her a tester (app_metadata.beta_invite = start time). Free for now.
  * 2. From day 4, or once she's answered the day-3 check-in, give Plus through Jan 31 once.
- * 3. Day 3 and day 7 (counted from her beta start) -> check-in card.
+ * 3. Day 3 and day 5 (calendar days from her beta start) -> check-in card.
  * Never breaks Today: any failure just means no beta extras.
  */
 export async function betaToday(v: Viewer): Promise<BetaToday> {

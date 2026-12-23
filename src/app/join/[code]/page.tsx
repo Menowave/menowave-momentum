@@ -35,7 +35,7 @@ export default async function Join({ params }: PageProps<"/join/[code]">) {
         <span className="rounded-full bg-white/70 p-5 shadow-[0_20px_40px_-24px_rgba(90,82,135,0.55)]"><WaveMark size={48} /></span>
         <p className="text-[0.75rem] font-medium uppercase tracking-[0.24em] text-rose">Private beta</p>
         <h1 className="text-[2.6rem] leading-[1.05]">{v?.cycle ? "Welcome back! You're all set." : "You're one of our first testers."}</h1>
-        <p className="max-w-sm text-[1.1rem] text-muted">You&apos;ll start on the free version, and on day 4 Plus unlocks, free through January 31. Use it like it&apos;s yours, then tell us honestly what helped and what didn&apos;t in two quick check-ins (day 3 and day 7).</p>
+        <p className="max-w-sm text-[1.1rem] text-muted">You&apos;ll start on the free version, and on day 4 Plus unlocks, free through January 31. Use it like it&apos;s yours, then tell us honestly what helped and what didn&apos;t in two quick check-ins (day 3 and day 5).</p>
         <ButtonLink href={v?.cycle ? "/momentum" : v ? "/today" : "/quiz"} className="mt-2 min-h-14 w-full">{v?.cycle ? "Go to My Momentum" : v ? "Start my beta" : "I'm ready to feel like me again"}</ButtonLink>
         <p className="text-[0.85rem] text-muted">No card needed. Nothing renews.</p>
       </section>
