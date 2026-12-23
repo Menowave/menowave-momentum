@@ -43,7 +43,7 @@ export default async function MyFocus() {
             On Free, your target stays with the Momentum Guide you opened. <Link href="/upgrade?from=focus" className="font-semibold text-berry underline">Plus</Link> lets you switch any time.
           </Hint>
         )}
-        <Link href="/quiz" className="min-h-12 py-3 font-semibold text-berry underline">Retake the quiz</Link>
+        <Link href="/quiz?retake=1" className="min-h-12 py-3 font-semibold text-berry underline">Retake the quiz</Link>
       </section>
     </div>
   );

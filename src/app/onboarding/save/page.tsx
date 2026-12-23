@@ -30,7 +30,9 @@ export default function SaveOnboarding() {
       }
       if (handoff) {
         const r = await claimQuiz(handoff, tz);
-        if (!r.ok) return setError(r.error);
+        // Already claimed (e.g. she reopened the email link after typing the code): just take her home.
+        // Today sends her to her results if she has none yet.
+        if (!r.ok) return router.replace("/today");
         return router.replace(r.focus ? "/today" : "/results");
       }
       router.replace("/results");

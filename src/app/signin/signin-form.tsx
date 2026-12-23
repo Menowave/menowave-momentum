@@ -7,6 +7,12 @@ import { supabaseBrowser } from "@/lib/supabase/browser";
 import { Button, Hint } from "@/components/ui";
 import { LEGAL } from "@/content/links";
 
+/** Carries her beta invite inside the email link, so it still counts if the link opens in another browser. */
+function betaParam() {
+  const m = document.cookie.match(/(?:^|; )mm_beta=([^;]+)/);
+  return m ? `&b=${m[1]}` : "";
+}
+
 export function SignInForm({ next, linkError }: { next: string; linkError: boolean }) {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -34,7 +40,7 @@ export function SignInForm({ next, linkError }: { next: string; linkError: boole
     });
     const { error } = await mailer.auth.signInWithOtp({
       email: email.trim(),
-      options: { shouldCreateUser: true, emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
+      options: { shouldCreateUser: true, emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}${betaParam()}` },
     });
     setBusy(false);
     if (error) {

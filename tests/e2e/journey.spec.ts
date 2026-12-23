@@ -192,9 +192,9 @@ test("free member: quiz → results → sign up → Momentum Guide → Action �
   await shot(page, "11b-my-momentum");
 
   await page.goto("/journal");
-  await page.getByRole("button", { name: "Fill with sample entries" }).click();
-  await expect(page.getByText("Sample: hot flash")).toBeVisible();
-  await page.locator('input[name="label"]').fill("Sample: headache");
+  // The sample-entries button is gone now that real answers are allowed (Dec 21 2026).
+  await expect(page.getByRole("button", { name: "Fill with sample entries" })).toHaveCount(0);
+  await page.locator('input[name="label"]').fill("Headache");
   await page.locator("label").filter({ hasText: /^2$/ }).click();
   await page.getByRole("button", { name: "Save entry" }).click();
   await expect(page.getByText("Saved.")).toBeVisible();

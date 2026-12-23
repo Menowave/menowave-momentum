@@ -22,7 +22,7 @@ function concernSentence(labels: string[]) {
   return `You mentioned ${pick.join(" and ")}${labels.length > 2 ? ", and more" : ""}.`;
 }
 
-export function ResultsView({ signedIn, serverRanked, firstName }: { signedIn: boolean; serverRanked: FocusKey[]; firstName: string | null }) {
+export function ResultsView({ signedIn, serverRanked, firstName, hasTarget }: { signedIn: boolean; serverRanked: FocusKey[]; firstName: string | null; hasTarget: boolean }) {
   const router = useRouter();
   const [draft, setDraft] = useState<Draft | null>(null);
   const [choice, setChoice] = useState<FocusKey | null>(null);
@@ -38,9 +38,11 @@ export function ResultsView({ signedIn, serverRanked, firstName }: { signedIn: b
     setDraft(d);
     setChoice((d.focus as FocusKey) ?? null);
     if (d.finished && !d.email) router.replace("/quiz");
-  }, [router]);
+    // Already set up and nothing new to save (she pressed Back from Today): take her home.
+    else if (hasTarget && !d.finished) router.replace("/today");
+  }, [router, hasTarget]);
 
-  if (!draft) return <p className="py-10 text-center text-muted">Loading your results…</p>;
+  if (!draft || (hasTarget && !draft.finished)) return <p className="py-10 text-center text-muted">Loading your results…</p>;
 
   const fromDraft = draft.finished;
   // Older drafts finished before the quiz asked for email: send her back for that one step.
@@ -195,7 +197,7 @@ export function ResultsView({ signedIn, serverRanked, firstName }: { signedIn: b
         </Button>
         {!signedIn && <Hint>Next, we&apos;ll email you a 6-digit code so your results are saved. No card needed.</Hint>}
         <p className="text-[0.85rem] text-muted">These results reflect what you shared. They aren&apos;t a diagnosis or a measure of severity.</p>
-        <Link href="/quiz" className="min-h-12 py-3 text-center font-medium text-berry underline" onClick={() => saveDraft({ ...draft, step: 0, finished: false })}>
+        <Link href="/quiz?retake=1" className="min-h-12 py-3 text-center font-medium text-berry underline" onClick={() => saveDraft({ ...draft, step: 0, finished: false })}>
           Change my answers
         </Link>
       </div>

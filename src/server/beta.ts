@@ -58,6 +58,20 @@ export const PLUS_FROM_DAY = 4;
 /** Check-ins: day 3 covers Free, day 7 covers Plus. The final one is stored as "day14" (DB key kept, no new SQL). */
 export const CHECKIN_DAYS = { day3: 3, day14: 7 } as const;
 
+/** Marks a signed-in member as a tester (once) when she opens the invite link while signed in. */
+export async function enrollBeta(userId: string): Promise<void> {
+  try {
+    if (!betaOpen() || Date.now() >= Date.parse(BETA.enrollUntil)) return;
+    const admin = supabaseAdmin();
+    const { data } = await admin.auth.admin.getUserById(userId);
+    const user = data.user;
+    if (!user || user.app_metadata?.beta_invite) return;
+    await admin.auth.admin.updateUserById(userId, { app_metadata: { ...user.app_metadata, beta_invite: new Date().toISOString() } });
+  } catch (e) {
+    console.error("enrollBeta", String(e));
+  }
+}
+
 export type Survey = "day3" | "day14";
 type BetaToday = { reload: boolean; survey: Survey | null };
 
