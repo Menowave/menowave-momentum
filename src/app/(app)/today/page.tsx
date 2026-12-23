@@ -81,7 +81,7 @@ export default async function Today() {
           <span>
             {keepPlus.state === "active" ? `Your free Plus runs through ${keepPlus.untilLabel}` : "Your free Plus has ended"}
             <span className="block text-[0.85rem] font-normal opacity-95">
-              {keepPlus.state === "active" ? "Keep Plus for $9.99 a month, and you won't be charged until then." : "Keep Plus for $9.99 a month to get your expert Actions back."}
+              {keepPlus.state === "active" ? "Keep Plus for $9.99 a month, and you won't be charged until then." : "Keep Plus for $9.99 a month to get your Aligned Actions back."}
             </span>
           </span>
           <span aria-hidden>→</span>
@@ -118,7 +118,7 @@ export default async function Today() {
             </h2>
             <p className="mt-2">
               {plus
-                ? `Sometimes you want someone to just tell you what to do. Other times you need to trust yourself. Your plan has both: ${shortName(lead)}'s 2 proven Actions, plus 1 from you.`
+                ? `Sometimes you want someone to just tell you what to do. Other times you need to trust yourself. Your plan has both: 2 Aligned Actions designed by ${shortName(lead)}, plus 1 of your own.`
                 : `What's one small thing you can do every day this week to ${focus.wantLine}? Start today.`}
             </p>
             <form action={createFirstAction} className="mt-4 flex flex-col gap-2">
@@ -165,7 +165,7 @@ export default async function Today() {
         <Card tone="mist">
           <p className="font-semibold">Not sure what to pick? We&apos;ve got you. 🙋‍♀️</p>
           <p className="mt-1 text-muted">
-            Decision fatigue is real. With Plus, {shortName(lead)} adds 2 proven Actions to yours, so you get a full 3-Action plan for your Take Back Target. No guessing required.
+            Decision fatigue is real. With Plus, {shortName(lead)} adds 2 Aligned Actions to yours, so you get a full 3-Action plan for your Take Back Target. No guessing required.
           </p>
           <Link href="/upgrade?from=write" className="mt-1 inline-flex min-h-12 items-center font-semibold text-berry underline">Get my 3-Action plan · $9.99/mo</Link>
         </Card>
@@ -182,7 +182,7 @@ export default async function Today() {
           <span aria-hidden className="text-muted transition-transform group-open:rotate-180">⌄</span>
         </summary>
         <div className="mt-3 flex flex-col gap-3">
-          {plus && <p className="text-[0.95rem] text-muted">2 proven Actions from {shortName(lead)} + 1 from you. Don&apos;t love one? Tap ✏️ Edit and make it exactly what you need.</p>}
+          {plus && <p className="text-[0.95rem] text-muted">2 Aligned Actions from {shortName(lead)} + 1 of your own. Don&apos;t love one? Tap ✏️ Edit and make it exactly what you need.</p>}
           {active.map((a) => (
             <div key={a.id} className={`flex items-center gap-4 rounded-3xl border p-4 ${a.locked ? "border-dashed border-line bg-mist/50" : "border-line"}`}>
               {a.locked ? (

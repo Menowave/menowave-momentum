@@ -62,7 +62,7 @@ export default async function Setup() {
       )}
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-[1.42rem]">My personal Action</h2>
+        <h2 className="text-[1.42rem]">My own Action</h2>
         <Card tone="blush">
           <ActionFields
             prefix="personal_"
@@ -77,8 +77,8 @@ export default async function Setup() {
 
       {!plus && (
         <Card tone="mist">
-          <p className="flex items-center gap-2 font-semibold"><Lock /> Want {shortName(lead)}&apos;s 2 expert Actions too?</p>
-          <p className="mt-1 text-muted">Plus adds 2 Actions designed by your lead expert. Your personal Action stays exactly as it is.</p>
+          <p className="flex items-center gap-2 font-semibold"><Lock /> Want {shortName(lead)}&apos;s 2 Aligned Actions too?</p>
+          <p className="mt-1 text-muted">Plus adds 2 Aligned Actions designed by your lead expert. Your own Action stays exactly as it is.</p>
           <Link href="/upgrade?from=setup" className="mt-1 inline-block min-h-12 py-3 font-semibold text-berry underline">See Plus</Link>
         </Card>
       )}

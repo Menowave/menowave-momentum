@@ -30,7 +30,7 @@ export function LockedActionSlot({ n, expert, children }: { n: number; expert: s
       >
         <div className="flex flex-col gap-3 p-6 text-center">
           <p aria-hidden className="text-[2rem]">🙌</p>
-          <h2 className="text-[1.8rem] leading-tight">{expert} picked 2 more Actions for your Target.</h2>
+          <h2 className="text-[1.8rem] leading-tight">{expert} designed 2 Aligned Actions for your Target.</h2>
           <p className="text-muted">No deciding, just doing. Edit them any time ✏️</p>
           <Link href="/upgrade?from=locked" className="mt-2 inline-flex min-h-14 items-center justify-center rounded-full bg-berry px-6 font-semibold text-white">
             Unlock with Plus · $9.99/mo

@@ -18,7 +18,7 @@ export default async function ChangeFocus({ searchParams }: PageProps<"/focus/ch
   return (
     <form action={chooseFocus} className="flex flex-col gap-5">
       <PageTitle title="What are you taking back now?">
-        Your history, streak and personal Action stay with you. Your expert Actions for {FOCUSES[v.cycle.focus].shortLabel} will be archived, not deleted.
+        Your history, streak and your own Action stay with you. Your Aligned Actions for {FOCUSES[v.cycle.focus].shortLabel} will be archived, not deleted.
       </PageTitle>
       {typeof error === "string" && <p role="alert" className="rounded-xl bg-blush p-3 text-berry-dark">{error}</p>}
       <Hint>Choose one, then confirm below.</Hint>

@@ -23,7 +23,7 @@ export const SURVEYS: Record<"day3" | "day14", { title: string; intro: string; q
     questions: [
       { id: "recommend", kind: "scale", label: "How likely are you to recommend it to a friend?", min: 0, max: 10, low: "Not at all", high: "Absolutely" },
       { id: "pay", kind: "choice", label: "Would you pay $9.99 a month for Plus?", options: ["Yes", "Maybe", "No"] },
-      { id: "feature", kind: "choice", label: "Which Plus feature mattered most?", options: ["The 2 expert Actions", "All my Momentum Guides", "The private journal", "Streak freezes and milestones", "None of them"] },
+      { id: "feature", kind: "choice", label: "Which Plus feature mattered most?", options: ["The 2 Aligned Actions from our experts", "All my Momentum Guides", "The private journal", "Streak freezes and milestones", "None of them"] },
       { id: "price", kind: "text", label: "What's a fair monthly price for Plus?" },
       { id: "disappointed", kind: "choice", label: "How disappointed would you be if Plus went away?", options: ["Very disappointed", "Somewhat disappointed", "Not disappointed"] },
       { id: "worth", kind: "text", label: "What would make it worth paying for?" },

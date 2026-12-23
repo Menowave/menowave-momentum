@@ -39,7 +39,7 @@ export default async function Upgrade({ searchParams }: PageProps<"/upgrade">) {
       {beta?.state === "ended" && (
         <Card tone="sea">
           <p className="font-semibold">Thank you for testing with us. Your free Plus has ended.</p>
-          <p className="mt-1 text-[0.95rem]">Your own Action and your history are still here. Keep Plus to get your expert Actions back.</p>
+          <p className="mt-1 text-[0.95rem]">Your own Action and your history are still here. Keep Plus to get your Aligned Actions back.</p>
         </Card>
       )}
       {canceled && <p role="status" className="rounded-2xl bg-sea p-3">No problem. You weren&apos;t charged.</p>}
@@ -49,7 +49,7 @@ export default async function Upgrade({ searchParams }: PageProps<"/upgrade">) {
         <ul className="flex flex-col gap-2">
           {[
             "Every Momentum Guide matched to your results",
-            focus ? `2 Actions designed by ${focus.lead === "suzi-barrett" ? "Suzi" : "your lead expert"}, editable to fit your life` : "2 expert-designed Actions, editable to fit your life",
+            focus ? `2 Aligned Actions designed by ${focus.lead === "suzi-barrett" ? "Suzi" : "your lead expert"}, editable to fit your life` : "2 Aligned Actions designed by our experts, editable to fit your life",
             "Your private journal for symptoms, mood, energy and sleep",
             "Streak freezes and milestones",
             "Change your Take Back Target or retake the quiz any time",
@@ -61,7 +61,7 @@ export default async function Upgrade({ searchParams }: PageProps<"/upgrade">) {
         </ul>
         <p className="mt-4 font-display text-[1.6rem] font-semibold">$9.99<span className="text-[1rem] font-medium"> / month</span></p>
         <p className="text-[0.9rem] text-muted">
-          Renews monthly at $9.99 until you cancel. Cancel any time in Account; you keep Plus until the end of the month you paid for. Your personal Action and history always stay yours.
+          Renews monthly at $9.99 until you cancel. Cancel any time in Account; you keep Plus until the end of the month you paid for. Your own Action and history always stay yours.
         </p>
         <form action="/api/stripe/checkout" method="post" className="mt-4">
           <Button type="submit" className="w-full" disabled={!stripeConfigured()}>Start Plus</Button>

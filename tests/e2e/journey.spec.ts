@@ -162,10 +162,10 @@ test("free member: quiz → results → sign up → Momentum Guide → Action �
   // Free sees her 2 expert Actions locked; tapping one explains the upgrade.
   await expect(page.getByRole("link", { name: "Edit Lights out by 10:30" })).toBeVisible();
   await page.getByRole("button", { name: /Action 2 from/ }).click();
-  await expect(page.getByRole("heading", { name: "Dr. Funke picked 2 more Actions for your Target." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Dr. Funke designed 2 Aligned Actions for your Target." })).toBeVisible();
   await shot(page, "07b-locked-popup");
   await page.getByRole("button", { name: "Maybe later" }).click();
-  await expect(page.getByRole("heading", { name: "Dr. Funke picked 2 more Actions for your Target." })).toBeHidden();
+  await expect(page.getByRole("heading", { name: "Dr. Funke designed 2 Aligned Actions for your Target." })).toBeHidden();
 
   // Old /fix links still land on the renamed Momentum Guide page.
   await page.goto("/fix/sleep");

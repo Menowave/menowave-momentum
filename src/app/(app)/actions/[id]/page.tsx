@@ -23,7 +23,7 @@ export default async function EditAction({ params, searchParams }: PageProps<"/a
 
   return (
     <div className="flex flex-col gap-6">
-      <PageTitle eyebrow={a.kind === "personal" ? "My personal Action" : "Expert Action"} title="Edit this Action">
+      <PageTitle eyebrow={a.kind === "personal" ? "My own Action" : "Aligned Action"} title="Edit this Action">
         Lower the goal, change the days, or reword it. Doable beats perfect.
       </PageTitle>
       {error && <p role="alert" className="rounded-xl bg-blush p-3 text-berry-dark">Please give your Action a name and how often.</p>}

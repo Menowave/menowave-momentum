@@ -34,8 +34,8 @@ export default async function Processing({ searchParams }: PageProps<"/upgrade/p
     return (
       <div className="flex flex-col gap-4 pt-4">
         <h1 className="text-[2.12rem]">Welcome to Plus.</h1>
-        <p>Your full plan is unlocked. Let&apos;s add your expert Actions.</p>
-        <Link href="/momentum/setup" className="inline-flex min-h-12 items-center justify-center rounded-full bg-berry px-6 font-semibold text-white">Set up my expert Actions</Link>
+        <p>Your full plan is unlocked. Let&apos;s add your Aligned Actions.</p>
+        <Link href="/momentum/setup" className="inline-flex min-h-12 items-center justify-center rounded-full bg-berry px-6 font-semibold text-white">Set up my Aligned Actions</Link>
       </div>
     );
 
