@@ -195,7 +195,7 @@ export function ResultsView({ signedIn, serverRanked, firstName, hasTarget }: { 
         <Button onClick={submit} disabled={pending}>
           {pending ? "Saving…" : signedIn ? "This is my Take Back Target" : "Save my results"}
         </Button>
-        {!signedIn && <Hint>Next, we&apos;ll email you a 6-digit code so your results are saved. No card needed.</Hint>}
+        {!signedIn && <Hint>Next, we&apos;ll email you a sign-in code so your results are saved. No card needed.</Hint>}
         <p className="text-[0.85rem] text-muted">These results reflect what you shared. They aren&apos;t a diagnosis or a measure of severity.</p>
         <Link href="/quiz?retake=1" className="min-h-12 py-3 text-center font-medium text-berry underline" onClick={() => saveDraft({ ...draft, step: 0, finished: false })}>
           Change my answers

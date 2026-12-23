@@ -42,7 +42,7 @@ export default function AuthCallback() {
       router.refresh();
     };
     if (!access_token || !refresh_token) {
-      // The link and the 6-digit code are one pass: once she typed the code, the link is used up.
+      // The link and the sign-in code are one pass: once she typed the code, the link is used up.
       // If she's already signed in on this browser, just carry on.
       sb.auth.getSession().then(({ data }) => (data.session ? go() : setFailed(true)));
       return;
@@ -57,7 +57,7 @@ export default function AuthCallback() {
         <>
           <h1 role="alert" className="text-[1.9rem] leading-tight">This link has already been used.</h1>
           <p className="mt-3 text-[1.05rem] text-muted">
-            The link and the 6-digit code in that email work only once, together. Enter your email, type in the new code we send you, and you&apos;ll pick up where you left off.
+            The link and the sign-in code in that email work only once, together. Enter your email, type in the new code we send you, and you&apos;ll pick up where you left off.
           </p>
           <Link href={retry} className="mt-6 inline-flex min-h-14 w-full items-center justify-center rounded-full bg-berry px-6 font-semibold text-white">Send me a new code</Link>
         </>

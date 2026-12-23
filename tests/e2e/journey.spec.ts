@@ -20,7 +20,7 @@ async function latestCode(email: string) {
     const id = r.messages?.[0]?.ID;
     if (id) {
       const m = await fetch(`http://127.0.0.1:54324/api/v1/message/${id}`).then((r) => r.json());
-      const code = String(m.Text ?? m.HTML).match(/\b(\d{6})\b/)?.[1];
+      const code = String(m.Text ?? m.HTML).match(/\b(\d{6,10})\b/)?.[1];
       if (code) return code;
     }
     await new Promise((r) => setTimeout(r, 500));
@@ -116,10 +116,10 @@ test("free member: quiz → results → sign up → Momentum Guide → Action �
   expect(JSON.stringify(lead)).not.toMatch(/night sweats|sleep|fitness/i);
   await page.getByRole("textbox", { name: "Email" }).fill(email);
   await page.getByRole("button", { name: "Send my code" }).click();
-  await page.getByLabel("6-digit code").fill("000000");
+  await page.getByLabel("Sign-in code").fill("000000");
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.locator("p[role=alert]")).toContainText("didn't work");
-  await page.getByLabel("6-digit code").fill(await latestCode(email));
+  await page.getByLabel("Sign-in code").fill(await latestCode(email));
   await page.getByRole("button", { name: "Continue" }).click();
 
   // No choices after she picks her target: straight to one next step.
@@ -266,7 +266,7 @@ test("email link opened in a different browser (like Gmail's in-app browser) kee
   await page.getByRole("button", { name: "Save my results" }).click();
   await page.getByRole("textbox", { name: "Email" }).fill(email);
   await page.getByRole("button", { name: "Send my code" }).click();
-  await expect(page.getByLabel("6-digit code")).toBeVisible();
+  await expect(page.getByLabel("Sign-in code")).toBeVisible();
 
   // A brand-new browser context has none of this browser's storage or cookies.
   const other = await browser.newContext({ viewport: { width: 390, height: 844 } });
@@ -320,7 +320,7 @@ test("private beta: Free first, day-3 check-in, Plus through Jan 31 once, day 5,
   await page.getByRole("button", { name: "Save my results" }).click();
   await page.getByRole("textbox", { name: "Email" }).fill(email);
   await page.getByRole("button", { name: "Send my code" }).click();
-  await page.getByLabel("6-digit code").fill(await latestCode(email));
+  await page.getByLabel("Sign-in code").fill(await latestCode(email));
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByText(/Your next step/)).toBeVisible();
 

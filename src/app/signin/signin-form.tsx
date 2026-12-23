@@ -70,7 +70,7 @@ export function SignInForm({ next, linkError }: { next: string; linkError: boole
       <h1 className="text-[2.01rem]">{saving ? "Save your results" : "Sign in"}</h1>
       {stage === "email" ? (
         <form onSubmit={sendCode} className="mt-4 flex flex-col gap-4" noValidate>
-          <p>{saving ? "Enter your email and we'll send you a 6-digit code. That's your account. No password to remember." : "Enter your email and we'll send you a 6-digit code."}</p>
+          <p>{saving ? "Enter your email and we'll send you a sign-in code. That's your account. No password to remember." : "Enter your email and we'll send you a sign-in code."}</p>
           <label className="flex flex-col gap-1">
             <span className="font-medium">Email</span>
             <input
@@ -101,7 +101,7 @@ export function SignInForm({ next, linkError }: { next: string; linkError: boole
             Enter the code from the email below. Or tap the sign-in link in the email. That works too, even if it opens in your email app.
           </p>
           <label className="flex flex-col gap-1">
-            <span className="font-medium">6-digit code</span>
+            <span className="font-medium">Sign-in code</span>
             <input
               inputMode="numeric"
               autoComplete="one-time-code"

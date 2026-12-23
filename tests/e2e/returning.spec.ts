@@ -37,7 +37,7 @@ test("back button and reused email link always land her home, invite kept", asyn
   await page.getByRole("button", { name: "Save my results" }).click();
   await page.getByRole("button", { name: "Send my code" }).click();
   const { code, link } = await mail(email);
-  await page.getByLabel("6-digit code").fill(code);
+  await page.getByLabel("Sign-in code").fill(code);
   await page.getByRole("button", { name: "Continue" }).click();
   await page.waitForURL(/today/); await page.waitForLoadState("networkidle");
   await say(page, "after code");
