@@ -5,7 +5,7 @@ import { requireViewer } from "@/server/viewer";
 import { hasPlusFeatures } from "@/lib/domain/entitlements";
 import { FOCUSES } from "@/content/focuses";
 import { Button, Card, PageTitle, StagingFlag } from "@/components/ui";
-import { stripeConfigured } from "@/server/stripe";
+import { stripeConfigured, stripeTestMode } from "@/server/stripe";
 import { betaPlusState, untilLabel } from "@/server/beta";
 
 export const metadata: Metadata = { title: "Menopause Momentum Plus" };
@@ -66,7 +66,7 @@ export default async function Upgrade({ searchParams }: PageProps<"/upgrade">) {
         <form action="/api/stripe/checkout" method="post" className="mt-4">
           <Button type="submit" className="w-full" disabled={!stripeConfigured()}>Start Plus</Button>
         </form>
-        <p className="mt-2 text-[0.85rem] text-muted">Secure checkout by Stripe. Beta: test mode only, no real charges.</p>
+        <p className="mt-2 text-[0.85rem] text-muted">Secure checkout by Stripe.{stripeTestMode() ? " Beta: test mode only, no real charges." : ""}</p>
       </Card>
 
       <Card tone="mist">

@@ -15,6 +15,8 @@ import { ActionCircle } from "./checkin";
 import { Waves } from "@/components/waves";
 import { LockedActionSlot } from "@/components/locked-action";
 import { CheerToast, DoneButton, RestDayLink } from "./next-step";
+import { PlusIntent } from "./plus-intent";
+import { INTENT_COOKIE } from "@/content/intent";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { ensureStarterActions } from "@/server/starter";
@@ -55,8 +57,11 @@ export default async function Today() {
   const action = due[0];
   const back = !!m.lastCheckin && !m.streak.checkedInToday && daysBetween(m.lastCheckin, v.today) >= BACK_AFTER_DAYS;
 
+  const plusIntent = jar.get(INTENT_COOKIE)?.value === "plus";
+
   return (
     <div className="flex flex-col gap-5">
+      {plusIntent && <PlusIntent go={!plus} />}
       <header>
         <h1 className="text-[2.12rem]">
           {greeting(localHour(new Date(), v.timezone))}

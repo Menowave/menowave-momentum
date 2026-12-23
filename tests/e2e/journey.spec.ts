@@ -393,3 +393,38 @@ test("private beta: Free first, day-3 check-in, Plus through Jan 31 once, day 5,
   await expect(page.getByText("Thank you for testing with us. Your free Plus has ended.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Start Plus" })).toBeVisible();
 });
+
+test("a 'Get Plus' link (/email/plus) counts as email and lands her on Plus after sign-up; signed in, straight to Plus", async ({ page }) => {
+  const email = `plus-${Date.now()}@example.test`;
+  await page.goto("/email/plus");
+  await expect(page).toHaveURL(/\/$/);
+  await page.goto("/quiz");
+  await page.getByLabel("First name").fill("Pat");
+  await page.getByRole("checkbox", { name: /Consumer Health Data Privacy Notice/ }).check();
+  await page.getByRole("button", { name: "Start my quiz" }).click();
+  await page.getByRole("button", { name: "Skip this one" }).click();
+  await page.getByLabel("Feeling weaker").check();
+  await page.getByRole("button", { name: "Next" }).click();
+  for (let i = 2; i <= 8; i++) {
+    await page.getByRole("button", { name: "Skip for now" }).click();
+    if (i % 2 === 0) await keepGoing(page);
+  }
+  await page.getByRole("button", { name: "See my results" }).click();
+  await page.getByRole("textbox", { name: "Email" }).fill(email);
+  await page.getByRole("button", { name: "See my results" }).click();
+  await page.getByRole("radio").first().check();
+  await page.getByRole("button", { name: "Save my results" }).click();
+  await page.getByRole("textbox", { name: "Email" }).fill(email);
+  await page.getByRole("button", { name: "Send my code" }).click();
+  await page.getByLabel("Sign-in code").fill(await latestCode(email));
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page).toHaveURL(/\/upgrade\?from=link/);
+  const { data: users } = await admin.auth.admin.listUsers();
+  expect(users.users.find((u) => u.email === email)?.app_metadata.source).toBe("email");
+  // Only once: Today is Today again afterwards.
+  await page.goto("/today");
+  await expect(page).toHaveURL(/\/today$/);
+  // Signed in, a Plus link goes straight to Plus.
+  await page.goto("/ig/plus");
+  await expect(page).toHaveURL(/\/upgrade\?from=link/);
+});

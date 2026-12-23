@@ -14,6 +14,9 @@ export function stripe(): Stripe {
   return client;
 }
 
+/** Sandbox keys: the Plus page says no real charges. Disappears by itself once live keys go in. */
+export const stripeTestMode = () => (process.env.STRIPE_SECRET_KEY ?? "").startsWith("sk_test_");
+
 export const stripeConfigured = () => Boolean(process.env.STRIPE_SECRET_KEY && process.env.STRIPE_PRICE_PLUS);
 
 type MembershipStatus = "active" | "trialing" | "past_due" | "canceled" | "pending" | "incomplete" | "unpaid";

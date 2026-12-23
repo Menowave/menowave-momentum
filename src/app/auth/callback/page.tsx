@@ -33,6 +33,7 @@ export default function AuthCallback() {
     if (src && isSourceKey(src) && !/(?:^|; )mm_src=/.test(document.cookie)) {
       document.cookie = `${SOURCE_COOKIE}=${src}; path=/; max-age=${SOURCE_MAX_AGE}; samesite=lax; secure`;
     }
+    if (url.searchParams.get("i") === "plus") document.cookie = `mm_intent=plus; path=/; max-age=86400; samesite=lax; secure`;
     setRetry(`/signin?next=${encodeURIComponent(next)}`);
     const hash = new URLSearchParams(url.hash.slice(1));
     const access_token = hash.get("access_token");

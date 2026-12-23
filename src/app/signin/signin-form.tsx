@@ -11,7 +11,8 @@ import { LEGAL } from "@/content/links";
 function betaParam() {
   const m = document.cookie.match(/(?:^|; )mm_beta=([^;]+)/);
   const s = document.cookie.match(/(?:^|; )mm_src=([^;]+)/);
-  return (m ? `&b=${m[1]}` : "") + (s ? `&s=${s[1]}` : "");
+  const i = /(?:^|; )mm_intent=plus/.test(document.cookie);
+  return (m ? `&b=${m[1]}` : "") + (s ? `&s=${s[1]}` : "") + (i ? "&i=plus" : "");
 }
 
 export function SignInForm({ next, linkError }: { next: string; linkError: boolean }) {
