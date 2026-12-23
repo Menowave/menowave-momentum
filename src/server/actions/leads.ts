@@ -5,6 +5,7 @@ import { getViewer } from "@/server/viewer";
 import { HEALTH_CONSENT_VERSION } from "@/content/links";
 import { EMAIL_OPTIN, EMAIL_RE, SMS_OPTIN, normalizeUsPhone } from "@/content/consents";
 import { sendToGhl, type LeadRow } from "@/server/leads";
+import { sourceFromCookie } from "@/server/source";
 
 export type LeadResult = { ok: true } | { ok: false; error: string };
 
@@ -53,9 +54,17 @@ export async function captureLead(input: {
   if (input.emailOptIn === true) Object.assign(row, { email_opt_in: true, email_opt_in_at: now, email_opt_in_version: EMAIL_OPTIN.version, email_opt_in_text: EMAIL_OPTIN.text, ...proof });
   if (wantsSms && phone) Object.assign(row, { phone, sms_opt_in: true, sms_opt_in_at: now, sms_opt_in_version: SMS_OPTIN.version, sms_opt_in_text: SMS_OPTIN.text, ...proof });
 
-  const saved = prev
-    ? await admin.from("leads").update(row).eq("id", prev.id).select("*").single()
-    : await admin.from("leads").insert(row).select("*").single();
+  // Where she first found us (first link wins). Kept only here, never sent to GHL.
+  const src = await sourceFromCookie();
+  if (src && !prev?.source) row.source = src;
+  const write = (r: Record<string, unknown>) =>
+    prev ? admin.from("leads").update(r).eq("id", prev.id).select("*").single() : admin.from("leads").insert(r).select("*").single();
+  let saved = await write(row);
+  if (saved.error && "source" in row && /source/.test(saved.error.message)) {
+    // The "source" column isn't on the live database yet: save everything else.
+    delete row.source;
+    saved = await write(row);
+  }
   if (saved.error) console.error("captureLead", saved.error.message);
   const lead = (saved.data ?? { ...prev, ...row }) as LeadRow & { id?: string };
   const sent = await sendToGhl({

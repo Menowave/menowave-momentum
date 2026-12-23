@@ -10,7 +10,8 @@ import { LEGAL } from "@/content/links";
 /** Carries her beta invite inside the email link, so it still counts if the link opens in another browser. */
 function betaParam() {
   const m = document.cookie.match(/(?:^|; )mm_beta=([^;]+)/);
-  return m ? `&b=${m[1]}` : "";
+  const s = document.cookie.match(/(?:^|; )mm_src=([^;]+)/);
+  return (m ? `&b=${m[1]}` : "") + (s ? `&s=${s[1]}` : "");
 }
 
 export function SignInForm({ next, linkError }: { next: string; linkError: boolean }) {

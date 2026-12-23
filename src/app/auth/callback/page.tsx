@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { SOURCE_COOKIE, SOURCE_MAX_AGE, isSourceKey } from "@/content/sources";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabaseBrowser } from "@/lib/supabase/browser";
@@ -26,6 +27,11 @@ export default function AuthCallback() {
     const beta = url.searchParams.get("b");
     if (beta && /^[a-z0-9-]{4,40}$/i.test(beta)) {
       document.cookie = `mm_beta=${encodeURIComponent(beta)}; path=/; max-age=${30 * 86400}; samesite=lax; secure`;
+    }
+    // So does where she first found us (first link wins).
+    const src = url.searchParams.get("s");
+    if (src && isSourceKey(src) && !/(?:^|; )mm_src=/.test(document.cookie)) {
+      document.cookie = `${SOURCE_COOKIE}=${src}; path=/; max-age=${SOURCE_MAX_AGE}; samesite=lax; secure`;
     }
     setRetry(`/signin?next=${encodeURIComponent(next)}`);
     const hash = new URLSearchParams(url.hash.slice(1));

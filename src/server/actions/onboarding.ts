@@ -12,6 +12,7 @@ import { isValidTimeZone, localDate } from "@/lib/domain/dates";
 import { hasPlusFeatures } from "@/lib/domain/entitlements";
 import { env } from "@/lib/env";
 import { HEALTH_CONSENT_VERSION } from "@/content/links";
+import { recordSource } from "@/server/source";
 
 type Consent = { at: string; version: string };
 const validConsent = (c: unknown): c is Consent =>
@@ -61,6 +62,7 @@ export async function saveAssessment(input: { responses: unknown; focus: string 
   // Health answers are only stored with her recorded consent.
   if (!validConsent(input.consent)) return { ok: false, error: CONSENT_ERROR };
   await recordConsent(viewer.userId, input.consent);
+  await recordSource(viewer.userId);
 
   const row = {
     user_id: viewer.userId,

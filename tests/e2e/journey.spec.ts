@@ -37,15 +37,17 @@ async function keepGoing(page: import("@playwright/test").Page) {
 test("free member: quiz → results → sign up → Momentum Guide → Action → check-in; then Plus", async ({ page }) => {
   const email = `tester-${Date.now()}@example.test`;
 
-  await page.goto("/");
+  // She came from our Instagram link (only the label is kept, first link wins).
+  await page.goto("/ig");
+  await expect(page).toHaveURL(/\/$/);
   // First visit: the name flows into the logo once, then gets out of her way.
   await expect(page.locator("#mm-intro")).toBeVisible();
   await shot(page, "00-intro");
   await expect(page.locator("#mm-intro")).toHaveCount(0, { timeout: 5000 });
   await shot(page, "01-welcome");
   await page.getByRole("link", { name: "I'm ready to feel like me again" }).first().click();
-  // Never again on later visits.
-  await page.goto("/");
+  // Never again on later visits. A second link doesn't replace the first.
+  await page.goto("/msg");
   await expect(page.locator("#mm-intro")).toHaveCount(0);
   await page.getByRole("link", { name: "I'm ready to feel like me again" }).first().click();
   await page.getByLabel("First name").fill("Dana");
@@ -126,6 +128,10 @@ test("free member: quiz → results → sign up → Momentum Guide → Action �
   await expect(page.getByRole("heading", { name: /Good (morning|afternoon|evening), Dana\./ })).toBeVisible();
   await expect(page.getByText(/Your next step · 1 of 2 today/)).toBeVisible();
   await shot(page, "04-today-start");
+  const { data: srcLead } = await admin.from("leads").select("source").eq("email", email).single();
+  expect(srcLead?.source).toBe("ig");
+  const { data: srcUsers } = await admin.auth.admin.listUsers();
+  expect(srcUsers.users.find((u) => u.email === email)?.app_metadata.source).toBe("ig");
   await page.getByRole("link", { name: "Read it now" }).click();
   await expect(page.getByRole("heading", { name: "Perimenopause Sleep Guide", exact: true })).toBeVisible();
   await shot(page, "05-fix");
@@ -248,6 +254,7 @@ async function latestLink(email: string) {
 
 test("email link opened in a different browser (like Gmail's in-app browser) keeps her quiz and choice", async ({ page, browser }) => {
   const email = `link-${Date.now()}@example.test`;
+  await page.goto("/podcast");
   await page.goto("/quiz");
   await page.getByLabel("First name").fill("Lee");
   await page.getByRole("checkbox", { name: /Consumer Health Data Privacy Notice/ }).check();
@@ -274,6 +281,9 @@ test("email link opened in a different browser (like Gmail's in-app browser) kee
   await p2.goto(await latestLink(email));
   await expect(p2.getByText(/Take Back Your Strength · Day 1 of 60/)).toBeVisible();
   await expect(p2.getByText(/Your next step/)).toBeVisible();
+  // Where she came from survives the switch of browser.
+  const { data: users } = await admin.auth.admin.listUsers();
+  expect(users.users.find((u) => u.email === email)?.app_metadata.source).toBe("podcast");
 
   // My Momentum offers to set up her first Action right there (no "Showed up" row).
   await p2.goto("/momentum");
