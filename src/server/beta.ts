@@ -14,10 +14,10 @@ export const BETA = {
   days: 14,
   /** No headcount limit (Suzi, Dec 21): the link closes by date instead. This is only a safety net if the link leaks publicly. */
   cap: 300,
-  /** Link stops accepting new testers at the end of Dec 23 2026, US Pacific (testers start by Dec 23). */
-  joinUntil: "2026-12-24T08:00:00Z",
+  /** Link stops accepting new testers at the end of Dec 24 2026, US Pacific (reopened one day for latecomers, Suzi Dec 24). */
+  joinUntil: "2026-12-25T08:00:00Z",
   /** One extra day to finish signing up after opening the link. */
-  enrollUntil: "2026-12-25T08:00:00Z",
+  enrollUntil: "2026-12-26T08:00:00Z",
   note: "beta-invite",
   cookie: "mm_beta",
   /** Tester Plus ends at the end of Jan 31 2027, US Pacific (Suzi chose "everyone free until Jan 31"). */
