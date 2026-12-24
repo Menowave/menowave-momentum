@@ -55,6 +55,21 @@ test("back button and reused email link always land her home, invite kept", asyn
   await page.goto("/join/msg-4990d583"); await say(page, "join again signed in");
   await page.getByRole("link", { name: "Go to My Momentum" }).click(); await page.waitForURL(/momentum/); await say(page, "after join button");
   expect((await meta(email))?.beta_invite).toBeTruthy();
+  // Signed out on a new phone browser (Messenger forgot her): the invite offers "Already started? Sign in" and brings her back without redoing the quiz.
+  const fresh = await browser.newContext({ ...devices["iPhone 13"] });
+  const p3 = await fresh.newPage();
+  await fetch(`http://127.0.0.1:54324/api/v1/messages`, { method: "DELETE" }).catch(() => {});
+  await p3.goto("/join/msg-4990d583");
+  await p3.getByRole("link", { name: "Sign in with your email" }).click();
+  await p3.getByRole("textbox", { name: "Email" }).fill(email);
+  await p3.getByRole("button", { name: "Send my code" }).click();
+  await p3.getByLabel("Sign-in code").fill((await mail(email)).code);
+  await p3.getByRole("button", { name: "Continue" }).click();
+  await p3.waitForURL(/localhost:3000\/join\//); await say(p3, "signed back in from invite");
+  await expect(p3.getByText("Welcome back! You're all set.")).toBeVisible();
+  await p3.getByRole("link", { name: "Go to My Momentum" }).click(); await p3.waitForURL(/momentum/);
+  await expect(p3.getByText(/Day 1 of 60/).first()).toBeVisible();
+  await fresh.close();
 });
 
 test("link opened in another browser keeps the beta invite", async ({ page, browser }) => {
