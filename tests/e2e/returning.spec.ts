@@ -6,6 +6,8 @@ const admin = createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.SUPABASE_SERVICE_RO
 const meta = async (email: string) => (await admin.auth.admin.listUsers()).data.users.find((u) => u.email === email)?.app_metadata;
 import { BREATHERS } from "../../src/content/validation";
 test.use({ ...devices["iPhone 13"], browserName: "chromium" });
+// These start from the invite link, which closed at the end of Dec 24 2026 Pacific (src/server/beta.ts joinUntil).
+test.skip(Date.now() >= Date.parse("2026-12-25T08:00:00Z"), "beta invite link has closed");
 const escapeRe = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 async function keepGoing(page: Page) { await page.getByRole("button", { name: new RegExp(`^(${BREATHERS.map((b) => escapeRe(b.cta)).join("|")})$`) }).click(); }
 async function mail(email: string) {

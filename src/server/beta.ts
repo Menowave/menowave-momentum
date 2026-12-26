@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { supabaseServer } from "@/lib/supabase/server";
 import type { Viewer } from "@/server/viewer";
+import { localDate } from "@/lib/domain/dates";
 
 /**
  * Private beta for ~20 MSG members (Suzi, Dec 20 2026): Free days 1-3, then Plus free through Jan 31 2027
@@ -76,6 +77,9 @@ export async function enrollBeta(userId: string): Promise<void> {
   }
 }
 
+/** The final (Plus) check-in shows from the calendar day after Plus turned on, never the same day. */
+export const finalCheckinReady = (plusDay: string, today: string) => plusDay < today;
+
 export type Survey = "day3" | "day14";
 type BetaToday = { reload: boolean; survey: Survey | null };
 
@@ -113,15 +117,25 @@ export async function betaToday(v: Viewer): Promise<BetaToday> {
       if (!mine && (all ?? 0) < BETA.cap) {
         // Everyone keeps Plus through Jan 31; anyone joining later still gets at least 2 weeks.
         const expires = new Date(Math.max(Date.parse(BETA.plusUntil), Date.now() + BETA.days * DAY)).toISOString();
-        const { error: e } = await admin.from("memberships").insert({ user_id: v.userId, tier: "plus", source: "comp", status: "active", expires_at: expires, note: BETA.note });
+        const { data: mineRow, error: e } = await admin.from("memberships").insert({ user_id: v.userId, tier: "plus", source: "comp", status: "active", expires_at: expires, note: BETA.note }).select("id").single();
         if (e) console.error("beta plus", e.message);
-        else return { reload: true, survey: null };
+        else {
+          // Two Today loads at the same moment can both grant (seen Dec 26): keep the first grant, drop ours if it lost.
+          const { data: grants } = await admin.from("memberships").select("id").eq("user_id", v.userId).eq("note", BETA.note).order("created_at").order("id");
+          if (grants && grants.length > 1 && grants[0].id !== mineRow.id) await admin.from("memberships").delete().eq("id", mineRow.id);
+          return { reload: true, survey: null };
+        }
       }
     }
 
     if (error) return none; // feedback table missing: no check-in cards
-    if (age >= CHECKIN_DAYS.day14 && !has.has("day14")) return { reload: false, survey: "day14" };
+    // The first check-in always comes first (Dec 26 2026: a late tester saw the final one first).
     if (age >= CHECKIN_DAYS.day3 && !has.has("day3")) return { reload: false, survey: "day3" };
+    // The final one asks about Plus, so it waits until she's had Plus since at least yesterday (her local day).
+    if (age >= CHECKIN_DAYS.day14 && !has.has("day14")) {
+      const { data: plusRow } = await admin.from("memberships").select("created_at").eq("user_id", v.userId).eq("tier", "plus").order("created_at").limit(1).maybeSingle();
+      if (plusRow && finalCheckinReady(localDate(new Date(plusRow.created_at), v.timezone), v.today)) return { reload: false, survey: "day14" };
+    }
     return none;
   } catch (e) {
     console.error("betaToday", String(e));

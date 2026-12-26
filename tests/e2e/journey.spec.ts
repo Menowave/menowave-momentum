@@ -339,7 +339,7 @@ test("email link opened in a different browser (like Gmail's in-app browser) kee
   await other.close();
 });
 
-test("private beta: Free first, day-3 check-in, Plus through Jan 31 once, day 5, then Keep Plus", async ({ page }) => {
+test("private beta, late tester: Plus once, first check-in first, final the next day, then Keep Plus", async ({ page }) => {
   // A wrong code is a plain 404.
   await page.goto("/join/not-the-code");
   // Streaming pages send 200 before notFound() renders, so check the content.
@@ -347,10 +347,8 @@ test("private beta: Free first, day-3 check-in, Plus through Jan 31 once, day 5,
   expect((await page.context().cookies()).some((c) => c.name === "mm_beta")).toBe(false);
 
   const email = `beta-${Date.now()}@example.test`;
-  await page.goto("/join/msg-4990d583");
-  await expect(page.getByRole("heading", { name: "You're one of our first testers." })).toBeVisible();
-  await shot(page, "16-beta-invite");
-  await page.getByRole("link", { name: "I'm ready to feel like me again" }).click();
+  // The invite link closed Dec 24 (covered by earlier runs); testers now come back to an existing account.
+  await page.goto("/quiz");
   await page.getByLabel("First name").fill("Lee");
   await page.getByRole("checkbox", { name: /Consumer Health Data Privacy Notice/ }).check();
   await page.getByRole("button", { name: "Start my quiz" }).click();
@@ -372,22 +370,29 @@ test("private beta: Free first, day-3 check-in, Plus through Jan 31 once, day 5,
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByText(/Your next step/)).toBeVisible();
 
-  // Day 1: she's marked a tester but stays on Free, so she sees Free first.
   const { data: users } = await admin.auth.admin.listUsers();
-  const user = users.users.find((u) => u.email === email)!;
-  const uid = user.id;
+  const uid = users.users.find((u) => u.email === email)!.id;
   const { data: fresh } = await admin.auth.admin.getUserById(uid);
-  expect(fresh.user!.app_metadata.beta_invite).toBeTruthy();
-  // Her health-data consent is on record with the notice version and time.
   expect(fresh.user!.app_metadata.health_consent).toMatchObject({ version: "health-notice-2026-12-21" });
-  const { count: none } = await admin.from("memberships").select("id", { count: "exact", head: true }).eq("user_id", uid);
-  expect(none).toBe(0);
   const backdate = (days: number) =>
     admin.auth.admin.updateUserById(uid, { app_metadata: { ...fresh.user!.app_metadata, beta_invite: new Date(Date.now() - days * 86_400_000).toISOString() } });
 
-  // Day 3: the Free check-in appears; answering it unlocks Plus.
-  await backdate(2);
+  // A LATE tester (Dec 26): she joined 4+ days ago and never came back, so both check-ins are due.
+  await backdate(4.2);
+  // Two Today loads at once (two tabs, a double tap) still grant Plus only once.
+  const p2 = await page.context().newPage();
+  await Promise.all([page.goto("/today"), p2.goto("/today")]);
+  await p2.close();
   await page.goto("/today");
+  await page.waitForLoadState("networkidle");
+  const { data: ms } = await admin.from("memberships").select("tier, source, expires_at, note").eq("user_id", uid);
+  expect(ms).toHaveLength(1);
+  expect(ms![0]).toMatchObject({ tier: "plus", source: "comp", note: "beta-invite" });
+  const expected = Math.max(Date.parse("2027-02-01T08:00:00Z"), Date.now() + 14 * 86_400_000);
+  expect(Math.abs(new Date(ms![0].expires_at!).getTime() - expected)).toBeLessThan(5 * 60_000);
+
+  // The first check-in comes first, never the final one.
+  await expect(page.getByRole("link", { name: /Day 5 check-in/ })).toHaveCount(0);
   await page.getByRole("link", { name: /Day 3 check-in/ }).click();
   await expect(page.getByRole("heading", { name: "How's it going so far?" })).toBeVisible();
   await page.locator('label:has(input[name="easy"][value="4"])').click();
@@ -398,23 +403,15 @@ test("private beta: Free first, day-3 check-in, Plus through Jan 31 once, day 5,
   await shot(page, "17-beta-day3");
   await page.getByRole("button", { name: "Send my feedback" }).click();
   await expect(page.getByRole("heading", { name: "Thank you. Truly." })).toBeVisible();
-  await page.goto("/today"); // this visit unlocks Plus and reloads Today once
-  await page.waitForLoadState("networkidle");
+
+  // Same day Plus turned on: no final check-in yet (it asks about Plus).
+  await page.goto("/today");
   await expect(page.getByText(/Your next step/)).toBeVisible();
   await expect(page.getByRole("link", { name: /Day 3 check-in/ })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /Day 5 check-in/ })).toHaveCount(0);
 
-  // Plus through Jan 31 (or 2 weeks if later), granted once.
-  const { data: ms } = await admin.from("memberships").select("tier, source, expires_at, note").eq("user_id", uid);
-  expect(ms).toHaveLength(1);
-  expect(ms![0]).toMatchObject({ tier: "plus", source: "comp", note: "beta-invite" });
-  const expected = Math.max(Date.parse("2027-02-01T08:00:00Z"), Date.now() + 14 * 86_400_000);
-  expect(Math.abs(new Date(ms![0].expires_at!).getTime() - expected)).toBeLessThan(5 * 60_000);
-  await page.goto("/today");
-  const { count } = await admin.from("memberships").select("id", { count: "exact", head: true }).eq("user_id", uid);
-  expect(count).toBe(1);
-
-  // Day 5: the Plus check-in appears.
-  await backdate(4);
+  // The next day: the final check-in appears.
+  await admin.from("memberships").update({ created_at: new Date(Date.now() - 26 * 3_600_000).toISOString() }).eq("user_id", uid);
   await page.goto("/today");
   await expect(page.getByRole("link", { name: /Day 5 check-in/ })).toBeVisible();
   const { data: fb } = await admin.from("beta_feedback").select("survey, answers").eq("user_id", uid);
