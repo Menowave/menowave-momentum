@@ -36,3 +36,12 @@ export function parseFrequency(type: unknown, times: unknown): Frequency | null 
   }
   return null;
 }
+
+/**
+ * Which days of this week she can tap on My Momentum (Suzi, Dec 26 2026): today and every earlier day of the
+ * current week, even before the Action was added (Plus Actions arrive mid-week). Never a future day, never last week.
+ * Streaks are recomputed from history on every read, so filling in or undoing a day keeps them correct.
+ */
+export function canMarkDay(date: LocalDate, today: LocalDate): boolean {
+  return date <= today && date >= weekStart(today);
+}

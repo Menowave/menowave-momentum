@@ -5,8 +5,10 @@ import { loadMomentum, freqOf } from "@/server/momentum";
 import { FOCUSES } from "@/content/focuses";
 import { FocusIcon } from "@/components/icons";
 import { phaseState, PHASE_LENGTH_DAYS } from "@/lib/domain/phase";
-import { addDays, weekStart } from "@/lib/domain/dates";
-import { frequencyText } from "@/lib/domain/cadence";
+import { addDays, localDate, weekStart } from "@/lib/domain/dates";
+import { canMarkDay, frequencyText } from "@/lib/domain/cadence";
+import { DayBox } from "./day-box";
+import { STATE, type State } from "./day-states";
 import { ButtonLink, Card, PageTitle } from "@/components/ui";
 import { createFirstAction } from "@/server/actions/momentum";
 import { LockedActionSlot } from "@/components/locked-action";
@@ -15,19 +17,11 @@ import { hasPlusFeatures } from "@/lib/domain/entitlements";
 import { MomentumWelcome } from "@/components/momentum-welcome";
 import { GuideChip } from "@/components/guide-chip";
 import { supabaseServer } from "@/lib/supabase/server";
-import { localDate } from "@/lib/domain/dates";
 
 export const metadata: Metadata = { title: "My Momentum" };
 
 const DAY = ["M", "T", "W", "T", "F", "S", "S"];
 const DAY_NAME = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-// Suzi's 3 colors = 3 states (Dec 20 2026). A missed day is simply blank.
-const STATE = {
-  done: { cls: "bg-[#6c6499] border-[#6c6499] text-white", mark: "✓", word: "done" },
-  freeze: { cls: "bg-[#8fdde6] border-[#8fdde6] text-[#1d4f56]", mark: "❄", word: "streak freeze" },
-  rest: { cls: "bg-[#efb7c7] border-[#efb7c7] text-[#6b2a40]", mark: "☾", word: "rest day" },
-} as const;
-type State = keyof typeof STATE | null;
 
 /**
  * My Momentum (Suzi, Dec 20 2026): one row per Action, 7 boxes for this week. Done = filled in her
@@ -58,23 +52,6 @@ export default async function MyMomentum() {
 
   const frozen = new Set(m.streak.frozenDays);
   const dayState = (d: string): State => (checkins.get(d) === "rest" ? "rest" : frozen.has(d) ? "freeze" : null);
-
-  const Box = ({ date, state, label }: { date: string; state: State; label: string }) => {
-    const future = date > v.today;
-    const today = date === v.today;
-    const st = state ? STATE[state] : null;
-    return (
-      <span
-        role="img"
-        aria-label={`${label}: ${st ? st.word : future ? "coming up" : "open"}`}
-        className={`flex aspect-square w-full items-center justify-center rounded-xl border-2 text-[0.85rem] font-semibold ${
-          st ? st.cls : future ? "border-dashed border-line bg-white/40" : "border-line bg-white/80"
-        } ${today ? "ring-2 ring-berry ring-offset-2 ring-offset-linen" : ""}`}
-      >
-        {st?.mark ?? ""}
-      </span>
-    );
-  };
 
   return (
     <div className="flex flex-col gap-6">
@@ -119,6 +96,8 @@ export default async function MyMomentum() {
           </form>
         )}
 
+        {active.length > 0 && <p className="-mt-2 text-[0.9rem] text-muted">Tap a day to check it off. Tap it again to undo.</p>}
+
         {active.map((a) => {
           const done = new Set(a.dates);
           return (
@@ -132,7 +111,7 @@ export default async function MyMomentum() {
               </div>
               <div className="grid grid-cols-7 gap-2">
                 {week.map((d, i) => (
-                  <Box key={d} date={d} state={done.has(d) ? "done" : dayState(d)} label={`${a.label}, ${DAY_NAME[i]}`} />
+                  <DayBox key={d} actionId={a.id} date={d} state={done.has(d) ? "done" : dayState(d)} label={`${a.label}, ${DAY_NAME[i]}`} today={d === v.today} future={d > v.today} tappable={canMarkDay(d, v.today)} />
                 ))}
               </div>
               {a.frequency_type === "weekly" && <p className="mt-1 text-[0.85rem] text-muted">{frequencyText(freqOf(a))}, any days you like. Days off never break your streak.</p>}

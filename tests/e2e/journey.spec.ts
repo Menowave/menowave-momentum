@@ -213,9 +213,34 @@ test("free member: quiz → results → sign up → Momentum Guide → Action �
   // My Momentum: a row of boxes per Action for this week.
   await page.getByRole("link", { name: "My Momentum", exact: true }).click();
   await expect(page.getByRole("heading", { name: "1 day of showing up" })).toBeVisible();
-  await expect(page.getByRole("img", { name: /Lights out by 10:30, .*: done/ })).toHaveCount(1);
+  await expect(page.getByRole("button", { name: /Lights out by 10:30, .*: done/ })).toHaveCount(1);
   await expect(page.getByRole("link", { name: "My Momentum Guide", exact: true })).toBeVisible();
   await shot(page, "11b-my-momentum");
+
+  // Tap a box to check it off, tap again to undo (Suzi, Dec 26). Plus can check off an expert Action right after unlocking.
+  const sleepLog = page.getByRole("button", { name: /^Log my sleep within 30 minutes of waking, / });
+  const sleepN = await sleepLog.count(); // today and every earlier day this week; future days are not
+  await sleepLog.nth(sleepN - 1).click();
+  await expect(page.getByRole("button", { name: /^Log my sleep within 30 minutes of waking, .*: done/ })).toBeVisible();
+  await expect(page.getByText(/1 of 7 days this week|1 of \d this week/).first()).toBeVisible();
+  // Same record Today's "I did it" uses, so Today and My Momentum always agree.
+  const { data: sleepAction } = await admin.from("actions").select("id").eq("user_id", uid).eq("label", "Log my sleep within 30 minutes of waking").single();
+  await expect.poll(async () => (await admin.from("action_logs").select("action_id", { count: "exact", head: true }).eq("action_id", sleepAction!.id)).count).toBe(1);
+  await page.getByRole("button", { name: /^Log my sleep within 30 minutes of waking, .*: done/ }).click();
+  await expect(sleepLog.nth(sleepN - 1)).toHaveAccessibleName(/: open/);
+  await expect.poll(async () => (await admin.from("action_logs").select("action_id", { count: "exact", head: true }).eq("action_id", sleepAction!.id)).count).toBe(0);
+  // Fill in a missed earlier day this week (even before this Action was added), then undo it; the streak follows.
+  const lights = page.getByRole("button", { name: /^Lights out by 10:30, / });
+  const n = await lights.count();
+  if (n >= 2) {
+    await lights.nth(n - 2).click();
+    await expect(page.getByRole("heading", { name: "2 days of showing up" })).toBeVisible();
+    await shot(page, "11c-my-momentum-filled-in");
+    await lights.nth(n - 2).click();
+    await expect(page.getByRole("heading", { name: "1 day of showing up" })).toBeVisible();
+  }
+  expect(n).toBe(sleepN);
+  expect(await page.getByRole("img", { name: /^Lights out by 10:30, .*: coming up/ }).count()).toBe(7 - n);
   await page.getByRole("link", { name: "About my Take Back Target" }).click();
   await page.getByRole("link", { name: "My Momentum Guide", exact: true }).click();
   await expect(page).toHaveURL(/\/guide\//);

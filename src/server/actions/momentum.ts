@@ -6,7 +6,7 @@ import { requireOnboarded, requireViewer } from "@/server/viewer";
 import { FOCUSES, templateByKey } from "@/content/focuses";
 import { hasPlusFeatures } from "@/lib/domain/entitlements";
 import { localDate } from "@/lib/domain/dates";
-import { parseFrequency } from "@/lib/domain/cadence";
+import { canMarkDay, parseFrequency } from "@/lib/domain/cadence";
 import { computeStreak } from "@/lib/domain/streak";
 
 type ActionInput = { label: string; frequency_type: "daily" | "weekly"; times_per_week: number | null; target_value: number | null; target_unit: string | null };
@@ -110,30 +110,42 @@ export async function updateAction(formData: FormData) {
 
 export type CheckinResult = { ok: boolean; done: boolean; milestone: number | null; streak: number; error?: string };
 
-/** Tap the circle. Idempotent per action per local day; also records the day's check-in. */
+/** Tap the circle on Today. Idempotent per action per local day; also records the day's check-in. */
 export async function toggleActionDone(actionId: string): Promise<CheckinResult> {
+  const v = await requireViewer();
+  const today = localDate(new Date(), v.timezone);
+  const sb = await supabaseServer();
+  const { data: log } = await sb.from("action_logs").select("action_id").eq("action_id", actionId).eq("local_date", today).maybeSingle();
+  return setActionDay(actionId, today, !log);
+}
+
+/**
+ * Mark one Action done (or not) on one day: today, or an earlier day this week (canMarkDay). Keeps the day's check-in in step: added with the first Action that day, removed
+ * when the last one is undone (a rest-day check-in is never touched). Streaks are recomputed from history.
+ */
+export async function setActionDay(actionId: string, date: string, done: boolean): Promise<CheckinResult> {
   const v = await requireViewer();
   const sb = await supabaseServer();
   const today = localDate(new Date(), v.timezone);
+  const fail = (error: string): CheckinResult => ({ ok: false, done: !done, milestone: null, streak: 0, error });
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return fail("That day isn't available.");
   const { data: action } = await sb.from("actions").select("id, kind, status").eq("id", actionId).eq("user_id", v.userId).maybeSingle();
-  if (!action || action.status !== "active") return { ok: false, done: false, milestone: null, streak: 0, error: "That Action isn't active." };
-  if (action.kind === "expert" && !hasPlusFeatures(v.tier)) return { ok: false, done: false, milestone: null, streak: 0, error: "This Action is part of Plus." };
+  if (!action || action.status !== "active") return fail("That Action isn't active.");
+  if (action.kind === "expert" && !hasPlusFeatures(v.tier)) return fail("This Action is part of Plus.");
+  if (!canMarkDay(date, today)) return fail("You can fill in days from this week only.");
 
-  const { data: existing } = await sb.from("action_logs").select("action_id").eq("action_id", actionId).eq("local_date", today).maybeSingle();
-  let done: boolean;
-  if (existing) {
-    await sb.from("action_logs").delete().eq("action_id", actionId).eq("local_date", today);
-    const { count } = await sb.from("action_logs").select("action_id", { count: "exact", head: true }).eq("user_id", v.userId).eq("local_date", today);
-    if (!count) await sb.from("checkins").delete().eq("user_id", v.userId).eq("local_date", today).eq("kind", "action");
-    done = false;
+  if (done) {
+    await sb.from("action_logs").upsert({ action_id: actionId, user_id: v.userId, local_date: date }, { onConflict: "action_id,local_date", ignoreDuplicates: true });
+    await sb.from("checkins").upsert({ user_id: v.userId, local_date: date, kind: "action" }, { onConflict: "user_id,local_date", ignoreDuplicates: true });
   } else {
-    await sb.from("action_logs").upsert({ action_id: actionId, user_id: v.userId, local_date: today }, { onConflict: "action_id,local_date", ignoreDuplicates: true });
-    await sb.from("checkins").upsert({ user_id: v.userId, local_date: today, kind: "action" }, { onConflict: "user_id,local_date", ignoreDuplicates: true });
-    done = true;
+    await sb.from("action_logs").delete().eq("action_id", actionId).eq("local_date", date);
+    const { count } = await sb.from("action_logs").select("action_id", { count: "exact", head: true }).eq("user_id", v.userId).eq("local_date", date);
+    if (!count) await sb.from("checkins").delete().eq("user_id", v.userId).eq("local_date", date).eq("kind", "action");
   }
   const streak = await streakFor(v.userId, today, hasPlusFeatures(v.tier));
   revalidatePath("/today");
-  return { ok: true, done, milestone: done ? streak.milestoneReached : null, streak: streak.current };
+  revalidatePath("/momentum");
+  return { ok: true, done, milestone: done && date === today ? streak.milestoneReached : null, streak: streak.current };
 }
 
 /** "I showed up today" on a rest or unscheduled day. Counts toward the streak. */
