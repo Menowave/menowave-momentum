@@ -15,11 +15,13 @@ export const BETA = {
   days: 14,
   /** No headcount limit (Suzi, Dec 21): the link closes by date instead. This is only a safety net if the link leaks publicly. */
   cap: 300,
-  /** Link stops accepting new testers at the end of Dec 24 2026, US Pacific (reopened one day for latecomers, Suzi Dec 24). */
-  joinUntil: "2026-12-25T08:00:00Z",
-  /** One extra day to finish signing up after opening the link. */
-  enrollUntil: "2026-12-26T08:00:00Z",
+  /** Link stops accepting new testers at the end of Fri Jan 1 2027, US Pacific (reopened Dec 27, Suzi). Launch is the week of Jan 4. */
+  joinUntil: "2027-01-02T08:00:00Z",
+  /** Women who opened the link by Friday night have until the end of Sat Jan 2 Pacific to finish signing up (before the Jan 4 launch). */
+  enrollUntil: "2027-01-03T08:00:00Z",
   note: "beta-invite",
+  /** Testers who start from here on (Suzi, Dec 27) see both surveys at once; answering survey 1 turns on Plus right away. */
+  upfrontFrom: "2026-12-27T21:00:00Z",
   cookie: "mm_beta",
   /** Tester Plus ends at the end of Jan 31 2027, US Pacific (Suzi chose "everyone free until Jan 31"). */
   plusUntil: "2027-02-01T08:00:00Z",
@@ -81,7 +83,7 @@ export async function enrollBeta(userId: string): Promise<void> {
 export const finalCheckinReady = (plusDay: string, today: string) => plusDay < today;
 
 export type Survey = "day3" | "day14";
-type BetaToday = { reload: boolean; survey: Survey | null };
+type BetaToday = { reload: boolean; surveys: Survey[]; upfront: boolean };
 
 /**
  * Everything the beta needs on Today, in one pass:
@@ -91,7 +93,7 @@ type BetaToday = { reload: boolean; survey: Survey | null };
  * Never breaks Today: any failure just means no beta extras.
  */
 export async function betaToday(v: Viewer): Promise<BetaToday> {
-  const none = { reload: false, survey: null };
+  const none: BetaToday = { reload: false, surveys: [], upfront: false };
   try {
     const admin = supabaseAdmin();
     const { data: got } = await admin.auth.admin.getUserById(v.userId);
@@ -106,12 +108,13 @@ export async function betaToday(v: Viewer): Promise<BetaToday> {
       if (error) return none;
     }
     const age = Math.floor((Date.now() - new Date(start).getTime()) / DAY);
+    const upfront = start >= BETA.upfrontFrom;
 
     const sb = await supabaseServer();
     const { data: done, error } = await sb.from("beta_feedback").select("survey").eq("user_id", v.userId);
     const has = new Set((error ? [] : (done ?? [])).map((d) => d.survey));
 
-    if (v.tier === "free" && (age >= PLUS_FROM_DAY - 1 && has.has("day3") || age >= PLUS_FROM_DAY)) {
+    if (v.tier === "free" && ((upfront || age >= PLUS_FROM_DAY - 1) && has.has("day3") || age >= PLUS_FROM_DAY)) {
       const { count: mine } = await admin.from("memberships").select("id", { count: "exact", head: true }).eq("user_id", v.userId).eq("note", BETA.note);
       const { count: all } = await admin.from("memberships").select("id", { count: "exact", head: true }).eq("note", BETA.note);
       if (!mine && (all ?? 0) < BETA.cap) {
@@ -123,18 +126,20 @@ export async function betaToday(v: Viewer): Promise<BetaToday> {
           // Two Today loads at the same moment can both grant (seen Dec 26): keep the first grant, drop ours if it lost.
           const { data: grants } = await admin.from("memberships").select("id").eq("user_id", v.userId).eq("note", BETA.note).order("created_at").order("id");
           if (grants && grants.length > 1 && grants[0].id !== mineRow.id) await admin.from("memberships").delete().eq("id", mineRow.id);
-          return { reload: true, survey: null };
+          return { reload: true, surveys: [], upfront };
         }
       }
     }
 
     if (error) return none; // feedback table missing: no check-in cards
+    // New testers (from Dec 27): both surveys on Today from day 1, each open whenever she likes.
+    if (upfront) return { reload: false, surveys: (["day3", "day14"] as const).filter((x) => !has.has(x)), upfront };
     // The first check-in always comes first (Dec 26 2026: a late tester saw the final one first).
-    if (age >= CHECKIN_DAYS.day3 && !has.has("day3")) return { reload: false, survey: "day3" };
+    if (age >= CHECKIN_DAYS.day3 && !has.has("day3")) return { reload: false, surveys: ["day3"], upfront };
     // The final one asks about Plus, so it waits until she's had Plus since at least yesterday (her local day).
     if (age >= CHECKIN_DAYS.day14 && !has.has("day14")) {
       const { data: plusRow } = await admin.from("memberships").select("created_at").eq("user_id", v.userId).eq("tier", "plus").order("created_at").limit(1).maybeSingle();
-      if (plusRow && finalCheckinReady(localDate(new Date(plusRow.created_at), v.timezone), v.today)) return { reload: false, survey: "day14" };
+      if (plusRow && finalCheckinReady(localDate(new Date(plusRow.created_at), v.timezone), v.today)) return { reload: false, surveys: ["day14"], upfront };
     }
     return none;
   } catch (e) {

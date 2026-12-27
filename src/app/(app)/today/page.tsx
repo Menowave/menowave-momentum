@@ -37,7 +37,7 @@ export default async function Today() {
   if (await ensureStarterActions(v)) redirect("/today"); // first visit for this target: Actions are set up for her
   const beta = await betaToday(v); // private beta: Free first, Plus from day 4, check-ins on days 3 and 7
   if (beta.reload) redirect("/today");
-  const survey = beta.survey;
+  const surveys = beta.surveys;
   const keepPlus = keepPlusPrompt(v.memberships);
   const m = await loadMomentum(v);
   const focus = FOCUSES[v.cycle.focus];
@@ -95,12 +95,20 @@ export default async function Today() {
         </Link>
       )}
 
-      {survey && (
-        <Link href={`/feedback/${survey}`} className="flex items-center justify-between gap-3 rounded-[1.5rem] bg-gradient-to-r from-[#d87b95] to-[#b0476b] px-5 py-4 font-semibold text-white shadow-[0_14px_30px_-16px_rgba(176,71,107,0.7)]">
-          <span>{survey === "day3" ? "Day 3 check-in: how's it going?" : "Day 5 check-in: 3 minutes, last one!"}<span className="block text-[0.85rem] font-normal opacity-95">A few quick questions for our beta testers</span></span>
-          <span aria-hidden>→</span>
-        </Link>
-      )}
+      {surveys.map((survey) => {
+        // New testers (Dec 27) see both at once, so each says what it's for. Earlier testers keep the day labels.
+        const [title, sub] = beta.upfront
+          ? survey === "day3"
+            ? ["Survey 1: your first impressions", "About the free version. Answering it turns on Plus, free through Jan 31."]
+            : ["Survey 2: after you've tried Plus", "Best after a day or two with Plus. Open it whenever you're ready."]
+          : [survey === "day3" ? "Day 3 check-in: how's it going?" : "Day 5 check-in: 3 minutes, last one!", "A few quick questions for our beta testers"];
+        return (
+          <Link key={survey} href={`/feedback/${survey}`} className="flex items-center justify-between gap-3 rounded-[1.5rem] bg-gradient-to-r from-[#d87b95] to-[#b0476b] px-5 py-4 font-semibold text-white shadow-[0_14px_30px_-16px_rgba(176,71,107,0.7)]">
+            <span>{title}<span className="block text-[0.85rem] font-normal opacity-95">{sub}</span></span>
+            <span aria-hidden>→</span>
+          </Link>
+        );
+      })}
 
       <CheerToast />
 

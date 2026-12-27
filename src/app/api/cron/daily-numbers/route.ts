@@ -3,9 +3,9 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { SUPPORT_EMAIL } from "@/content/links";
 import { dailyNumbers, dailyNumbersText, type NLead, type NMembership, type NUser } from "@/lib/domain/daily-numbers";
 
-// Runs every morning (vercel.json). Daily emails start Jan 1 2027; ?sample=1 sends one marked sample.
+// Runs every morning (vercel.json). Daily emails start Mon Jan 4 2027 (launch week, Suzi Dec 27); ?sample=1 sends one marked sample.
 // Resend's idempotency key means at most one email per day (and one sample per day), however often it's called.
-const START = "2027-01-01";
+const START = "2027-01-04";
 
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
@@ -26,7 +26,7 @@ export async function GET(req: Request) {
   const mem = await admin.from("memberships").select("user_id, source, status, created_at, updated_at, cancel_at_period_end").eq("source", "stripe").limit(100000);
 
   const result = dailyNumbers(new Date(), users, (leads.data ?? []) as NLead[], (mem.data ?? []) as NMembership[]);
-  if (!sample && result.day < addOneDayBefore(START)) return NextResponse.json({ sent: false, reason: "starts Jan 1" });
+  if (!sample && result.day < addOneDayBefore(START)) return NextResponse.json({ sent: false, reason: "starts Jan 4" });
   const { subject, text } = dailyNumbersText(result, sample);
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -37,7 +37,7 @@ export async function GET(req: Request) {
   return NextResponse.json({ sent: res.ok, day: result.day });
 }
 
-// The Jan 1 email reports Dec 31, so the first report day is the day before START.
+// The first email (Jan 4) reports Jan 3, so the first report day is the day before START.
 function addOneDayBefore(d: string) {
   const t = new Date(`${d}T00:00:00Z`);
   t.setUTCDate(t.getUTCDate() - 1);

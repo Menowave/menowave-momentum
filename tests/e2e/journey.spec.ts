@@ -429,6 +429,87 @@ test("private beta, late tester: Plus once, first check-in first, final the next
   await expect(page.getByRole("button", { name: "Start Plus" })).toBeVisible();
 });
 
+test("new tester from Dec 27: invite → both surveys on Today → survey 1 turns on Plus → survey 2", async ({ page }) => {
+  test.skip(Date.now() >= Date.parse("2027-01-02T08:00:00Z"), "beta invite link has closed");
+  const email = `wave2-${Date.now()}@example.test`;
+  await page.goto("/join/msg-4990d583");
+  await expect(page.getByRole("heading", { name: "You're one of our first testers." })).toBeVisible();
+  await expect(page.getByText(/answer Survey 1 about your first impressions and Plus turns on/)).toBeVisible();
+  await shot(page, "16-beta-invite");
+  await page.getByRole("link", { name: "I'm ready to feel like me again" }).click();
+  await page.getByLabel("First name").fill("Rae");
+  await page.getByRole("checkbox", { name: /Consumer Health Data Privacy Notice/ }).check();
+  await page.getByRole("button", { name: "Start my quiz" }).click();
+  await page.getByRole("button", { name: "Skip this one" }).click();
+  await page.getByLabel("Feeling weaker").check();
+  await page.getByRole("button", { name: "Next" }).click();
+  for (let i = 2; i <= 8; i++) {
+    await page.getByRole("button", { name: "Skip for now" }).click();
+    if (i % 2 === 0) await keepGoing(page);
+  }
+  await page.getByRole("button", { name: "See my results" }).click();
+  await page.getByRole("textbox", { name: "Email" }).fill(email);
+  await page.getByRole("button", { name: "See my results" }).click();
+  await page.getByRole("radio").first().check();
+  await page.getByRole("button", { name: "Save my results" }).click();
+  await page.getByRole("textbox", { name: "Email" }).fill(email);
+  await page.getByRole("button", { name: "Send my code" }).click();
+  await page.getByLabel("Sign-in code").fill(await latestCode(email));
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByText(/Your next step/)).toBeVisible();
+
+  const { data: users } = await admin.auth.admin.listUsers();
+  const uid = users.users.find((u) => u.email === email)!.id;
+  expect((await admin.auth.admin.getUserById(uid)).data.user!.app_metadata.beta_invite).toBeTruthy();
+  const plusRows = async () => (await admin.from("memberships").select("id", { count: "exact", head: true }).eq("user_id", uid)).count;
+
+  // Day 1, Free: both surveys are on Today, each saying what it's for.
+  await page.goto("/today");
+  const s1 = page.getByRole("link", { name: /Survey 1: your first impressions/ });
+  const s2 = page.getByRole("link", { name: /Survey 2: after you've tried Plus/ });
+  await expect(s1).toBeVisible();
+  await expect(s2).toBeVisible();
+  await expect(s1).toContainText("Answering it turns on Plus, free through Jan 31.");
+  await shot(page, "17a-beta-both-surveys");
+  expect(await plusRows()).toBe(0);
+
+  await s1.click();
+  await expect(page.getByRole("heading", { name: "How's it going so far?" })).toBeVisible();
+  await page.locator('label:has(input[name="easy"][value="5"])').click();
+  await page.getByLabel("Yes").check();
+  await page.locator('textarea[name="liked"]').fill("Sample: the boxes");
+  await page.locator('textarea[name="confused"]').fill("Sample: nothing");
+  await page.locator('textarea[name="keepFree"]').fill("Sample: yes");
+  await page.getByRole("button", { name: "Send my feedback" }).click();
+  await expect(page.getByRole("heading", { name: "Thank you. Truly." })).toBeVisible();
+  await page.getByRole("link", { name: "Back to my next step" }).click();
+  await page.waitForLoadState("networkidle");
+
+  // Same day: Plus is on (once), and only survey 2 is left.
+  await expect.poll(plusRows).toBe(1);
+  await expect(s1).toHaveCount(0);
+  await expect(s2).toBeVisible();
+  await shot(page, "17b-beta-survey2-left");
+
+  await s2.click();
+  await expect(page.getByRole("heading", { name: "A few days in. How is it really going?" })).toBeVisible();
+  await page.locator('label:has(input[name="recommend"][value="9"])').click();
+  await page.getByRole("radio", { name: "Maybe" }).check();
+  await page.getByRole("radio", { name: "The private journal" }).check();
+  await page.locator('textarea[name="price"]').fill("Sample: $9.99");
+  await page.getByRole("radio", { name: "Somewhat disappointed" }).check();
+  await page.locator('textarea[name="worth"]').fill("Sample: more guides");
+  await page.locator('textarea[name="best"]').fill("Sample: journal");
+  await page.locator('textarea[name="change"]').fill("Sample: nothing");
+  await page.getByRole("button", { name: "Send my feedback" }).click();
+  await expect(page.getByRole("heading", { name: "Thank you. Truly." })).toBeVisible();
+  await page.goto("/today");
+  await expect(s1).toHaveCount(0);
+  await expect(s2).toHaveCount(0);
+  const { data: fb } = await admin.from("beta_feedback").select("survey").eq("user_id", uid);
+  expect(fb!.map((f) => f.survey).sort()).toEqual(["day14", "day3"]);
+});
+
 test("a 'Get Plus' link (/email/plus) counts as email and lands her on Plus after sign-up; signed in, straight to Plus", async ({ page }) => {
   const email = `plus-${Date.now()}@example.test`;
   await page.goto("/email/plus");
