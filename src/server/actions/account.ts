@@ -51,7 +51,14 @@ export async function deleteAccount(formData: FormData) {
   const live = (subs ?? []).filter((s) => ["active", "trialing", "past_due"].includes(s.status));
   if (live.length && process.env.STRIPE_SECRET_KEY) {
     const { stripe } = await import("@/server/stripe");
-    for (const s of live) await stripe().subscriptions.cancel(s.stripe_subscription_id!);
+    const { isMissing } = await import("@/server/stripe");
+    for (const s of live) {
+      try {
+        await stripe().subscriptions.cancel(s.stripe_subscription_id!);
+      } catch (e) {
+        if (!isMissing(e)) throw e; // a sandbox subscription after live keys go in: nothing to cancel
+      }
+    }
   }
   // Her contact and marketing-consent record goes too (kept apart from her account, keyed by email).
   await admin.from("leads").delete().eq("user_id", v.userId);

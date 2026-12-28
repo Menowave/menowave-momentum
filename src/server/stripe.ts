@@ -19,6 +19,51 @@ export const stripeTestMode = () => (process.env.STRIPE_SECRET_KEY ?? "").starts
 
 export const stripeConfigured = () => Boolean(process.env.STRIPE_SECRET_KEY && process.env.STRIPE_PRICE_PLUS);
 
+/** Emergency switch (Vercel env PAYMENTS_PAUSED=true + redeploy): new checkouts stop, nobody loses access. */
+export const paymentsPaused = () => process.env.PAYMENTS_PAUSED === "true";
+
+/** True when Stripe says an id doesn't exist in this mode (e.g. a sandbox id after live keys go in). */
+export const isMissing = (e: unknown) => {
+  const err = e as { code?: string; statusCode?: number } | null;
+  return err?.code === "resource_missing" || err?.statusCode === 404;
+};
+
+/**
+ * Her Stripe customer in the CURRENT mode. Ids saved during the sandbox beta don't exist in live mode,
+ * so a missing or deleted customer is replaced with a new one (only email + opaque user id, no health data).
+ */
+export async function customerFor(admin: SupabaseClient, userId: string, email: string | null | undefined): Promise<string> {
+  const s = stripe();
+  const { data } = await admin.from("stripe_customers").select("customer_id").eq("user_id", userId).maybeSingle();
+  if (data?.customer_id) {
+    try {
+      const c = await s.customers.retrieve(data.customer_id);
+      if (!("deleted" in c && c.deleted)) return c.id;
+    } catch (e) {
+      if (!isMissing(e)) throw e;
+    }
+  }
+  const mode = stripeTestMode() ? "test" : "live";
+  const c = await s.customers.create({ email: email ?? undefined, metadata: { user_id: userId } }, { idempotencyKey: `customer-${mode}-${userId}` });
+  await admin.from("stripe_customers").upsert({ user_id: userId, customer_id: c.id }, { onConflict: "user_id" });
+  return c.id;
+}
+
+/** Subscriptions that exist in the current Stripe mode (sandbox ones vanish once live keys go in). */
+export async function liveSubscriptionIds(ids: string[]): Promise<string[]> {
+  const s = stripe();
+  const out: string[] = [];
+  for (const id of ids) {
+    try {
+      await s.subscriptions.retrieve(id);
+      out.push(id);
+    } catch (e) {
+      if (!isMissing(e)) throw e;
+    }
+  }
+  return out;
+}
+
 type MembershipStatus = "active" | "trialing" | "past_due" | "canceled" | "pending" | "incomplete" | "unpaid";
 const mapStatus = (s: string): MembershipStatus =>
   (["active", "trialing", "past_due", "canceled", "incomplete", "unpaid"] as const).includes(s as never)

@@ -43,6 +43,7 @@ export default async function Upgrade({ searchParams }: PageProps<"/upgrade">) {
         </Card>
       )}
       {canceled && <p role="status" className="rounded-2xl bg-sea p-3">No problem. You weren&apos;t charged.</p>}
+      {error === "paused" && <p role="status" className="rounded-2xl bg-blush p-3">Upgrading is paused for a little while. Nothing was charged. Please try again later today.</p>}
       {error === "not-configured" && <StagingFlag>Stripe test mode isn&apos;t connected yet, so checkout is turned off.</StagingFlag>}
 
       <Card tone="blush">
