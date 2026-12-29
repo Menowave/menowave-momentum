@@ -22,9 +22,10 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { ensureStarterActions } from "@/server/starter";
 import { betaToday, keepPlusPrompt } from "@/server/beta";
-import { createFirstAction } from "@/server/actions/momentum";
+import { createFirstAction, saveMyStreak } from "@/server/actions/momentum";
 import { lineForDay, BACK_AFTER_DAYS } from "@/content/voice";
 import { daysBetween } from "@/lib/domain/dates";
+import { saverOffer, TINY_THINGS } from "@/content/streak-saver";
 
 export const metadata: Metadata = { title: "Today" };
 
@@ -32,7 +33,7 @@ function greeting(hour: number) {
   return hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
 }
 
-export default async function Today() {
+export default async function Today({ searchParams }: PageProps<"/today">) {
   const v = await requireOnboarded();
   if (await ensureStarterActions(v)) redirect("/today"); // first visit for this target: Actions are set up for her
   const beta = await betaToday(v); // private beta: Free first, Plus from day 4, check-ins on days 3 and 7
@@ -57,6 +58,12 @@ export default async function Today() {
   const stepNo = next === "fix" ? 1 : next === "write" ? (fixSeen ? 1 : 2) : (fixSeen ? 0 : 1) + (doable.length - due.length) + 1;
   const action = due[0];
   const back = !!m.lastCheckin && !m.streak.checkedInToday && daysBetween(m.lastCheckin, v.today) >= BACK_AFTER_DAYS;
+  // Streak saver (Dec 28 2026): missed 1-3 days? One tiny thing now keeps her streak. Free and Plus.
+  const lastBefore = m.checkins.find((c) => c.local_date < v.today)?.local_date ?? null;
+  const saver = saverOffer({ lastCheckin: lastBefore, today: v.today, covered: m.covered, saves: v.streakSaves });
+  const sp = await searchParams;
+  const tinyIdx = Math.abs(Number(sp.tiny ?? 0) || 0) % TINY_THINGS.length;
+  const justSaved = sp.saved === "1";
 
   const plusIntent = jar.get(INTENT_COOKIE)?.value === "plus";
 
@@ -73,8 +80,28 @@ export default async function Today() {
           <span>{focus.title} · Day {phase.displayDay} of {PHASE_LENGTH_DAYS}</span>
         </p>
         {next !== "fix" && <div className="mt-3"><GuideChip focus={focus.key} /></div>}
-        {back && <p className="mt-3 rounded-2xl bg-blush p-3 font-medium">{lineForDay("backAfterGap", v.today)}</p>}
+        {back && !saver && (
+          <div className="mt-3 rounded-2xl bg-blush p-3">
+            <p className="font-medium">{lineForDay("backAfterGap", v.today)}</p>
+            <ButtonLink href="/momentum" variant="secondary" className="mt-3 w-full">Fill in days I missed →</ButtonLink>
+          </div>
+        )}
       </header>
+
+      {justSaved && <p role="status" className="rounded-2xl bg-sea p-4 text-center font-semibold">Your streak is safe. 🔥 Nice to have you back.</p>}
+
+      {saver && (
+        <section aria-labelledby="saver-h" className="rounded-[2rem] border border-white bg-blush/70 p-6">
+          <h2 id="saver-h" className="text-[1.6rem] leading-snug">{lineForDay("backAfterGap", v.today)}</h2>
+          <p className="mt-2 font-medium">Keep your streak: do this one tiny thing now.</p>
+          <p className="mt-4 rounded-2xl bg-white/90 p-4 text-center font-display text-[1.35rem] font-semibold leading-snug">{TINY_THINGS[tinyIdx]}</p>
+          <form action={saveMyStreak} className="mt-4">
+            <button type="submit" className="min-h-14 w-full rounded-full bg-berry px-6 text-[1.05rem] font-semibold text-white shadow-[0_10px_24px_-12px_rgba(90,82,135,0.7)]">Done! Keep my streak ✓</button>
+          </form>
+          <Link href={`/today?tiny=${tinyIdx + 1}`} className="mt-2 flex min-h-12 items-center justify-center font-semibold text-berry underline">Give me a different one</Link>
+          <ButtonLink href="/momentum" variant="secondary" className="mt-1 w-full">Fill in days I missed →</ButtonLink>
+        </section>
+      )}
 
       {phase.reachedSixty && (
         <Card tone="sea">
@@ -134,14 +161,21 @@ export default async function Today() {
             <p className="mt-2">
               {plus
                 ? `Sometimes you want someone to just tell you what to do. Other times you need to trust yourself. Your plan has both: 2 Aligned Actions designed by ${shortName(lead)}, plus 1 of your own.`
-                : `What's one small thing you can do every day this week to ${focus.wantLine}? Start today.`}
+                : `One small thing a day to ${focus.wantLine}. Tap to start.`}
             </p>
-            <form action={createFirstAction} className="mt-4 flex flex-col gap-2">
+            {/* One big tap for women who don't want to decide (testers, Dec 28 2026); writing her own stays one step below. */}
+            <form action={createFirstAction} className="mt-4">
               <input type="hidden" name="frequency_type" value="daily" />
-              <label htmlFor="own-label" className="font-medium">{plus ? "My own Action" : "My first Action"}</label>
-              <input id="own-label" name="label" required maxLength={120} placeholder={`e.g. ${focus.exampleAction}`} className="min-h-12 rounded-2xl border-2 border-line bg-white px-4 focus:border-berry" />
-              <p className="text-[0.9rem] text-muted">Pick something so small you&apos;d feel silly skipping it, because simple actions you choose build momentum.</p>
-              <button type="submit" className="mt-3 min-h-14 w-full rounded-full bg-berry px-6 font-semibold text-white shadow-[0_10px_24px_-12px_rgba(90,82,135,0.7)]">
+              <input type="hidden" name="label" value={focus.exampleAction} />
+              <button type="submit" className="min-h-14 w-full rounded-full bg-berry px-6 py-3 text-[1.05rem] font-semibold leading-snug text-white shadow-[0_10px_24px_-12px_rgba(90,82,135,0.7)]">
+                {plus ? "Use this one" : "Start with this one"}: {focus.exampleAction}
+              </button>
+            </form>
+            <form action={createFirstAction} className="mt-5 flex flex-col gap-2">
+              <input type="hidden" name="frequency_type" value="daily" />
+              <label htmlFor="own-label" className="font-medium">Or write my own</label>
+              <input id="own-label" name="label" required maxLength={120} placeholder="Something small I can do every day" className="min-h-12 rounded-2xl border-2 border-line bg-white px-4 focus:border-berry" />
+              <button type="submit" className="mt-2 min-h-12 w-full rounded-full border-2 border-berry bg-white px-6 font-semibold text-berry">
                 {plus ? "Add my Action" : "Start my first Action"}
               </button>
             </form>

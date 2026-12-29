@@ -23,7 +23,8 @@ export type StreakSummary = {
  * A day that isn't over yet (today) never breaks the streak. A single missed day can be covered
  * by a banked freeze when freezes are enabled (Plus). Missing days never delete history.
  */
-export function computeStreak(checkinDates: LocalDate[], today: LocalDate, opts: { freezes: boolean }): StreakSummary {
+export function computeStreak(checkinDates: LocalDate[], today: LocalDate, opts: { freezes: boolean; saved?: LocalDate[] }): StreakSummary {
+  const saved = new Set(opts.saved ?? []); // missed days she covered with a streak saver (Free and Plus)
   const days = [...new Set(checkinDates)].filter((d) => d <= today).sort();
   const set = new Set(days);
   const checkedInToday = set.has(today);
@@ -45,6 +46,9 @@ export function computeStreak(checkinDates: LocalDate[], today: LocalDate, opts:
           banked = Math.min(STREAK_POLICY.maxBankedFreezes, banked + 1);
           sinceEarn = 0;
         }
+      } else if (saved.has(d)) {
+        // Covered by a streak saver: doesn't count, doesn't break the run, doesn't spend a freeze.
+        frozen.push(d);
       } else if (opts.freezes && banked > 0 && set.has(addDays(d, 1))) {
         // A single missed day, followed by a check-in: spend a freeze.
         banked -= 1;

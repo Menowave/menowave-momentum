@@ -8,6 +8,8 @@ import { hasPlusFeatures } from "@/lib/domain/entitlements";
 import { localDate } from "@/lib/domain/dates";
 import { canMarkDay, parseFrequency } from "@/lib/domain/cadence";
 import { computeStreak } from "@/lib/domain/streak";
+import { saverOffer } from "@/content/streak-saver";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 
 type ActionInput = { label: string; frequency_type: "daily" | "weekly"; times_per_week: number | null; target_value: number | null; target_unit: string | null };
 
@@ -142,7 +144,7 @@ export async function setActionDay(actionId: string, date: string, done: boolean
     const { count } = await sb.from("action_logs").select("action_id", { count: "exact", head: true }).eq("user_id", v.userId).eq("local_date", date);
     if (!count) await sb.from("checkins").delete().eq("user_id", v.userId).eq("local_date", date).eq("kind", "action");
   }
-  const streak = await streakFor(v.userId, today, hasPlusFeatures(v.tier));
+  const streak = await streakFor(v.userId, today, hasPlusFeatures(v.tier), v.streakSaves);
   revalidatePath("/today");
   revalidatePath("/momentum");
   return { ok: true, done, milestone: done && date === today ? streak.milestoneReached : null, streak: streak.current };
@@ -154,13 +156,39 @@ export async function restDayCheckin(): Promise<CheckinResult> {
   const sb = await supabaseServer();
   const today = localDate(new Date(), v.timezone);
   await sb.from("checkins").upsert({ user_id: v.userId, local_date: today, kind: "rest" }, { onConflict: "user_id,local_date", ignoreDuplicates: true });
-  const streak = await streakFor(v.userId, today, hasPlusFeatures(v.tier));
+  const streak = await streakFor(v.userId, today, hasPlusFeatures(v.tier), v.streakSaves);
   revalidatePath("/today");
   return { ok: true, done: true, milestone: streak.milestoneReached, streak: streak.current };
 }
 
-async function streakFor(userId: string, today: string, freezes: boolean) {
+async function streakFor(userId: string, today: string, freezes: boolean, saved: string[] = []) {
   const sb = await supabaseServer();
   const { data } = await sb.from("checkins").select("local_date").eq("user_id", userId).order("local_date", { ascending: false }).limit(400);
-  return computeStreak((data ?? []).map((r) => r.local_date), today, { freezes });
+  return computeStreak((data ?? []).map((r) => r.local_date), today, { freezes, saved });
+}
+
+/**
+ * Streak saver: she did one tiny thing, so the missed days (1-3, once a week) stop breaking her streak.
+ * Re-checks the offer on the server; stores only dates in her auth app_metadata.
+ */
+export async function saveMyStreak() {
+  const v = await requireOnboarded();
+  const sb = await supabaseServer();
+  const today = localDate(new Date(), v.timezone);
+  const { data } = await sb.from("checkins").select("local_date").eq("user_id", v.userId).order("local_date", { ascending: false }).limit(400);
+  const dates = (data ?? []).map((r) => r.local_date);
+  const last = dates.find((d) => d < today) ?? null;
+  const covered = computeStreak(dates, today, { freezes: hasPlusFeatures(v.tier), saved: v.streakSaves }).frozenDays;
+  const missed = saverOffer({ lastCheckin: last, today, covered, saves: v.streakSaves });
+  if (missed) {
+    const admin = supabaseAdmin();
+    const { data: got } = await admin.auth.admin.getUserById(v.userId);
+    const meta = got.user?.app_metadata ?? {};
+    const saves = [...new Set([...v.streakSaves, ...missed])].sort().slice(-30);
+    const { error } = await admin.auth.admin.updateUserById(v.userId, { app_metadata: { ...meta, streak_saves: saves } });
+    if (error) console.error("saveMyStreak", error.message);
+  }
+  revalidatePath("/today");
+  revalidatePath("/momentum");
+  redirect("/today?saved=1");
 }

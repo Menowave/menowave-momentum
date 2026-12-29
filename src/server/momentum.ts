@@ -40,7 +40,9 @@ export async function loadMomentum(v: Viewer) {
     return { ...a, dates, progress: actionProgress(freqOf(a), dates, v.today), locked, howTo: tmpl?.howTo ?? null, starterDays: tmpl?.starterDays ?? null };
   });
   const checkinDates = (checkins.data ?? []).map((c) => c.local_date);
-  const streak = computeStreak(checkinDates, v.today, { freezes: plus });
+  const streak = computeStreak(checkinDates, v.today, { freezes: plus, saved: v.streakSaves });
+  // Same streak without savers: tells Today whether a saver would help right now.
+  const covered = streak.frozenDays;
   const totalLogs = (logs.data ?? []).length;
   return {
     items,
@@ -49,5 +51,6 @@ export async function loadMomentum(v: Viewer) {
     checkins: (checkins.data ?? []) as { local_date: string; kind: string }[],
     todayKind: (checkins.data ?? []).find((c) => c.local_date === v.today)?.kind ?? null,
     familiar: totalLogs >= 5, // after a few uses, instructions get lighter
+    covered,
   };
 }

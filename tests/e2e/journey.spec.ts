@@ -141,15 +141,18 @@ test("free member: quiz → results → sign up → Momentum Guide → Action �
   await shot(page, "05b-guide-pdf");
   await page.getByRole("link", { name: "← Back to my guide" }).click();
   await expect(page.getByRole("heading", { name: "Perimenopause Sleep Guide", exact: true })).toBeVisible();
+  // The "can't use hormone therapy" page waits for expert review: hidden on the live site.
+  await expect(page.getByRole("link", { name: /Can't use hormone therapy/ })).toHaveCount(0);
   await page.getByRole("link", { name: "I'm done. What's next?" }).click();
 
   // Free writes her own first Action as a guided step, with an example tied to her target.
   await expect(page.getByRole("heading", { name: "Now let's build some momentum." })).toBeVisible();
-  await expect(page.getByText(/every day this week to wake up rested/)).toBeVisible();
-  await expect(page.getByLabel("My first Action")).toHaveAttribute("placeholder", /^e\.g\. /);
+  await expect(page.getByText(/One small thing a day to wake up rested/)).toBeVisible();
+  // One big tap with her target's example, or write her own (testers, Dec 28).
+  await expect(page.getByRole("button", { name: /^Start with this one: / })).toBeVisible();
   await expect(page.getByRole("link", { name: /Get my 3-Action plan/ }).first()).toBeVisible();
   await shot(page, "06a-today-write");
-  await page.getByLabel("My first Action").fill("Lights out by 10:30");
+  await page.getByLabel("Or write my own").fill("Lights out by 10:30");
   await page.getByRole("button", { name: "Start my first Action" }).click();
   await expect(page.getByRole("heading", { name: "Lights out by 10:30" })).toBeVisible();
   await expect(page.getByRole("link", { name: "My Momentum Guide", exact: true })).toBeVisible();
@@ -258,6 +261,8 @@ test("free member: quiz → results → sign up → Momentum Guide → Action �
   await page.goto("/guide/fitness");
   await expect(page.getByRole("heading", { name: "2-4-6-8-10 + F.U.N." })).toBeVisible();
 
+  await page.goto("/no-hormones");
+  await expect(page.getByRole("heading", { name: /couldn.t find that page/i })).toBeVisible();
   await page.goto("/experts");
   await expect(page.getByRole("listitem")).toHaveCount(14);
   await shot(page, "13-experts");
@@ -265,6 +270,32 @@ test("free member: quiz → results → sign up → Momentum Guide → Action �
   await expect(page.getByRole("link", { name: /Upgrade to The Club/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Explore MEC/ })).toBeVisible();
   await shot(page, "14-account");
+
+  // Streak saver (Dec 28): she missed 2 days. Today welcomes her back with one tiny thing; one tap keeps her streak.
+  const { data: prof } = await admin.from("profiles").select("timezone").eq("id", uid).single();
+  const tz = prof!.timezone as string;
+  const localToday = new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  const dayMinus = (n: number) => new Date(Date.parse(`${localToday}T12:00:00Z`) - n * 86_400_000).toISOString().slice(0, 10);
+  await admin.from("action_logs").delete().eq("user_id", uid);
+  await admin.from("checkins").delete().eq("user_id", uid);
+  await admin.from("checkins").insert([{ user_id: uid, local_date: dayMinus(4), kind: "action" }, { user_id: uid, local_date: dayMinus(3), kind: "action" }]);
+  await page.goto("/today");
+  await expect(page.getByText("Keep your streak: do this one tiny thing now.")).toBeVisible();
+  await expect(page.getByText("Take 10 slow, deep breaths")).toBeVisible();
+  await expect(page.getByText("🔥 Your streak starts today")).toBeVisible();
+  await page.getByRole("link", { name: "Give me a different one" }).click();
+  await expect(page.getByText("Stand up and stretch for 1 minute")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Fill in days I missed →" })).toBeVisible();
+  await shot(page, "18-streak-saver");
+  await page.getByRole("button", { name: "Done! Keep my streak ✓" }).click();
+  await expect(page.getByText("Your streak is safe. 🔥 Nice to have you back.")).toBeVisible();
+  await expect(page.getByText("🔥 2 days of showing up")).toBeVisible();
+  await expect(page.getByText("Keep your streak: do this one tiny thing now.")).toHaveCount(0);
+  // Once a week: the offer doesn't come back right away.
+  await page.goto("/today");
+  await expect(page.getByText("Keep your streak: do this one tiny thing now.")).toHaveCount(0);
+  await page.getByRole("link", { name: "My Momentum", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "2 days of showing up" })).toBeVisible();
 });
 
 test("signed-out visitors can't reach private pages or data", async ({ page, request }) => {

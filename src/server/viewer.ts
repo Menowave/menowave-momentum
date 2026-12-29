@@ -18,6 +18,8 @@ export type Viewer = {
   rankedFocuses: FocusKey[];
   latestAssessmentAt: string | null;
   unlockedFixes: FocusKey[];
+  /** Missed days she covered with a streak saver (auth app_metadata.streak_saves; no schema change). */
+  streakSaves: string[];
 };
 
 /** Loads the signed-in user's state once per request. Returns null when signed out. */
@@ -53,6 +55,7 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
     rankedFocuses: ranked,
     latestAssessmentAt: assessment.data?.created_at ?? null,
     unlockedFixes: (unlocks.data ?? []).map((u) => u.focus_key).filter(isFocusKey),
+    streakSaves: Array.isArray(user.app_metadata?.streak_saves) ? (user.app_metadata.streak_saves as unknown[]).filter((d): d is string => typeof d === "string") : [],
   };
 });
 

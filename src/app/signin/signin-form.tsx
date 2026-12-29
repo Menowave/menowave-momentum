@@ -97,8 +97,9 @@ export function SignInForm({ next, linkError }: { next: string; linkError: boole
       ) : (
         <form onSubmit={verify} className="mt-4 flex flex-col gap-4">
           <p>
-            We sent an email to <strong>{email}</strong>. It can take a minute. Check your spam folder too.
+            We sent an email to <strong>{email}</strong>. It can take a minute.
           </p>
+          <p className="rounded-2xl bg-blush p-3 font-semibold">📩 Don&apos;t see it? Check your spam or promotions folder. It&apos;s from Menopause Momentum.</p>
           <p className="rounded-2xl bg-mist p-3 text-[0.95rem]">
             Enter the code from the email below. Or tap the sign-in link in the email. That works too, even if it opens in your email app.
           </p>
