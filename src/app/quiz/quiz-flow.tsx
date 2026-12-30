@@ -8,7 +8,7 @@ import { Button, Hint } from "@/components/ui";
 import { FocusIcon } from "@/components/icons";
 import { BreatherScreen } from "@/components/breather";
 import { STAGES, type StageKey } from "@/content/stage";
-import { BREATHERS, breatherAfter } from "@/content/validation";
+import { BREATHERS, breatherAfter, breatherFor } from "@/content/validation";
 import { HEALTH_CONSENT_VERSION, LEGAL } from "@/content/links";
 import { EMAIL_OPTIN, EMAIL_RE } from "@/content/consents";
 import { captureLead } from "@/server/actions/leads";
@@ -74,7 +74,7 @@ export function QuizFlow({ showSample, accountEmail }: { showSample: boolean; ac
   }
 
   if (breather !== null) {
-    return <BreatherScreen b={BREATHERS[breather]} onNext={() => { setBreather(null); window.scrollTo({ top: 0 }); }} />;
+    return <BreatherScreen b={breatherFor(BREATHERS[breather], (id) => Object.values(draft.responses).some((a) => a?.status === "answered" && a.selected.includes(id)))} onNext={() => { setBreather(null); window.scrollTo({ top: 0 }); }} />;
   }
 
   const category = CURRENT_QUIZ.categories[draft.step];

@@ -168,11 +168,11 @@ test("free member: quiz → results → sign up → Momentum Guide → Action �
   // Done card's one button goes to My Momentum, which says hello once (Suzi, Dec 23).
   await page.getByRole("link", { name: "Next step: see my progress →" }).click();
   await expect(page).toHaveURL(/\/momentum$/);
-  await expect(page.getByRole("heading", { name: "This is your progress tracker." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "This is where you'll see yourself coming back." })).toBeVisible();
   await shot(page, "07a-momentum-welcome");
-  await page.getByRole("button", { name: "Got it" }).click();
+  await page.getByRole("button", { name: "Look around first" }).click();
   await page.reload();
-  await expect(page.getByRole("heading", { name: "This is your progress tracker." })).toBeHidden();
+  await expect(page.getByRole("heading", { name: "This is where you'll see yourself coming back." })).toBeHidden();
   // She did her Action and already watched her Guide: a clear finish, no circle of "next steps".
   await expect(page.getByText("You're done for today. See you tomorrow! 💜")).toBeVisible();
 
@@ -356,7 +356,7 @@ test("email link opened in a different browser (like Gmail's in-app browser) kee
 
   // My Momentum offers to set up her first Action right there (no "Showed up" row).
   await p2.goto("/momentum");
-  await p2.getByRole("button", { name: "Got it" }).click();
+  await p2.getByRole("button", { name: "Look around first" }).click();
   await expect(p2.getByText("Showed up")).toHaveCount(0);
   await p2.getByLabel("Set up your first Action").fill("Stretch for 5 minutes");
   await p2.getByRole("button", { name: "Start my first Action" }).click();
@@ -574,4 +574,55 @@ test("a 'Get Plus' link (/email/plus) counts as email and lands her on Plus afte
   // Signed in, a Plus link goes straight to Plus.
   await page.goto("/ig/plus");
   await expect(page).toHaveURL(/\/upgrade\?from=link/);
+});
+
+test("Calm: Adrianne's practice opens inside the app, step by step, and ends on our next step", async ({ page }) => {
+  const email = `calm-${Date.now()}@example.test`;
+  await page.goto("/quiz");
+  await page.getByLabel("First name").fill("Rae");
+  await page.getByRole("checkbox", { name: /Consumer Health Data Privacy Notice/ }).check();
+  await page.getByRole("button", { name: "Start my quiz" }).click();
+  await page.getByRole("button", { name: /Honestly\? No idea\./ }).click();
+  await page.getByRole("button", { name: "Skip for now" }).click(); // Q1
+  await page.getByLabel("Feeling on edge").check();
+  await page.getByLabel("Difficulty winding down").check();
+  await page.getByRole("button", { name: "Next" }).click(); // Q2
+  await keepGoing(page);
+  await page.getByRole("button", { name: "Skip for now" }).click(); // Q3 sleep skipped
+  await page.getByRole("button", { name: "Skip for now" }).click(); // Q4
+  // She never picked night sweats, so the 3 a.m. screen doesn't say she's soaked in sweat.
+  await expect(page.getByRole("heading", { name: "Awake at 3 a.m. again, and running on empty by lunch?" })).toBeVisible();
+  await expect(page.getByText("Hormones can play a big part in this")).toBeVisible();
+  await keepGoing(page);
+  for (let i = 5; i <= 8; i++) {
+    await page.getByRole("button", { name: "Skip for now" }).click();
+    if (i % 2 === 0) await keepGoing(page);
+  }
+  await page.getByRole("button", { name: "See my results" }).click();
+  await page.getByRole("textbox", { name: "Email" }).fill(email);
+  await page.getByRole("button", { name: "See my results" }).click();
+  await page.getByRole("radio").first().check();
+  await page.getByRole("button", { name: "Save my results" }).click();
+  await page.getByRole("button", { name: "Send my code" }).click();
+  await page.getByLabel("Sign-in code").fill(await latestCode(email));
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByRole("heading", { name: /Good (morning|afternoon|evening), Rae\./ })).toBeVisible();
+
+  await page.goto("/guide/nervous");
+  await page.getByRole("link", { name: "Start the practice" }).click();
+  await expect(page).toHaveURL(/\/guide\/nervous\/practice$/);
+  await expect(page.getByRole("heading", { name: "Your body may not need more discipline." })).toBeVisible();
+  await page.getByRole("button", { name: "Begin my reset" }).click();
+  await expect(page.getByRole("heading", { name: "Come into the present" })).toBeVisible();
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(page.getByRole("heading", { name: "Allow a slower breath" })).toBeVisible();
+  await page.getByRole("button", { name: "Breathe with me" }).click();
+  await expect(page.getByText("Breath 1 of 5")).toBeVisible();
+  await shot(page, "19-calm-practice");
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "I've done all 4" }).click();
+  await expect(page.getByText("Reserve")).toHaveCount(0); // no booking offer inside her step
+  await page.getByRole("link", { name: "I'm done. What's next?" }).click();
+  await expect(page).toHaveURL(/\/today/);
 });

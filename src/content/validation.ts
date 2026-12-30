@@ -4,7 +4,7 @@
  * Jen's rules: warm full sentences (no choppy fragments), real moments over symptom lists, "we" = Menowave.
  * DRAFT wording: needs the Menowave clinical review before launch.
  */
-export type Breather = { eyebrow: string; title: string; body: string; cta: string; tone: "sea" | "mist" | "blush" };
+export type Breather = { eyebrow: string; title: string; body: string; cta: string; tone: "sea" | "mist" | "blush"; altTitle?: { unlessSelected: string; title: string } };
 
 export const BREATHERS: Breather[] = [
   {
@@ -19,7 +19,10 @@ export const BREATHERS: Breather[] = [
     // Jen, change request #3 (Dec 20 2026). "Crazy" can feel dismissive.
     eyebrow: "You're not imagining this",
     title: "Up at 3 a.m. soaked in sweat, then snapping at the people you love by lunch?",
-    body: "It's not the blankets or a bad week. It's your hormones, and once you understand what's happening, you can actually do something about it.",
+    // Dec 30 2026 (Suzi approved): don't tell her she's soaked in sweat unless she picked night sweats,
+    // and no "It's your hormones" (sounds like a diagnosis). Gray line is Jen's.
+    altTitle: { unlessSelected: "sleep.night-sweats", title: "Awake at 3 a.m. again, and running on empty by lunch?" },
+    body: "Hormones can play a big part in this, and once you understand what's happening, you can start doing something about it.",
     cta: "Tell me more",
     tone: "mist",
   },
@@ -40,6 +43,11 @@ export const BREATHERS: Breather[] = [
     tone: "sea",
   },
 ];
+
+/** The breather as she should see it, given her answers so far. */
+export function breatherFor(b: Breather, selected: (id: string) => boolean): Breather {
+  return b.altTitle && !selected(b.altTitle.unlessSelected) ? { ...b, title: b.altTitle.title } : b;
+}
 
 /** Index of the breather to show after finishing question number `answered` (1-based), or null. */
 export function breatherAfter(answered: number, totalQuestions: number): number | null {

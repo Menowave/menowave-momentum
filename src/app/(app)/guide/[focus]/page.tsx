@@ -69,11 +69,15 @@ export default async function FixViewer({ params }: PageProps<"/guide/[focus]">)
             </p>
             <p className="mt-1 font-display text-[1.2rem] font-semibold">{m.label}</p>
             <p className="mt-1 text-[0.95rem] text-muted">
-              {m.kind === "pdf" ? "Opens right here in the app, with a button to come back." : "Opens in a new tab. Find a quiet spot and give yourself a few minutes."}
+              {m.kind === "pdf" ? "Opens right here in the app, with a button to come back." : m.url.startsWith("/") ? "Right here in the app, one step at a time. Find a quiet spot and give yourself a few minutes." : "Opens in a new tab. Find a quiet spot and give yourself a few minutes."}
             </p>
             {m.kind === "pdf" ? (
               <Link href={`/guide/${key}/read/${i}`} className="mt-3 inline-flex min-h-12 items-center justify-center rounded-full bg-berry px-6 py-3 font-semibold text-white hover:bg-berry-dark">
                 Open my guide
+              </Link>
+            ) : m.url.startsWith("/") ? (
+              <Link href={m.url} className="mt-3 inline-flex min-h-12 items-center justify-center rounded-full bg-berry px-6 py-3 font-semibold text-white hover:bg-berry-dark">
+                Start the practice
               </Link>
             ) : (
               <a href={m.url} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-12 items-center justify-center rounded-full bg-berry px-6 py-3 font-semibold text-white hover:bg-berry-dark">

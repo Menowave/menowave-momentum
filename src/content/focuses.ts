@@ -126,7 +126,7 @@ export const FOCUSES: Record<FocusKey, Focus> = {
     teamBlurb: "Breathwork, nervous system and connection experts who help your body feel safe again.",
     fix: {
       title: "The Calm Body Reset™",
-      media: [{ kind: "practice", url: "https://calm-body-reset.adrickson007.chatgpt.site/", label: "3-minute Calm Body Practice", minutes: 3 }],
+      media: [{ kind: "practice", url: "/guide/nervous/practice", label: "3-minute Calm Body Practice", minutes: 3 }], // inside the app since Dec 30 2026 (was her external page)
       summary: "A short breathing practice from Adrianne to help your body settle.",
       doToday: "Right now: breathe in for 4, out for 6, five times. Notice your shoulders drop. Then ask yourself, \"What do I need right now?\"",
       legacyUrl: "https://quiz.menowave.org/results-nervous-system-stress",

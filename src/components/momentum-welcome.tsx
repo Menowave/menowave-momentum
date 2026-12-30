@@ -24,11 +24,15 @@ export function MomentumWelcome() {
     >
       <div className="flex flex-col gap-3 p-6 text-center">
         <p aria-hidden className="text-[2rem]">🌊</p>
-        <h2 id="mm-welcome-h" className="text-[1.8rem] leading-tight">This is your progress tracker.</h2>
+        {/* Dec 30 2026 (Suzi approved): Jen's headline, no "progress tracker", send her to today's step. */}
+        <h2 id="mm-welcome-h" className="text-[1.8rem] leading-tight">This is where you&apos;ll see yourself coming back.</h2>
         <p className="text-muted">Come back every day to turn learning into doing, and doing into being!</p>
-        <p className="text-muted">Take a look around and get comfy. See you tomorrow!</p>
-        <button type="button" onClick={() => ref.current?.close()} className="mt-2 inline-flex min-h-14 items-center justify-center rounded-full bg-berry px-6 font-semibold text-white">
-          Got it
+        <p className="text-muted">Take a look around and get comfy. Your next step is waiting on Today.</p>
+        <a href="/today" className="mt-2 inline-flex min-h-14 items-center justify-center rounded-full bg-berry px-6 font-semibold text-white">
+          Go to today&apos;s step
+        </a>
+        <button type="button" onClick={() => ref.current?.close()} className="inline-flex min-h-12 items-center justify-center font-semibold text-berry underline">
+          Look around first
         </button>
       </div>
     </dialog>
