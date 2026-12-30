@@ -6,6 +6,7 @@ let client: Stripe | null = null;
 export function stripe(): Stripe {
   const key = process.env.STRIPE_SECRET_KEY;
   if (!key) throw new Error("STRIPE_SECRET_KEY is not set");
+  // Live payments approved by Suzi and switched on Dec 29-30 2026 (live key, price and webhook set in Vercel Production).
   if (!key.startsWith("sk_test_") && process.env.ALLOW_LIVE_STRIPE !== "true") {
     // Safety rail: live charges stay off until Suzi approves the cutover.
     throw new Error("Live Stripe keys are blocked. Set ALLOW_LIVE_STRIPE=true only after founder approval.");
