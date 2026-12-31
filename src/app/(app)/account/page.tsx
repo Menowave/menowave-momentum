@@ -69,8 +69,8 @@ export default async function Account({ searchParams }: PageProps<"/account">) {
       )}
 
       <Card>
-        <h2 className="text-[1.36rem]">Already in The Club or MEC?</h2>
-        <p className="mt-1">Your membership includes Plus. Tell us the email you use there and we&apos;ll verify it within 1 to 3 business days.</p>
+        <h2 className="text-[1.36rem]">Already a paying Club or MEC member? Plus is included.</h2>
+        <p className="mt-1">Tell us the email you use there and we&apos;ll verify it within 1 to 3 business days.</p>
         {pending.length > 0 ? (
           <p className="mt-2 rounded-xl bg-sea p-3">We&apos;re checking your {pending.map((p) => (p.program === "club" ? "Club" : "MEC")).join(" and ")} membership. This takes 1 to 3 business days. Questions? Email {SUPPORT_EMAIL}.</p>
         ) : (

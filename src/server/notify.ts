@@ -24,7 +24,7 @@ export async function notifyAccessRequest(input: { program: "club" | "mec"; memb
         from: "Menopause Momentum <noreply@app.menowave.org>",
         to,
         subject: `New ${name} access request`,
-        text: `Someone asked to turn on the Plus included with ${name}.\n\nMembership email: ${input.membershipEmail}\nApp account email: ${input.accountEmail}\n\nCheck they're a member in Skool, then grant access with scripts/grant-access.mjs. We told her 1 to 3 business days.`,
+        text: `Someone asked to turn on the Plus included with ${name}.\n\nMembership email: ${input.membershipEmail}\nApp account email: ${input.accountEmail}\n\nCheck she's a member in Skool, then tell Claude yes or no. We told her 1 to 3 business days.`,
       }),
       signal: AbortSignal.timeout(5000),
     });

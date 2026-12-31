@@ -18,7 +18,7 @@ export default async function Access({ searchParams }: PageProps<"/account/acces
     );
   return (
     <form action={requestProgramAccess} className="flex flex-col gap-5">
-      <PageTitle title="Activate my included access">Club and MEC members get Plus included. We verify every request by hand.</PageTitle>
+      <PageTitle title="Activate my included access">Paying Club and MEC members get Plus included. We check every request by hand.</PageTitle>
       {error && <p role="alert" className="rounded-xl bg-blush p-3 text-berry-dark">Please choose your program and enter a valid email.</p>}
       <fieldset className="flex flex-col gap-2">
         <legend className="font-medium">Which program are you in?</legend>
