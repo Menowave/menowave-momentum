@@ -83,7 +83,7 @@ test("free member: quiz → results → sign up → Momentum Guide → Action �
   await page.getByRole("button", { name: "See my results" }).click();
 
   // Email is required; the marketing box is optional and never pre-ticked.
-  await expect(page.getByRole("heading", { name: "Dana, where should we send your results?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Dana, where should we save your results?" })).toBeVisible();
   const emailBox = page.getByRole("checkbox", { name: /email me tips/ });
   await expect(emailBox).not.toBeChecked();
   await page.getByRole("button", { name: "See my results" }).click();

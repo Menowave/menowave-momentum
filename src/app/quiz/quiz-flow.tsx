@@ -298,7 +298,7 @@ function EmailStep({ name, initialEmail, consent, onDone }: { name: string; init
       }}
     >
       <p aria-hidden className="text-[2rem]">💌</p>
-      <h1 className="text-[2.01rem]">{name ? `${name}, where` : "Where"} should we send your results?</h1>
+      <h1 className="text-[2.01rem]">{name ? `${name}, where` : "Where"} should we save your results?</h1>
       <p className="text-muted">Your email also becomes your account, so your results are saved. No password, no card.</p>
       <label className="flex flex-col gap-1">
         <span className="font-medium">Email</span>
