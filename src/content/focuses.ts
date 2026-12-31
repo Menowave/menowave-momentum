@@ -40,7 +40,7 @@ export type ActionTemplate = {
 };
 
 export type FixMedia =
-  | { kind: "video"; url: string }
+  | { kind: "video"; url: string; fast?: string } // fast = smaller 720p copy served by the app; url = original, kept as fallback
   | { kind: "pdf"; url: string; label: string }
   | { kind: "practice"; url: string; label: string; minutes: number };
 
@@ -90,7 +90,7 @@ export const FOCUSES: Record<FocusKey, Focus> = {
     teamBlurb: "A trainer, a physical therapist and a dietitian who know how midlife bodies change.",
     fix: {
       title: "2-4-6-8-10 + F.U.N.",
-      media: [{ kind: "video", url: `${CDN}/6abdc782dbed623a52173331.mp4` }],
+      media: [{ kind: "video", fast: "/guides/fitness.mp4", url: `${CDN}/6abdc782dbed623a52173331.mp4` }],
       summary: "Suzi's simple, realistic way to build strength a few days a week, without hours in the gym.",
       doToday: "Pick one strength move (squats to a chair are perfect) and do it for 4 sets with rest between today. It'll take 12 minutes total. Then add 10 minutes of movement you love, just for fun. Kitchen dancing or a walk to the mailbox in slippers counts.",
       legacyUrl: "https://quiz.menowave.org/results-fitness-movement",
@@ -226,7 +226,7 @@ export const FOCUSES: Record<FocusKey, Focus> = {
     teamBlurb: "A registered dietitian, a nutrition consultant and a trainer. No food rules, no shame.",
     fix: {
       title: "AA Method: Awareness, then Action",
-      media: [{ kind: "video", url: `${CDN}/6abdc9016c64b8e488c29f20.mp4` }],
+      media: [{ kind: "video", fast: "/guides/nutrition.mp4", url: `${CDN}/6abdc9016c64b8e488c29f20.mp4` }],
       summary: "Jen's approach: first notice what your body is telling you, then choose the right action.",
       doToday: "Skip the new diet. For the next 3 days, just notice: when does your energy dip, and what did you eat before it? Jot it down. No judgment, just data.",
       legacyUrl: "https://quiz.menowave.org/results-food-nutrition",
@@ -294,7 +294,7 @@ export const FOCUSES: Record<FocusKey, Focus> = {
     fix: {
       title: "The Ask + The Why Method",
       media: [
-        { kind: "video", url: `${CDN}/6ae264e82ee9359cb034dc8a.mp4` },
+        { kind: "video", fast: "/guides/relationships.mp4", url: `${CDN}/6ae264e82ee9359cb034dc8a.mp4` },
         { kind: "pdf", url: `${CDN}/6abe1dc510ee4f15560e56a4.pdf`, label: "The Ask and the Why" },
       ],
       summary: "Katie's simple way to ask for support clearly, without over-explaining.",
@@ -329,7 +329,7 @@ export const FOCUSES: Record<FocusKey, Focus> = {
     teamBlurb: "Coaches and a counselor who help you name what you feel and what you need.",
     fix: {
       title: "The FOUR Question Technique",
-      media: [{ kind: "video", url: `${CDN}/6abe21b3612cffc49a1de152.mp4` }],
+      media: [{ kind: "video", fast: "/guides/emotional.mp4", url: `${CDN}/6abe21b3612cffc49a1de152.mp4` }],
       summary: "Stacy's four questions to help you name your needs and share them with the right person.",
       doToday: "Next time you feel the rage or overwhelm rise, finish this sentence before you react: \"What I need right now is...\"",
       legacyUrl: "https://quiz.menowave.org/results-emotional-wellbeing",
@@ -362,7 +362,7 @@ export const FOCUSES: Record<FocusKey, Focus> = {
     teamBlurb: "A retirement coach who believes healthy money and healthy bodies follow the same simple rules.",
     fix: {
       title: "Retirement Progress Levers",
-      media: [{ kind: "video", url: `${CDN}/6ac49ee322bc27f58f8d85fa.mp4` }],
+      media: [{ kind: "video", fast: "/guides/finances.mp4", url: `${CDN}/6ac49ee322bc27f58f8d85fa.mp4` }],
       summary: "Dalene's way to find which money move matters most for you right now. Education only, not financial advice.",
       doToday: "Set a 15-minute timer and open one account you've been avoiding. That's it. Just look. Awareness comes before progress.",
       legacyUrl: "https://quiz.menowave.org/results-finances",

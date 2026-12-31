@@ -59,6 +59,8 @@ export default async function FixViewer({ params }: PageProps<"/guide/[focus]">)
       {focus.fix.media.map((m, i) =>
         m.kind === "video" ? (
           <video key={m.url} controls playsInline preload="metadata" className="aspect-video w-full rounded-[1.75rem] bg-plum" aria-label={`${focus.fix.title} video`}>
+            {/* Faster copy from our own address first; the browser falls back to the original if it fails (Dec 30 2026). */}
+            {m.fast && <source src={m.fast} type="video/mp4" />}
             <source src={m.url} type="video/mp4" />
             Your browser can&apos;t play this video. <a href={m.url}>Open the video</a>.
           </video>
