@@ -5,6 +5,7 @@ import { supabaseServer } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { requireViewer } from "@/server/viewer";
 import { notifyAccessRequest } from "@/server/notify";
+import { setEmailChoice } from "@/server/email-choice";
 
 export async function signOut() {
   const sb = await supabaseServer();
@@ -30,14 +31,16 @@ export async function updateSettings(formData: FormData) {
   const v = await requireViewer();
   const sb = await supabaseServer();
   const consent = formData.get("marketing_consent") === "on";
+  const firstName = String(formData.get("first_name") ?? "").trim().slice(0, 60) || null;
   await sb
     .from("profiles")
     .update({
-      first_name: String(formData.get("first_name") ?? "").trim().slice(0, 60) || null,
+      first_name: firstName,
       marketing_consent: consent,
       marketing_consent_at: consent ? new Date().toISOString() : null,
     })
     .eq("id", v.userId);
+  if (v.email) await setEmailChoice({ email: v.email, userId: v.userId, firstName, on: consent });
   revalidatePath("/", "layout");
   redirect("/account?saved=1");
 }

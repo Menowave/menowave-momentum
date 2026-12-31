@@ -41,8 +41,13 @@ export function ghlPayload(r: LeadRow): GhlLead {
   };
 }
 
-/** Sends a contact to GoHighLevel's Inbound Webhook, only when GHL_LEAD_WEBHOOK_URL is set. Never throws. */
-export async function sendToGhl(r: LeadRow): Promise<boolean> {
+/**
+ * Sends a contact to GoHighLevel's Inbound Webhook, only when GHL_LEAD_WEBHOOK_URL is set. Never throws.
+ * Women who didn't tick the email box are never sent at all, so an "email everyone" in GHL can't reach them.
+ * The one exception is `optOut`: she turned emails off in Account, and GHL has to be told to stop.
+ */
+export async function sendToGhl(r: LeadRow, opts: { optOut?: boolean } = {}): Promise<boolean> {
+  if (!r.email_opt_in && !opts.optOut) return false;
   const url = process.env.GHL_LEAD_WEBHOOK_URL;
   if (!url || !url.startsWith("https://")) return false;
   try {

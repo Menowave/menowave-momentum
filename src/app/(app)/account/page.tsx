@@ -5,6 +5,8 @@ import { supabaseServer } from "@/lib/supabase/server";
 import { signOut, updateSettings } from "@/server/actions/account";
 import { Button, Card, PageTitle } from "@/components/ui";
 import { stripeConfigured } from "@/server/stripe";
+import { emailOptedIn } from "@/server/email-choice";
+import { EMAIL_OPTIN } from "@/content/consents";
 import { COMMUNITY, SUPPORT_EMAIL, LEGAL } from "@/content/links";
 
 export const metadata: Metadata = { title: "Account" };
@@ -15,9 +17,10 @@ export default async function Account({ searchParams }: PageProps<"/account">) {
   const v = await requireViewer();
   const { saved, billing } = await searchParams;
   const sb = await supabaseServer();
-  const [{ data: profile }, { data: requests }] = await Promise.all([
+  const [{ data: profile }, { data: requests }, optedIn] = await Promise.all([
     sb.from("profiles").select("first_name, marketing_consent").eq("id", v.userId).single(),
     sb.from("access_requests").select("program, status, created_at").eq("user_id", v.userId).order("created_at", { ascending: false }),
+    v.email ? emailOptedIn(v.email) : false,
   ]);
   const stripeSub = v.memberships.find((m) => m.source === "stripe" && ["active", "trialing", "past_due"].includes(m.status));
   const pending = (requests ?? []).filter((r) => r.status === "pending");
@@ -91,8 +94,8 @@ export default async function Account({ searchParams }: PageProps<"/account">) {
           </label>
           <p className="text-[0.95rem]">Email: <strong>{v.email}</strong></p>
           <label className="flex items-start gap-3">
-            <input type="checkbox" name="marketing_consent" defaultChecked={profile?.marketing_consent} className="mt-1 h-6 w-6 shrink-0 accent-berry" />
-            <span>Send me occasional tips and news from Menowave.</span>
+            <input type="checkbox" name="marketing_consent" defaultChecked={optedIn || !!profile?.marketing_consent} className="mt-1 h-6 w-6 shrink-0 accent-berry" />
+            <span>{EMAIL_OPTIN.text}</span>
           </label>
           <Button type="submit" variant="secondary">Save</Button>
         </form>
