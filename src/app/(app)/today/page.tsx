@@ -250,6 +250,16 @@ export default async function Today({ searchParams }: PageProps<"/today">) {
               </div>
             </div>
           ))}
+          {/* Plus says "+ 1 of your own": until she adds it, show where it comes from (Dec 30 2026). */}
+          {plus && needsOwn && (
+            <div className="flex items-center gap-4 rounded-3xl border border-dashed border-line bg-mist/50 p-4">
+              <span aria-hidden className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-2 border-dashed border-line text-[1.4rem] text-muted">+</span>
+              <div className="min-w-0 flex-1">
+                <p className="font-medium">Your own Action</p>
+                <p className="text-[0.9rem] text-muted">{fixSeen ? "Add it in your next step above." : "Comes right after your Momentum Guide."}</p>
+              </div>
+            </div>
+          )}
           {!plus &&
             Array.from({ length: Math.max(0, 2 - active.filter((a) => a.locked).length) }, (_, i) => (
               <LockedActionSlot key={i} n={i + 2} expert={shortName(lead)} />

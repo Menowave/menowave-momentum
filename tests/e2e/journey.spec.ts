@@ -608,6 +608,14 @@ test("Calm: Adrianne's practice opens inside the app, step by step, and ends on 
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByRole("heading", { name: /Good (morning|afternoon|evening), Rae\./ })).toBeVisible();
 
+  // Plus before she's written her own Action: the list shows where "+ 1 of your own" comes from.
+  const { data: us } = await admin.auth.admin.listUsers();
+  await admin.from("memberships").insert({ user_id: us.users.find((u) => u.email === email)!.id, tier: "plus", source: "comp", status: "active" });
+  await page.reload();
+  await page.getByText("See all my Actions").click();
+  await expect(page.getByText("Your own Action", { exact: true })).toBeVisible();
+  await expect(page.getByText("Comes right after your Momentum Guide.")).toBeVisible();
+
   await page.goto("/guide/nervous");
   await page.getByRole("link", { name: "Start the practice" }).click();
   await expect(page).toHaveURL(/\/guide\/nervous\/practice$/);
