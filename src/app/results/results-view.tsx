@@ -115,6 +115,12 @@ export function ResultsView({ signedIn, serverRanked, firstName, hasTarget }: { 
   return (
     <div className="flex flex-col gap-6 pt-2">
       {safety && <HelpNow compact />}
+      {!signedIn && (
+        // Dec 30 2026: Suzi's own test stopped here, thinking her results were already saved.
+        <p role="status" className="rounded-2xl border-2 border-berry/30 bg-white/80 p-4 text-[1rem]">
+          <strong>One step left.</strong> Your results aren&apos;t saved yet. Choose what you&apos;re taking back below, then tap <strong>Save my results</strong>.
+        </p>
+      )}
       <header className="relative -mx-5 overflow-hidden px-5 pb-2 pt-4 text-center">
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(120%_80%_at_50%_0%,var(--color-sea)_0%,#ffffff_70%)]" />
         <TeamMosaic experts={team} size={56} />
@@ -189,18 +195,33 @@ export function ResultsView({ signedIn, serverRanked, firstName, hasTarget }: { 
         </fieldset>
       )}
 
-      {error && <p role="alert" className="rounded-xl bg-blush p-3 font-medium text-berry-dark">{error}</p>}
+      {error && signedIn && <p role="alert" className="rounded-xl bg-blush p-3 font-medium text-berry-dark">{error}</p>}
 
       <div className="flex flex-col gap-2">
-        <Button onClick={submit} disabled={pending}>
-          {pending ? "Saving…" : signedIn ? "This is my Take Back Target" : "Save my results"}
-        </Button>
-        {!signedIn && <Hint>Next, we&apos;ll email you a sign-in code so your results are saved. No card needed.</Hint>}
+        {signedIn ? (
+          <Button onClick={submit} disabled={pending}>{pending ? "Saving…" : "This is my Take Back Target"}</Button>
+        ) : (
+          <Hint>Next, we&apos;ll email you a sign-in code so your results are saved. No card needed.</Hint>
+        )}
         <p className="text-[0.85rem] text-muted">These results reflect what you shared. They aren&apos;t a diagnosis or a measure of severity.</p>
         <Link href="/quiz?retake=1" className="min-h-12 py-3 text-center font-medium text-berry underline" onClick={() => saveDraft({ ...draft, step: 0, finished: false })}>
           Change my answers
         </Link>
       </div>
+
+      {!signedIn && (
+        <>
+          {/* Save stays on screen while she scrolls, so she can't miss the last step. */}
+          <div aria-hidden className="h-36" />
+          <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/80 bg-linen/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md">
+            <div className="mx-auto flex w-full max-w-xl flex-col gap-2 px-5 pb-3 pt-3">
+              {error && <p role="alert" className="rounded-xl bg-blush p-2 text-[0.95rem] font-medium text-berry-dark">{error}</p>}
+              <p className="text-center text-[0.9rem] font-medium">Not saved yet. One step left.</p>
+              <Button onClick={submit} disabled={pending}>{pending ? "Saving…" : "Save my results"}</Button>
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }
