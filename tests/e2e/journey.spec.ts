@@ -141,8 +141,8 @@ test("free member: quiz → results → sign up → Momentum Guide → Action �
   await shot(page, "05b-guide-pdf");
   await page.getByRole("link", { name: "← Back to my guide" }).click();
   await expect(page.getByRole("heading", { name: "Perimenopause Sleep Guide", exact: true })).toBeVisible();
-  // The "can't use hormone therapy" page waits for expert review: hidden on the live site.
-  await expect(page.getByRole("link", { name: /Can't use hormone therapy/ })).toHaveCount(0);
+  // "Can't use hormone therapy?" is offered on every guide (live Dec 30 2026).
+  await expect(page.getByRole("link", { name: /Can't use hormone therapy/ })).toBeVisible();
   await page.getByRole("link", { name: "I'm done. What's next?" }).click();
 
   // Free writes her own first Action as a guided step, with an example tied to her target.
@@ -261,8 +261,10 @@ test("free member: quiz → results → sign up → Momentum Guide → Action �
   await page.goto("/guide/fitness");
   await expect(page.getByRole("heading", { name: "2-4-6-8-10 + F.U.N." })).toBeVisible();
 
-  await page.goto("/no-hormones");
-  await expect(page.getByRole("heading", { name: /couldn.t find that page/i })).toBeVisible();
+  await page.getByRole("link", { name: /Can.t use hormone therapy\?/ }).click();
+  await expect(page.getByRole("heading", { name: "Can't use hormone therapy? You still have options." })).toBeVisible();
+  await expect(page.getByText(/oncology team/)).toBeVisible();
+  await expect(page.getByText(/Reviewed by/)).toHaveCount(0);
   await page.goto("/experts");
   await expect(page.getByRole("listitem")).toHaveCount(14);
   await shot(page, "13-experts");
@@ -414,7 +416,9 @@ test("private beta, late tester: Plus once, first check-in first, final the next
   const p2 = await page.context().newPage();
   await Promise.all([page.goto("/today"), p2.goto("/today")]);
   await p2.close();
-  await page.goto("/today");
+  // Today may refresh itself right after granting Plus; that self-navigation can interrupt ours.
+  await page.goto("/today").catch((e) => { if (!/interrupted by another navigation/.test(String(e))) throw e; });
+  await page.waitForURL(/\/today/);
   await page.waitForLoadState("networkidle");
   const { data: ms } = await admin.from("memberships").select("tier, source, expires_at, note").eq("user_id", uid);
   expect(ms).toHaveLength(1);

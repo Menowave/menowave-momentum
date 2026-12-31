@@ -7,7 +7,7 @@ import { NO_HORMONES as T, hormoneFreeOn } from "@/content/no-hormones";
 export const metadata: Metadata = { title: "Can't use hormone therapy?" };
 
 export default async function NoHormones() {
-  if (!hormoneFreeOn()) notFound(); // medical wording waits for Tracy or Mia's approval
+  if (!hormoneFreeOn()) notFound(); // kill switch: HORMONE_FREE_PAGE=off
   await requireOnboarded();
   return (
     <div className="flex flex-col gap-5">
@@ -26,7 +26,7 @@ export default async function NoHormones() {
         <p className="mt-2">{T.app}</p>
       </Card>
       <ButtonLink href="/today" className="w-full">Go to my next step</ButtonLink>
-      <p className="text-[0.85rem] text-muted">{T.review}</p>
+      <p className="text-[0.85rem] text-muted">General information, not medical advice. Your own doctor or care team knows your health history.</p>
     </div>
   );
 }
