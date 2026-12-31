@@ -14,7 +14,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 type ActionInput = { label: string; frequency_type: "daily" | "weekly"; times_per_week: number | null; target_value: number | null; target_unit: string | null };
 
 function readAction(formData: FormData, prefix = ""): ActionInput | null {
-  const label = String(formData.get(`${prefix}label`) ?? "").trim().slice(0, 120);
+  const label = String(formData.get(`${prefix}label`) ?? "").replace(/\s+/g, " ").trim().slice(0, 120); // the box wraps on phones; no line breaks in a label
   const freq = parseFrequency(formData.get(`${prefix}frequency_type`), formData.get(`${prefix}times_per_week`));
   if (!label || !freq) return null;
   const tvRaw = String(formData.get(`${prefix}target_value`) ?? "").replace(/,/g, "").trim();

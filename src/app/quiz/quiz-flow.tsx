@@ -1,13 +1,14 @@
 "use client";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { CURRENT_QUIZ } from "@/content/quiz";
+import { CURRENT_QUIZ, SAFETY_ITEM_IDS } from "@/content/quiz";
 import type { CategoryAnswer } from "@/lib/domain/scoring";
 import { loadDraft, saveDraft, type Draft } from "@/lib/draft";
 import { Button, Hint } from "@/components/ui";
 import { FocusIcon } from "@/components/icons";
 import { BreatherScreen } from "@/components/breather";
 import { STAGES, type StageKey } from "@/content/stage";
+import { HelpNow } from "@/components/help-now";
 import { BREATHERS, breatherAfter, breatherFor } from "@/content/validation";
 import { HEALTH_CONSENT_VERSION, LEGAL } from "@/content/links";
 import { EMAIL_OPTIN, EMAIL_RE } from "@/content/consents";
@@ -148,6 +149,8 @@ export function QuizFlow({ showSample, accountEmail }: { showSample: boolean; ac
                   <input type="checkbox" className="h-6 w-6 shrink-0 accent-berry" checked={on} onChange={() => toggleItem(item.id)} />
                   <span className="text-[1.02rem]">{item.label}</span>
                 </label>
+                {/* Crisis help right away, in case she leaves before her results (Suzi approved, Dec 30 2026). */}
+                {on && SAFETY_ITEM_IDS.has(item.id) && <div className="mt-2"><HelpNow compact /></div>}
               </li>
             );
           })}

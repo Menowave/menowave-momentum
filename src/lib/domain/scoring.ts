@@ -59,5 +59,5 @@ export function needsSafetyResources(responses: QuizResponses): boolean {
 export function selectedLabels(quiz: QuizVersion, result: RankedResult): string[] {
   const cat = quiz.categories.find((c) => c.key === result.focus);
   if (!cat) return [];
-  return result.selected.map((id) => cat.items.find((i) => i.id === id)?.label).filter((x): x is string => !!x);
+  return result.selected.map((id) => { const i = cat.items.find((x) => x.id === id); return i?.short ?? i?.label; }).filter((x): x is string => !!x);
 }

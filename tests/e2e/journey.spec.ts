@@ -61,8 +61,8 @@ test("free member: quiz → results → sign up → Momentum Guide → Action �
 
   // Q1 fitness: tap two
   await expect(page.getByRole("heading", { name: "How does your body feel when you move these days?" })).toBeVisible();
-  await page.getByLabel("Feeling weaker").check();
-  await page.getByLabel("Stiffness or aches").check();
+  await page.getByLabel("My body feels weaker than it used to").check();
+  await page.getByLabel("I'm stiff and achy").check();
   await shot(page, "02-quiz");
   await page.getByRole("button", { name: "Next" }).click();
   // Q2 nervous: prefer not to answer
@@ -73,7 +73,7 @@ test("free member: quiz → results → sign up → Momentum Guide → Action �
   await shot(page, "02b-breather");
   await keepGoing(page);
   // Q3 sleep: four of six
-  for (const l of ["Night sweats", "Waking during the night", "Trouble falling asleep", "Waking unrefreshed"]) await page.getByLabel(l).check();
+  for (const l of ["I wake up hot and sweaty", "I'm up in the middle of the night, wide awake", "I can't fall asleep", "I slept, but I'm still exhausted"]) await page.getByLabel(l).check();
   await page.getByRole("button", { name: "Next" }).click();
   // Skip the rest
   for (let i = 4; i <= 8; i++) {
@@ -329,7 +329,7 @@ test("email link opened in a different browser (like Gmail's in-app browser) kee
   await page.getByRole("checkbox", { name: /Consumer Health Data Privacy Notice/ }).check();
   await page.getByRole("button", { name: "Start my quiz" }).click();
   await page.getByRole("button", { name: "Skip this one" }).click();
-  await page.getByLabel("Feeling weaker").check();
+  await page.getByLabel("My body feels weaker than it used to").check();
   await page.getByRole("button", { name: "Next" }).click();
   for (let i = 2; i <= 8; i++) {
     await page.getByRole("button", { name: "Skip for now" }).click();
@@ -384,7 +384,7 @@ test("private beta, late tester: Plus once, first check-in first, final the next
   await page.getByRole("checkbox", { name: /Consumer Health Data Privacy Notice/ }).check();
   await page.getByRole("button", { name: "Start my quiz" }).click();
   await page.getByRole("button", { name: "Skip this one" }).click();
-  await page.getByLabel("Feeling weaker").check();
+  await page.getByLabel("My body feels weaker than it used to").check();
   await page.getByRole("button", { name: "Next" }).click();
   for (let i = 2; i <= 8; i++) {
     await page.getByRole("button", { name: "Skip for now" }).click();
@@ -472,7 +472,7 @@ test("new tester from Dec 27: invite → both surveys on Today → survey 1 turn
   await page.getByRole("checkbox", { name: /Consumer Health Data Privacy Notice/ }).check();
   await page.getByRole("button", { name: "Start my quiz" }).click();
   await page.getByRole("button", { name: "Skip this one" }).click();
-  await page.getByLabel("Feeling weaker").check();
+  await page.getByLabel("My body feels weaker than it used to").check();
   await page.getByRole("button", { name: "Next" }).click();
   for (let i = 2; i <= 8; i++) {
     await page.getByRole("button", { name: "Skip for now" }).click();
@@ -550,7 +550,7 @@ test("a 'Get Plus' link (/email/plus) counts as email and lands her on Plus afte
   await page.getByRole("checkbox", { name: /Consumer Health Data Privacy Notice/ }).check();
   await page.getByRole("button", { name: "Start my quiz" }).click();
   await page.getByRole("button", { name: "Skip this one" }).click();
-  await page.getByLabel("Feeling weaker").check();
+  await page.getByLabel("My body feels weaker than it used to").check();
   await page.getByRole("button", { name: "Next" }).click();
   for (let i = 2; i <= 8; i++) {
     await page.getByRole("button", { name: "Skip for now" }).click();
@@ -584,8 +584,8 @@ test("Calm: Adrianne's practice opens inside the app, step by step, and ends on 
   await page.getByRole("button", { name: "Start my quiz" }).click();
   await page.getByRole("button", { name: /Honestly\? No idea\./ }).click();
   await page.getByRole("button", { name: "Skip for now" }).click(); // Q1
-  await page.getByLabel("Feeling on edge").check();
-  await page.getByLabel("Difficulty winding down").check();
+  await page.getByLabel("I'm on edge for no clear reason").check();
+  await page.getByLabel("I can't switch off, even when I'm exhausted").check();
   await page.getByRole("button", { name: "Next" }).click(); // Q2
   await keepGoing(page);
   await page.getByRole("button", { name: "Skip for now" }).click(); // Q3 sleep skipped
@@ -594,10 +594,17 @@ test("Calm: Adrianne's practice opens inside the app, step by step, and ends on 
   await expect(page.getByRole("heading", { name: "Awake at 3 a.m. again, and running on empty by lunch?" })).toBeVisible();
   await expect(page.getByText("Hormones can play a big part in this")).toBeVisible();
   await keepGoing(page);
-  for (let i = 5; i <= 8; i++) {
+  for (let i = 5; i <= 7; i++) {
     await page.getByRole("button", { name: "Skip for now" }).click();
     if (i % 2 === 0) await keepGoing(page);
   }
+  // Q8: crisis help shows the moment she picks "Low or hopeless mood", before results.
+  await expect(page.getByRole("link", { name: "Call 988" })).toHaveCount(0);
+  await page.getByLabel("Low or hopeless mood").check();
+  await expect(page.getByRole("link", { name: "Call 988" })).toBeVisible();
+  await page.getByLabel("Low or hopeless mood").uncheck();
+  await page.getByRole("button", { name: "Skip for now" }).click();
+  await keepGoing(page);
   await page.getByRole("button", { name: "See my results" }).click();
   await page.getByRole("textbox", { name: "Email" }).fill(email);
   await page.getByRole("button", { name: "See my results" }).click();

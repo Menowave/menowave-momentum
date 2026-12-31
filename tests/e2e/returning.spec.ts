@@ -29,7 +29,7 @@ test("back button and reused email link always land her home, invite kept", asyn
   await page.getByRole("checkbox", { name: /Consumer Health Data Privacy Notice/ }).check();
   await page.getByRole("button", { name: "Start my quiz" }).click();
   await page.getByRole("button", { name: "Skip this one" }).click();
-  await page.getByLabel("Feeling weaker").check();
+  await page.getByLabel("My body feels weaker than it used to").check();
   await page.getByRole("button", { name: "Next" }).click();
   for (let i = 2; i <= 8; i++) { await page.getByRole("button", { name: "Skip for now" }).click(); if (i % 2 === 0) await keepGoing(page); }
   await page.getByRole("button", { name: "See my results" }).click();
@@ -82,7 +82,7 @@ test("link opened in another browser keeps the beta invite", async ({ page, brow
   await page.getByRole("checkbox", { name: /Consumer Health Data Privacy Notice/ }).check();
   await page.getByRole("button", { name: "Start my quiz" }).click();
   await page.getByRole("button", { name: "Skip this one" }).click();
-  await page.getByLabel("Feeling weaker").check();
+  await page.getByLabel("My body feels weaker than it used to").check();
   await page.getByRole("button", { name: "Next" }).click();
   for (let i = 2; i <= 8; i++) { await page.getByRole("button", { name: "Skip for now" }).click(); if (i % 2 === 0) await keepGoing(page); }
   await page.getByRole("button", { name: "See my results" }).click();

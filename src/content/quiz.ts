@@ -7,7 +7,7 @@
  */
 import type { FocusKey } from "./focuses";
 
-export type QuizItem = { id: string; label: string };
+export type QuizItem = { id: string; label: string; short?: string };
 export type QuizCategory = { key: FocusKey; question: string; items: QuizItem[] };
 export type QuizVersion = { version: string; status: "legacy" | "draft" | "approved"; categories: QuizCategory[] };
 
@@ -18,25 +18,28 @@ const slug = (s: string) =>
     .replace(/^-|-$/g, "")
     .slice(0, 40);
 
-const cat = (key: FocusKey, question: string, labels: string[]): QuizCategory => ({
+/** A label, or [original label, her words]: the id (and the results sentence) keep the original. */
+type Label = string | [string, string];
+const cat = (key: FocusKey, question: string, labels: Label[]): QuizCategory => ({
   key,
   question,
-  items: labels.map((label) => ({ id: `${key}.${slug(label)}`, label })),
+  items: labels.map((l) => (typeof l === "string" ? { id: `${key}.${slug(l)}`, label: l } : { id: `${key}.${slug(l[0])}`, label: l[1], short: l[0] })),
 });
 
+// Dec 30 2026 (Suzi approved): answers in her own words; "Low or hopeless mood" unchanged (crisis help).
 export const QUIZ_V2: QuizVersion = {
   version: "v2-2026-12-20",
   status: "approved",
   categories: [
-    cat("fitness", "How does your body feel when you move these days?", ["Feeling weaker", "Changes in body shape", "Stiffness or aches", "More tired with activity", "Slower recovery", "Balance concerns", "Pelvic floor concerns"]),
-    cat("nervous", "How calm or overwhelmed have you felt in the past month?", ["Feeling on edge", "Difficulty winding down", "Brain fog", "Irritability", "Feeling overwhelmed", "Feeling unlike yourself"]),
-    cat("sleep", "How well have you slept in the past 30 days?", ["Night sweats", "Waking during the night", "Trouble falling asleep", "Light or broken sleep", "Waking unrefreshed", "Needing the bathroom at night"]),
-    cat("mindset", "What has made it hard to stay consistent recently?", ["Starting strong then losing momentum", "Knowing what to do but struggling to follow through", "Decision fatigue", "Doubting myself", "Not enough time", "All-or-nothing thinking"]),
-    cat("nutrition", "How are food and energy affecting you right now?", ["Energy dips", "Cravings", "Feeling unsure what to eat", "Changes in body shape", "Food guilt", "Feeling uncomfortable in my body"]),
-    cat("hormones", "What physical changes have you noticed this past month?", ["Hot flashes or night sweats", "Fatigue", "Brain fog", "Changes in periods", "Mood changes", "Unexpected body changes", "Feeling dismissed about health concerns"]),
-    cat("relationships", "How supported and connected have you felt in the past month?", ["Feeling alone", "Carrying too much mental load", "Difficulty asking for help", "Unspoken resentment", "Feeling disconnected", "Repeating difficult communication patterns"]),
-    cat("emotional", "How have you been feeling emotionally lately?", ["More irritable or angry", "Emotional exhaustion", "Anxiety", "Low or hopeless mood", "Critical self-talk", "Feeling unseen or misunderstood"]),
-    cat("finances", "How has money stress affected you recently?", ["Avoiding looking at money", "Worry about retirement", "Unsure where to start", "Comparing myself to others", "Feeling stuck", "Feeling overwhelmed by decisions"]),
+    cat("fitness", "How does your body feel when you move these days?", [["Feeling weaker", "My body feels weaker than it used to"], ["Changes in body shape", "My shape is changing"], ["Stiffness or aches", "I'm stiff and achy"], ["More tired with activity", "Things that used to be easy now wipe me out"], ["Slower recovery", "It takes me days to bounce back"], ["Balance concerns", "I feel less steady on my feet"], ["Pelvic floor concerns", "I leak a little, or something feels off down there"]]),
+    cat("nervous", "How calm or overwhelmed have you felt in the past month?", [["Feeling on edge", "I'm on edge for no clear reason"], ["Difficulty winding down", "I can't switch off, even when I'm exhausted"], ["Brain fog", "My brain feels foggy"], ["Irritability", "Little things set me off"], ["Feeling overwhelmed", "It all feels like too much"], ["Feeling unlike yourself", "I don't feel like myself"]]),
+    cat("sleep", "How well have you slept in the past 30 days?", [["Night sweats", "I wake up hot and sweaty"], ["Waking during the night", "I'm up in the middle of the night, wide awake"], ["Trouble falling asleep", "I can't fall asleep"], ["Light or broken sleep", "My sleep is light and broken"], ["Waking unrefreshed", "I slept, but I'm still exhausted"], ["Needing the bathroom at night", "I'm up to pee at night"]]),
+    cat("mindset", "What has made it hard to stay consistent recently?", [["Starting strong then losing momentum", "I start strong, then fizzle out"], ["Knowing what to do but struggling to follow through", "I know what to do, I just don't do it"], ["Decision fatigue", "I can't decide one more thing today"], ["Doubting myself", "I doubt I can actually do this"], ["Not enough time", "There's no time left for me"], ["All-or-nothing thinking", "If I can't do it perfectly, I don't do it at all"]]),
+    cat("nutrition", "How are food and energy affecting you right now?", [["Energy dips", "My energy crashes during the day"], ["Cravings", "The cravings win"], ["Feeling unsure what to eat", "I don't know what to eat anymore"], ["Changes in body shape", "My clothes fit differently"], ["Food guilt", "I feel guilty about what I eat"], ["Feeling uncomfortable in my body", "I don't feel at home in my body"]]),
+    cat("hormones", "What physical changes have you noticed this past month?", ["Hot flashes or night sweats", ["Fatigue", "I'm tired all the time"], ["Brain fog", "My brain feels foggy"], ["Changes in periods", "My periods are changing"], ["Mood changes", "My moods swing out of nowhere"], ["Unexpected body changes", "My body is doing things I don't recognize"], ["Feeling dismissed about health concerns", "I've been brushed off by a doctor"]]),
+    cat("relationships", "How supported and connected have you felt in the past month?", [["Feeling alone", "I feel alone in this"], ["Carrying too much mental load", "I'm the one keeping track of everything"], ["Difficulty asking for help", "I find it hard to ask for help"], ["Unspoken resentment", "I'm quietly resentful"], ["Feeling disconnected", "I feel far from the people I love"], ["Repeating difficult communication patterns", "We keep having the same fight"]]),
+    cat("emotional", "How have you been feeling emotionally lately?", [["More irritable or angry", "I'm snapping more than I want to"], ["Emotional exhaustion", "I'm emotionally running on empty"], ["Anxiety", "I feel anxious a lot"], "Low or hopeless mood", ["Critical self-talk", "I'm so hard on myself"], ["Feeling unseen or misunderstood", "No one really sees what I'm going through"]]),
+    cat("finances", "How has money stress affected you recently?", [["Avoiding looking at money", "I avoid looking at my accounts"], ["Worry about retirement", "I worry about having enough later"], ["Unsure where to start", "I don't know where to start"], ["Comparing myself to others", "I compare myself to people who seem further ahead"], ["Feeling stuck", "I feel stuck with money"], ["Feeling overwhelmed by decisions", "Money decisions overwhelm me"]]),
   ],
 };
 

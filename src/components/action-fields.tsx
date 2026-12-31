@@ -24,7 +24,8 @@ export function ActionFields({
       <label className="flex flex-col gap-1">
         <span className="font-medium">Action</span>
         {labelHint && <span className="text-[0.9rem] text-muted">{labelHint}</span>}
-        <input name={id("label")} defaultValue={label} placeholder={placeholder} maxLength={120} required className="min-h-12 rounded-2xl border-2 border-line px-4 focus:border-berry" />
+        {/* Wraps so long Actions and examples are fully visible on a phone (Dec 30 2026). */}
+        <textarea name={id("label")} defaultValue={label} placeholder={placeholder} maxLength={120} required rows={2} className="min-h-12 resize-none rounded-2xl border-2 border-line px-4 py-3 leading-snug [field-sizing:content] focus:border-berry" />
       </label>
       <fieldset className="flex flex-col gap-2">
         <legend className="font-medium">How often?</legend>
@@ -47,7 +48,7 @@ export function ActionFields({
         <legend className="font-medium">Goal (optional)</legend>
         <div className="flex gap-3">
           <input name={id("target_value")} inputMode="numeric" defaultValue={target?.value ?? ""} placeholder="e.g. 5000" aria-label="Goal amount" className="min-h-12 w-28 min-w-0 rounded-2xl border-2 border-line px-4" />
-          <input name={id("target_unit")} defaultValue={target?.unit ?? ""} placeholder="e.g. steps, minutes" aria-label="Goal unit" maxLength={30} className="min-h-12 min-w-0 flex-1 rounded-2xl border-2 border-line px-4" />
+          <input name={id("target_unit")} defaultValue={target?.unit ?? ""} placeholder="e.g. steps" aria-label="Goal unit" maxLength={30} className="min-h-12 min-w-0 flex-1 rounded-2xl border-2 border-line px-4" />
         </div>
       </fieldset>
     </div>
