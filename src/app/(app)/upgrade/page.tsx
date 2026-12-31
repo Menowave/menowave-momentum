@@ -71,7 +71,7 @@ export default async function Upgrade({ searchParams }: PageProps<"/upgrade">) {
       </Card>
 
       <Card tone="mist">
-        <h2 className="text-[1.36rem]">Ask live experts. No appointment, no generic advice, and they really listen.</h2>
+        <h2 className="text-[1.36rem]">Ask live experts who get menopause. No appointment, no generic advice, and they&apos;ll actually listen!</h2>
         <p className="mt-1">Live calls and women who get it, in The Club by Menowave. Plus is included with your membership.</p>
         <a href={COMMUNITY.club.url} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-full bg-gradient-to-r from-[#3fb6c4] to-[#1d8a96] px-6 py-3 font-semibold text-white">
           Upgrade to The Club

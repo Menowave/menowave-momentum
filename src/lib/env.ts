@@ -17,3 +17,9 @@ export function siteFor(req: Request): string {
   const u = new URL(req.url);
   return APP_HOSTS.has(u.host) ? u.origin : env.siteUrl;
 }
+
+/** Same as siteFor, for server actions: the app address she is using right now (from the Host header). */
+export function siteForHost(host: string | null): string {
+  if (!host || !APP_HOSTS.has(host)) return env.siteUrl;
+  return host.startsWith("localhost") || host.startsWith("127.") ? `http://${host}` : `https://${host}`;
+}

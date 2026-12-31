@@ -10,9 +10,12 @@ import { isStageKey } from "@/content/stage";
 import { rankResponses, sanitizeResponses } from "@/lib/domain/scoring";
 import { isValidTimeZone, localDate } from "@/lib/domain/dates";
 import { hasPlusFeatures } from "@/lib/domain/entitlements";
-import { env } from "@/lib/env";
+import { env, siteForHost } from "@/lib/env";
+import { headers } from "next/headers";
 import { HEALTH_CONSENT_VERSION } from "@/content/links";
 import { recordSource } from "@/server/source";
+import { after } from "next/server";
+import { sendResultsEmail } from "@/server/results-email";
 
 type Consent = { at: string; version: string };
 const validConsent = (c: unknown): c is Consent =>
@@ -81,6 +84,14 @@ export async function saveAssessment(input: { responses: unknown; focus: string 
   if (error || !assessment) {
     console.error("saveAssessment insert failed", error?.code, error?.message);
     return { ok: false, error: "We couldn't save your results. Please try again." };
+  }
+
+  // First quiz only: one "Your next step is ready" email with a link back in (never her answers).
+  const { count } = await sb.from("assessments").select("id", { count: "exact", head: true }).eq("user_id", viewer.userId);
+  if (count === 1) {
+    const to = viewer.email, userId = viewer.userId, name = viewer.firstName || firstName || null;
+    const siteUrl = siteForHost((await headers()).get("host"));
+    after(() => sendResultsEmail({ to, userId, firstName: name, siteUrl }));
   }
 
   if (input.focus) {

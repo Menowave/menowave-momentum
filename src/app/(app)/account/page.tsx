@@ -59,7 +59,7 @@ export default async function Account({ searchParams }: PageProps<"/account">) {
             </Link>
           )}
           <a href={COMMUNITY.club.url} target="_blank" rel="noopener noreferrer" className="flex min-h-14 items-center justify-between gap-3 rounded-[1.5rem] bg-gradient-to-r from-[#3fb6c4] to-[#1d8a96] px-5 py-3 font-semibold text-white shadow-[0_14px_30px_-16px_rgba(29,111,120,0.7)]">
-            <span>Upgrade to The Club <span className="block text-[0.85rem] font-normal opacity-95">Ask live experts. No appointment, no generic advice, and they really listen.</span></span>
+            <span>Upgrade to The Club <span className="block text-[0.85rem] font-normal opacity-95">Ask live experts who get menopause. No appointment, no generic advice, and they&apos;ll actually listen!</span></span>
             <span aria-hidden>→</span>
           </a>
         </div>
