@@ -38,8 +38,8 @@ export default async function Welcome({ searchParams }: PageProps<"/">) {
         <p role="status" className="mb-4 rounded-2xl bg-sea p-4">Your account and data have been deleted.</p>
       )}
 
-      <section className="flex min-h-[78vh] flex-col items-center justify-center gap-6 pb-10 pt-4 text-center">
-        <span className="rounded-full bg-white/70 p-5 shadow-[0_20px_40px_-24px_rgba(90,82,135,0.55)]">
+      <section className="flex min-h-[70vh] flex-col items-center justify-center gap-5 pb-10 pt-2 text-center">
+        <span className="hidden rounded-full bg-white/70 p-5 shadow-[0_20px_40px_-24px_rgba(90,82,135,0.55)] sm:inline-flex">
           <WaveMark size={52} />
         </span>
         <div>
