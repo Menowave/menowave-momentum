@@ -66,7 +66,7 @@ export default async function Account({ searchParams }: PageProps<"/account">) {
             <span aria-hidden>→</span>
           </a>
           <a href={COMMUNITY.chat.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center justify-center font-semibold text-[#156b75] underline underline-offset-4">
-            Not sure? Talk to us free
+            Not sure? Talk to us free for 15 minutes
           </a>
         </div>
       )}

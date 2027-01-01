@@ -108,7 +108,7 @@ function ClubCard() {
         Try The Club free for 7 days
       </a>
       <a href={COMMUNITY.chat.url} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-12 w-full items-center justify-center rounded-full border-2 border-[#1d8a96] px-6 py-3 font-semibold text-[#156b75]">
-        Not sure? Talk to us free
+        Not sure? Talk to us free for 15 minutes
       </a>
       <Link href="/account/access" className="block min-h-12 py-3 font-medium text-berry underline underline-offset-4">Already a member? Activate access</Link>
       <a href={COMMUNITY.mec.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center font-medium text-rose underline underline-offset-4">
