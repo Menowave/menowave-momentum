@@ -13,6 +13,7 @@ import { BREATHERS, breatherAfter, breatherFor } from "@/content/validation";
 import { HEALTH_CONSENT_VERSION, LEGAL } from "@/content/links";
 import { EMAIL_OPTIN, EMAIL_RE } from "@/content/consents";
 import { captureLead } from "@/server/actions/leads";
+import { countQuizStart } from "@/server/actions/quiz-start";
 
 const EXCLUSIVE: { status: "none" | "not_applicable" | "prefer_not"; label: string }[] = [
   { status: "none", label: "None of these" },
@@ -46,7 +47,9 @@ export function QuizFlow({ showSample, accountEmail }: { showSample: boolean; ac
       <NameStep
         initialName={draft.name ?? ""}
         onDone={(name) => {
-          const next = { ...draft, name, consent: { at: new Date().toISOString(), version: HEALTH_CONSENT_VERSION } };
+          const next = { ...draft, name, consent: { at: new Date().toISOString(), version: HEALTH_CONSENT_VERSION }, counted: true };
+          // Anonymous daily count of quiz starts, once per quiz (Jan 1 2027).
+          if (!draft.counted && !draft.finished) void countQuizStart().catch(() => {});
           setDraft(next);
           saveDraft(next);
           if (next.finished) router.push("/results");

@@ -27,7 +27,13 @@ export async function GET(req: Request) {
 
   const result = dailyNumbers(new Date(), users, (leads.data ?? []) as NLead[], (mem.data ?? []) as NMembership[]);
   if (!sample && result.day < addOneDayBefore(START)) return NextResponse.json({ sent: false, reason: "starts Jan 4" });
-  const { subject, text } = dailyNumbersText(result, sample);
+  // Anonymous quiz-start counts (table added Jan 1 2027; skipped if it isn't there).
+  const qs = await admin.from("quiz_starts").select("day, starts").limit(10000);
+  const starts: [number, number] | undefined = qs.error ? undefined : [
+    (qs.data ?? []).filter((d) => d.day === result.day).reduce((n, d) => n + d.starts, 0),
+    (qs.data ?? []).reduce((n, d) => n + d.starts, 0),
+  ];
+  const { subject, text } = dailyNumbersText(result, sample, starts);
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "Idempotency-Key": `daily-numbers-${sample ? "sample-" : ""}${result.day}` },

@@ -9,6 +9,7 @@ export const SOURCES = {
   ig: "Instagram",
   email: "Email",
   podcast: "Podcast",
+  tiktok: "TikTok",
 } as const;
 export type SourceKey = keyof typeof SOURCES;
 export const SOURCE_COOKIE = "mm_src";

@@ -42,7 +42,7 @@ export function dailyNumbers(now: Date, users: NUser[], leads: NLead[], membersh
   return { day, rows: list, total: { label: "All links", quiz: sum("quiz"), signups: sum("signups"), paid: sum("paid"), cancels: sum("cancels") } };
 }
 
-export function dailyNumbersText(r: ReturnType<typeof dailyNumbers>, sample = false): { subject: string; text: string } {
+export function dailyNumbersText(r: ReturnType<typeof dailyNumbers>, sample = false, starts?: [number, number]): { subject: string; text: string } {
   const d = new Date(`${r.day}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
   const cell = ([y, t]: [number, number]) => `${y} (total ${t})`;
   const block = (x: Row) => `${x.label}\n  Finished the quiz: ${cell(x.quiz)}\n  Signed up free: ${cell(x.signups)}\n  New paid Plus: ${cell(x.paid)}\n  Cancelled: ${cell(x.cancels)}`;
@@ -51,6 +51,7 @@ export function dailyNumbersText(r: ReturnType<typeof dailyNumbers>, sample = fa
     sample ? "SAMPLE: this is a test of the daily numbers email.\n" : "",
     `Yesterday (${d}), with totals so far:`,
     "",
+    ...(starts ? [`Started the quiz: ${cell(starts)}`] : []),
     block(t),
     "",
     "By link:",
