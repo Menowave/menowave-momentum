@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { requireViewer } from "@/server/viewer";
 import { requestProgramAccess } from "@/server/actions/account";
 import { Button, Hint, PageTitle, ButtonLink } from "@/components/ui";
+import { DOUBLE_PAY_NOTE } from "@/content/links";
 
 export const metadata: Metadata = { title: "Activate included access" };
 
@@ -13,12 +14,14 @@ export default async function Access({ searchParams }: PageProps<"/account/acces
       <div className="flex flex-col gap-4">
         <PageTitle title="Thanks, we've got it" />
         <p>We&apos;ll check your membership and turn on your included access, within 1 to 3 business days. You don&apos;t need to do anything else.</p>
+        <p className="rounded-xl bg-white/70 p-3 text-[0.95rem]">{DOUBLE_PAY_NOTE}</p>
         <ButtonLink href="/today" className="w-full">Back to my next step</ButtonLink>
       </div>
     );
   return (
     <form action={requestProgramAccess} className="flex flex-col gap-5">
       <PageTitle title="Activate my included access">Paying Club and MEC members get Plus included. We check every request by hand.</PageTitle>
+      <p className="rounded-xl bg-white/70 p-3 text-[0.95rem]">{DOUBLE_PAY_NOTE}</p>
       {error && <p role="alert" className="rounded-xl bg-blush p-3 text-berry-dark">Please choose your program and enter a valid email.</p>}
       <fieldset className="flex flex-col gap-2">
         <legend className="font-medium">Which program are you in?</legend>

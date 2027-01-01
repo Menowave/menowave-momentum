@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { COMMUNITY } from "@/content/links";
+import { COMMUNITY, DOUBLE_PAY_NOTE } from "@/content/links";
 import { requireViewer } from "@/server/viewer";
 import { hasPlusFeatures } from "@/lib/domain/entitlements";
 import { FOCUSES } from "@/content/focuses";
@@ -23,6 +23,7 @@ export default async function Upgrade({ searchParams }: PageProps<"/upgrade">) {
         <PageTitle title="You have Plus" />
         <p>Everything in Plus is unlocked for you.</p>
         <Link href="/today" className="min-h-12 py-3 font-semibold text-berry underline">Back to Today</Link>
+        {v.tier === "plus" && <ClubCard />}
       </div>
     );
 
@@ -70,19 +71,45 @@ export default async function Upgrade({ searchParams }: PageProps<"/upgrade">) {
         <p className="mt-2 text-[0.85rem] text-muted">Secure checkout by Stripe.{stripeTestMode() ? " Beta: test mode only, no real charges." : ""}</p>
       </Card>
 
-      <Card tone="mist">
-        <h2 className="text-[1.36rem]">Ask live experts who get menopause. No appointment, no generic advice, and they&apos;ll actually listen!</h2>
-        <p className="mt-1">Live calls and women who get it, in The Club by Menowave. Plus is included with your membership.</p>
-        <a href={COMMUNITY.club.url} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-full bg-gradient-to-r from-[#3fb6c4] to-[#1d8a96] px-6 py-3 font-semibold text-white">
-          Upgrade to The Club
-        </a>
-        <Link href="/account/access" className="block min-h-12 py-3 font-medium text-berry underline underline-offset-4">Already a member? Activate access</Link>
-        <a href={COMMUNITY.mec.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center font-medium text-rose underline underline-offset-4">
-          Or explore the Menopause Empowerment Circle (MEC)
-        </a>
-      </Card>
+      <ClubCard />
 
       <p className="text-[0.85rem] text-muted">Menopause Momentum supports healthy routines. It doesn&apos;t promise specific health results.</p>
     </div>
+  );
+}
+
+/**
+ * The Club pitch (Suzi, Jan 1 2027: make it the most tempting next step). Facts match the "Club vs MEC" doc for Jen.
+ * Rules: the Club teaches and answers live; only MEC has personal plans and weekly check-ins. Experts never set or
+ * change a hormone dose. Say what she'll learn, never promise results.
+ */
+function ClubCard() {
+  return (
+    <Card tone="mist">
+      <h2 className="text-[1.36rem]">Ask live experts who get menopause. No appointment, no generic advice, and they&apos;ll actually listen!</h2>
+      <p className="mt-2 font-medium">Know what to do, but can&apos;t stick with it or find the time? The Club helps you actually do it.</p>
+      <ul className="mt-3 flex flex-col gap-3">
+        {[
+          ["🥗", "A dietitian shows you how to eat for weight loss, without counting calories."],
+          ["🏋️", "A trainer shows you how to lift to lose fat and build muscle, in under 2 hours a week."],
+          ["💬", "Ask a hormone expert your questions every month, so you know what to ask your own doctor. No extra appointment."],
+          ["🤝", "Live calls, expert replays and women who get it, cheering you on."],
+        ].map(([icon, t]) => (
+          <li key={t} className="flex gap-3">
+            <span aria-hidden className="text-[1.2rem]">{icon}</span>
+            <span>{t}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-3 text-[0.95rem]">Try it free for 7 days, then $67 a month for our first 50 members. Cancel anytime. Plus is included.</p>
+      <a href={COMMUNITY.club.url} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-full bg-gradient-to-r from-[#3fb6c4] to-[#1d8a96] px-6 py-3 font-semibold text-white">
+        Try The Club free for 7 days
+      </a>
+      <Link href="/account/access" className="block min-h-12 py-3 font-medium text-berry underline underline-offset-4">Already a member? Activate access</Link>
+      <a href={COMMUNITY.mec.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center font-medium text-rose underline underline-offset-4">
+        Or explore the Menopause Empowerment Circle (MEC)
+      </a>
+      <p className="mt-2 rounded-xl bg-white/70 p-3 text-[0.9rem]">{DOUBLE_PAY_NOTE}</p>
+    </Card>
   );
 }

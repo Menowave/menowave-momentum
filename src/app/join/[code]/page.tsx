@@ -36,7 +36,7 @@ export default async function Join({ params }: PageProps<"/join/[code]">) {
         <p className="text-[0.75rem] font-medium uppercase tracking-[0.24em] text-rose">Private beta</p>
         <h1 className="text-[2.6rem] leading-[1.05]">{v?.cycle ? "Welcome back! You're all set." : "You're one of our first testers."}</h1>
         <p className="max-w-sm text-[1.1rem] text-muted">You&apos;ll start on the free version. When you&apos;re ready, answer Survey 1 about your first impressions and Plus turns on, free through January 31. After you&apos;ve tried Plus, Survey 2 asks what you think of it. Use it like it&apos;s yours and tell us honestly what helped and what didn&apos;t.</p>
-        <ButtonLink href={v?.cycle ? "/momentum" : v ? "/today" : "/quiz"} className="mt-2 min-h-14 w-full">{v?.cycle ? "Go to My Momentum" : v ? "Start my beta" : "I'm ready to feel like me again"}</ButtonLink>
+        <ButtonLink href={v?.cycle ? "/momentum" : v ? "/today" : "/quiz"} className="mt-2 min-h-14 w-full">{v?.cycle ? "Go to My Momentum" : v ? "Start my beta" : "Help me feel better now"}</ButtonLink>
         {!v && (
           <p className="text-[1rem]">
             Already started?{" "}

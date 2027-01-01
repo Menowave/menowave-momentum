@@ -29,3 +29,6 @@ export const LEGAL = {
 
 /** Bump this whenever the Health Data Notice changes, so we know which version she agreed to. */
 export const HEALTH_CONSENT_VERSION = "health-notice-2026-12-21";
+
+/** Paid Plus doesn't stop by itself when Club/MEC access is turned on (Jan 1 2027). */
+export const DOUBLE_PAY_NOTE = "Already paying for Plus? Once your included Plus is on, cancel your paid Plus in Account so you don't pay twice.";

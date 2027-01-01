@@ -45,11 +45,11 @@ test("free member: quiz → results → sign up → Momentum Guide → Action �
   await shot(page, "00-intro");
   await expect(page.locator("#mm-intro")).toHaveCount(0, { timeout: 5000 });
   await shot(page, "01-welcome");
-  await page.getByRole("link", { name: "I'm ready to feel like me again" }).first().click();
+  await page.getByRole("link", { name: "Help me feel better now" }).first().click();
   // Never again on later visits. A second link doesn't replace the first.
   await page.goto("/msg");
   await expect(page.locator("#mm-intro")).toHaveCount(0);
-  await page.getByRole("link", { name: "I'm ready to feel like me again" }).first().click();
+  await page.getByRole("link", { name: "Help me feel better now" }).first().click();
   await page.getByLabel("First name").fill("Dana");
   await expect(page.getByRole("button", { name: "Start my quiz" })).toBeDisabled(); // consent is required first
   await page.getByRole("checkbox", { name: /Consumer Health Data Privacy Notice/ }).check();
@@ -411,7 +411,8 @@ test("private beta, late tester: Plus once, first check-in first, final the next
     admin.auth.admin.updateUserById(uid, { app_metadata: { ...fresh.user!.app_metadata, beta_invite: new Date(Date.now() - days * 86_400_000).toISOString() } });
 
   // A LATE tester (Dec 26): she joined 4+ days ago and never came back, so both check-ins are due.
-  await backdate(4.2);
+  // Pinned to a Dec 24 start: testers from Dec 27 on get the newer both-surveys flow (tested below).
+  await backdate((Date.now() - Date.parse("2026-12-24T18:00:00Z")) / 86_400_000);
   // Two Today loads at once (two tabs, a double tap) still grant Plus only once.
   const p2 = await page.context().newPage();
   await Promise.all([page.goto("/today"), p2.goto("/today")]);
@@ -471,7 +472,7 @@ test("new tester from Dec 27: invite → both surveys on Today → survey 1 turn
   await expect(page.getByRole("heading", { name: "You're one of our first testers." })).toBeVisible();
   await expect(page.getByText(/answer Survey 1 about your first impressions and Plus turns on/)).toBeVisible();
   await shot(page, "16-beta-invite");
-  await page.getByRole("link", { name: "I'm ready to feel like me again" }).click();
+  await page.getByRole("link", { name: "Help me feel better now" }).first().click();
   await page.getByLabel("First name").fill("Rae");
   await page.getByRole("checkbox", { name: /Consumer Health Data Privacy Notice/ }).check();
   await page.getByRole("button", { name: "Start my quiz" }).click();

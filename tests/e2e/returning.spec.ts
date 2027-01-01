@@ -24,7 +24,7 @@ const say = async (page: Page, label: string) => console.log(`--- ${label}: ${pa
 test("back button and reused email link always land her home, invite kept", async ({ page, browser }) => {
   const email = `repro-${Date.now()}@example.test`;
   await page.goto("/join/msg-4990d583");
-  await page.getByRole("link", { name: "I'm ready to feel like me again" }).click();
+  await page.getByRole("link", { name: "Help me feel better now" }).first().click();
   await page.getByLabel("First name").fill("Sue");
   await page.getByRole("checkbox", { name: /Consumer Health Data Privacy Notice/ }).check();
   await page.getByRole("button", { name: "Start my quiz" }).click();
@@ -77,7 +77,7 @@ test("back button and reused email link always land her home, invite kept", asyn
 test("link opened in another browser keeps the beta invite", async ({ page, browser }) => {
   const email = `repro2-${Date.now()}@example.test`;
   await page.goto("/join/msg-4990d583");
-  await page.getByRole("link", { name: "I'm ready to feel like me again" }).click();
+  await page.getByRole("link", { name: "Help me feel better now" }).first().click();
   await page.getByLabel("First name").fill("Sue");
   await page.getByRole("checkbox", { name: /Consumer Health Data Privacy Notice/ }).check();
   await page.getByRole("button", { name: "Start my quiz" }).click();
