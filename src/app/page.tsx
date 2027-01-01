@@ -52,7 +52,7 @@ export default async function Welcome({ searchParams }: PageProps<"/">) {
           </h1>
           {!viewer && (
             <p className="mx-auto mt-4 max-w-md text-[1.12rem]">
-              Take our free 2-minute quiz. Get answers about what&apos;s going on, and your first step today.
+              Don&apos;t know where to start? Our free 2-minute quiz shows you exactly what to do to feel better, starting today.
             </p>
           )}
         </div>
