@@ -65,6 +65,9 @@ export default async function Account({ searchParams }: PageProps<"/account">) {
             <span>Upgrade to The Club <span className="block text-[0.85rem] font-normal opacity-95">Ask live experts who get menopause. No appointment, no generic advice, and they&apos;ll actually listen!</span></span>
             <span aria-hidden>→</span>
           </a>
+          <a href={COMMUNITY.chat.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center justify-center font-semibold text-[#156b75] underline underline-offset-4">
+            Not sure? Talk to us free
+          </a>
         </div>
       )}
 

@@ -1,6 +1,8 @@
 /** Public community pages (Suzi, Dec 20 2026). Visiting never grants access: Club/MEC Plus is verified by hand. */
 export const COMMUNITY = {
   club: { name: "The Club by Menowave", url: "https://www.skool.com/menowave/about" },
+  // Suzi's free chat calendar (menowave.org/calendar forwards here). Jan 1 2027: the booking page says 30 min.
+  chat: { name: "Free chat with Menowave", url: "https://sites.menowave.org/womens-support-chat-calendar" },
   mec: { name: "Menopause Empowerment Circle (MEC)", url: "https://www.skool.com/menopause-empowerment-circle/about" },
 } as const;
 
