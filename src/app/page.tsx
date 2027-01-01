@@ -51,9 +51,15 @@ export default async function Welcome({ searchParams }: PageProps<"/">) {
             Midlife is your <em className="text-berry">Take Back</em> Season.
           </h1>
           {!viewer && (
-            <p className="mx-auto mt-4 max-w-md text-[1.12rem]">
-              Don&apos;t know where to start? Our free 2-minute quiz shows you exactly what to do to feel better, starting today.
-            </p>
+            <>
+              {/* Suzi's line, Jan 1 2027: weight/belly is what women bring up most. */}
+              <p className="mx-auto mt-4 max-w-md text-[1.2rem] font-semibold">
+                Wide awake at 3 a.m., belly fat that won&apos;t budge, snapping at everyone. What is happening to me?!
+              </p>
+              <p className="mx-auto mt-2 max-w-md text-[1.05rem]">
+                Take our free 2-minute quiz and know exactly what to do to feel like you again, starting today.
+              </p>
+            </>
           )}
         </div>
         <Cta viewer={!!viewer} className="mt-2 min-h-14 w-full text-[1.05rem] sm:w-auto sm:px-10" />
@@ -63,7 +69,7 @@ export default async function Welcome({ searchParams }: PageProps<"/">) {
       <section aria-labelledby="seen-heading" className="py-6 text-center">
         <h2 id="seen-heading" className="text-[2rem]">Doing everything right and still don&apos;t feel like you?</h2>
         <p className="mx-auto mt-3 max-w-md">
-          Jeans that stopped fitting. A lost word at work. Wide awake at 3 a.m. This can start years before your last period, and no one told you. The quiz helps it make sense.
+          Jeans that stopped fitting. A lost word at work. This can start years before your last period, and no one told you. The quiz helps it make sense.
         </p>
       </section>
 
