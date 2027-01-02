@@ -128,7 +128,7 @@ export function ResultsView({ signedIn, serverRanked, firstName, hasTarget }: { 
         <h1 className="mt-2 text-[2.12rem] leading-tight">{name ? `${name}, you're in the right place.` : "You're in the right place."}</h1>
         <p className="mx-auto mt-3 max-w-md text-[1.05rem]">
           {ranked.length
-            ? "Losing words mid-sentence. A belly that showed up out of nowhere. Tired by 2 p.m., no matter how much you sleep. You're done putting up with it, so here's where to start."
+            ? "You've been pushing through and telling everyone you're fine. Now you can stop guessing. Here's where to start."
             : "Your answers didn't point to one area, and that's OK. Pick what you'd most like to take back."}
         </p>
       </header>
